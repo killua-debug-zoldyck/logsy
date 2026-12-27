@@ -99,3 +99,22 @@ fn every_picture_has_a_description() {
         }
     }
 }
+
+/// The home of the documentation website, which sends visitors on to the guide.
+#[test]
+fn the_site_home_links_to_files_of_the_docs() {
+    let docs = guide().join("..");
+    let text = must(fs::read_to_string(docs.join("index.html")));
+    let refresh = values(&text, "content")
+        .into_iter()
+        .find_map(|content| content.strip_prefix("0; url="));
+    assert_eq!(refresh, Some("user-guide/index.html"));
+    let targets: Vec<&str> = values(&text, "href").into_iter().chain(refresh).collect();
+    assert!(targets.contains(&"how-it-works/index.html"), "{targets:?}");
+    for target in targets {
+        assert!(
+            docs.join(Path::new(target)).is_file(),
+            "index.html: {target} is not a file of the docs"
+        );
+    }
+}

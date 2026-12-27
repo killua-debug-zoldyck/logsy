@@ -1,0 +1,67 @@
+# Publishes the user guide and the technical reference (How Logsy works) as
+# the project's GitHub Pages site, from main. The site is the same pages the
+# packages ship beside logsy.exe, laid out as in docs/, so the links between
+# the two sections work unchanged. docs/index.html, the site's home, sends
+# visitors on to the guide.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/index.html
+      - docs/user-guide/**
+      - docs/how-it-works/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a newer push waits rather than cancelling one
+# that is half deployed.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Pinned to commits so a moved tag cannot change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      # Only the published pages: the guide's README.md is for people editing
+      # it, not for readers.
+      - name: Gather the pages
+        run: |
+          mkdir _site
+          cp docs/index.html _site/
+          cp -r docs/user-guide docs/how-it-works _site/
+          rm _site/user-guide/README.md
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy site
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The only job that can publish, and only to Pages.
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
