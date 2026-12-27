@@ -66,7 +66,7 @@ The [user guide](docs/user-guide/) opens offline with <kbd>F1</kbd>. It covers c
 <details>
 <summary><strong>Windows packaging and removal</strong></summary>
 
-The [packaging script](CONTRIBUTING.md#packaging) builds two Windows x64 packages. Neither requires administrator rights. Both are unsigned, so SmartScreen may warn.
+Download both Windows x64 packages from [Releases](https://github.com/killua-debug-zoldyck/logsy/releases), or build them with the [packaging script](CONTRIBUTING.md#packaging). Neither requires administrator rights. Both are unsigned, so SmartScreen may warn.
 
 - **Portable ZIP** — Extract the archive and run `logsy.exe`. Logsy writes nothing to that folder. Delete it to remove the app.
 - **Per-user MSI** — Installs to `%LOCALAPPDATA%\Programs\Logsy` and adds a Start menu shortcut. It leaves file associations, PATH and startup settings alone. Remove it in Settings → Apps → Installed apps.
