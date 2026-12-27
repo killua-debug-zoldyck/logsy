@@ -1,4 +1,41 @@
 // The resources of logsy.exe, compiled by build.rs: the brand icon, which
-// Explorer, the Start menu and the taskbar read from the executable. Its
-// frames (16 to 256 pixels) are drawn for each size; see assets/brand.
+// Explorer, the Start menu and the taskbar read from the executable, and the
+// version resource. Its frames (16 to 256 pixels) are drawn for each size;
+// see assets/brand.
+//
+// build.rs defines LOGSY_VERSION_MAJOR, _MINOR, _PATCH (numbers) and
+// LOGSY_VERSION (the quoted version string) from crates/logsy-app/Cargo.toml,
+// so the resource always carries the package version.
+#include <winver.h>
+
 1 ICON "../../assets/brand/icon/logsy.ico"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION LOGSY_VERSION_MAJOR, LOGSY_VERSION_MINOR, LOGSY_VERSION_PATCH, 0
+PRODUCTVERSION LOGSY_VERSION_MAJOR, LOGSY_VERSION_MINOR, LOGSY_VERSION_PATCH, 0
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        // U.S. English, Unicode.
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "Logsy"
+            VALUE "FileDescription", "Logsy"
+            VALUE "FileVersion", LOGSY_VERSION
+            VALUE "InternalName", "logsy"
+            VALUE "LegalCopyright", "Copyright (c) 2026 Ash. MIT License."
+            VALUE "OriginalFilename", "logsy.exe"
+            VALUE "ProductName", "Logsy"
+            VALUE "ProductVersion", LOGSY_VERSION
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
