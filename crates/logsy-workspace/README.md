@@ -43,14 +43,14 @@ Call the methods from a worker thread: they can wait up to 2 seconds for another
 
 ## Search profiles
 
-`SearchProfile` ([ADR 0013](../../docs/decisions.md)) is a reusable search in a versioned text format ([search-profiles.md](../../docs/search-profiles.md)), validated by compiling it as a live query within the caller's limits. `export_search_profile` writes new files only, `import_search_profile` reads one, and `Workspace::save_search_profile` and `Workspace::search_profile` keep them in a workspace. Nothing uses a network.
+`SearchProfile` ([ADR 0013](../../docs/decisions.md)) is a reusable search in a versioned text format ([How Logsy works: File formats](../../docs/how-it-works/file-formats.html#search-profiles)), validated by compiling it as a live query within the caller's limits. `export_search_profile` writes new files only, `import_search_profile` reads one, and `Workspace::save_search_profile` and `Workspace::search_profile` keep them in a workspace. Nothing uses a network.
 
 ## Highlight rules
 
-`HighlightRules` ([ADR 0020](../../docs/decisions.md)) are ordered patterns with a `HighlightStyle` each, in a versioned text format ([highlight-rules.md](../../docs/highlight-rules.md)). A style is a semantic name with a cue other than colour. They are validated, imported, exported and saved like search profiles; `HighlightRules::highlighter` gives the `logsy_search::Highlighter` that finds them in a line.
+`HighlightRules` ([ADR 0020](../../docs/decisions.md)) are ordered patterns with a `HighlightStyle` each, in a versioned text format ([How Logsy works: File formats](../../docs/how-it-works/file-formats.html#highlight-rules)). A style is a semantic name with a cue other than colour. They are validated, imported, exported and saved like search profiles; `HighlightRules::highlighter` gives the `logsy_search::Highlighter` that finds them in a line.
 
 ## Chart configurations and parser profiles
 
-`ChartConfiguration` ([ADR 0014](../../docs/decisions.md)) is a metric definition with its aggregation settings ([chart-configurations.md](../../docs/chart-configurations.md)). It restores to the identical definition or is refused with the key and line; no setting is ever filled in. `SavedParserProfile` keeps a parser profile as the text it was written in. Both are imported, exported to new files only, and saved in a workspace like search profiles.
+`ChartConfiguration` ([ADR 0014](../../docs/decisions.md)) is a metric definition with its aggregation settings ([How Logsy works: File formats](../../docs/how-it-works/file-formats.html#chart-configurations)). It restores to the identical definition or is refused with the key and line; no setting is ever filled in. `SavedParserProfile` keeps a parser profile as the text it was written in. Both are imported, exported to new files only, and saved in a workspace like search profiles.
 
 The crate depends on `logsy-model`, `logsy-document`, `logsy-io`, `logsy-index`, `logsy-search`, `logsy-parser`, `logsy-analytics` and `rusqlite` (bundled SQLite only, which needs a C compiler to build), and on no UI framework.

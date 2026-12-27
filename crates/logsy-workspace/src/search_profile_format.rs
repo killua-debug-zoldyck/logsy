@@ -1,5 +1,5 @@
 //! The text format of search profiles, documented in
-//! `docs/search-profiles.md`.
+//! `docs/how-it-works/file-formats.html`, "Search profiles".
 
 use logsy_document::{DocumentWriter, SCHEMA_VERSION_KEY, Section, read_document};
 use logsy_search::RegexLimits;

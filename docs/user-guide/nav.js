@@ -26,6 +26,8 @@ const REFERENCE = [
   ["parser-profiles.html", "Parser profiles"],
   ["performance.html", "Performance"],
   ["security.html", "Security and privacy"],
+  ["file-formats.html", "File formats"],
+  ["glossary.html", "Glossary"],
 ];
 
 function element(tag, text, className) {

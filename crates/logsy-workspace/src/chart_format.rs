@@ -1,5 +1,5 @@
 //! The text format of chart configurations, documented in
-//! `docs/chart-configurations.md`.
+//! `docs/how-it-works/file-formats.html`, "Chart configurations".
 
 use std::ops::Range;
 use std::time::Duration;

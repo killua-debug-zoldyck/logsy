@@ -116,6 +116,8 @@
       <File Source="$(var.StageDir)\how-it-works\index.html" />
       <File Source="$(var.StageDir)\how-it-works\architecture.html" />
       <File Source="$(var.StageDir)\how-it-works\diagrams.css" />
+      <File Source="$(var.StageDir)\how-it-works\file-formats.html" />
+      <File Source="$(var.StageDir)\how-it-works\glossary.html" />
       <File Source="$(var.StageDir)\how-it-works\parser-profiles.html" />
       <File Source="$(var.StageDir)\how-it-works\performance.html" />
       <File Source="$(var.StageDir)\how-it-works\security.html" />

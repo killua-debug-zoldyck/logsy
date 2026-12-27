@@ -1,5 +1,5 @@
 //! The text format of highlight rules, documented in
-//! `docs/highlight-rules.md`.
+//! `docs/how-it-works/file-formats.html`, "Highlight rules".
 
 use logsy_document::{DocumentWriter, SCHEMA_VERSION_KEY, Section, read_document};
 use logsy_search::RegexLimits;

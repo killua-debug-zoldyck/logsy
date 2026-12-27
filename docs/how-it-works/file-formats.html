@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File formats · How Logsy works</title>
+<link rel="stylesheet" href="../user-guide/guide.css">
+<link rel="icon" href="../user-guide/images/logsy-32.png">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="tasks"><a href="index.html">How Logsy works</a></nav>
+<main id="content" tabindex="-1">
+<h1>File formats</h1>
+<p class="lead">The text formats of saved searches, highlight rules and charts, key by key.</p>
+
+<p>Logsy saves searches, highlight rules and charts as small, strict TOML files. Each can be read, edited, kept under version control or sent to a colleague, and each is validated again whenever it is loaded. Parser profiles have their own page: <a href="parser-profiles.html">Parser profiles</a>.</p>
+
+<h2 id="search-profiles">Search profiles</h2>
+
+<p><b>Status:</b> Schema version 1, implemented in <code>logsy-workspace</code>. The window builds each search as a profile, but the form, the import and export dialogs and the list of saved searches are still to come. The decision record is <a href="https://github.com/killua-debug-zoldyck/logsy/blob/main/docs/decisions.md">ADR 0013</a>.</p>
+
+<p>A search profile is a named, reusable search: what to find, what to leave out, and with which options. It is a small TOML file that can be read, edited, put under version control or sent to a colleague. Importing, validating and exporting never use a network.</p>
+
+<h3 id="search-profile-example">Example</h3>
+
+<pre><code>schema_version = 1
+name = "Slow payments"
+
+[[include]]
+literal = "PaymentTimeout"
+ignore_case = false
+whole_word = true
+
+[[include]]
+regex = 'took \d{4,}ms'
+ignore_case = false
+
+[[exclude]]
+literal = "heartbeat"
+ignore_case = true
+whole_word = false</code></pre>
+
+<p>A line is a result when at least one <code>[[include]]</code> pattern matches it and no <code>[[exclude]]</code> pattern does: exclusion wins, as in every Logsy search.</p>
+
+<h3 id="search-profile-keys">Keys</h3>
+
+<table>
+  <thead><tr><th>Key</th><th>Required</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>schema_version</code></td><td>Yes</td><td><code>1</code>. It is checked first. A file with a newer version is refused with a request to update Logsy</td></tr>
+    <tr><td><code>name</code></td><td>Yes</td><td>1 to 128 characters, without control characters or surrounding spaces</td></tr>
+    <tr><td><code>[[include]]</code></td><td>At least one</td><td>A pattern to find</td></tr>
+    <tr><td><code>[[exclude]]</code></td><td>No</td><td>A pattern that removes a line from the results</td></tr>
+  </tbody>
+</table>
+
+<p>Each pattern table holds exactly one of:</p>
+
+<table>
+  <thead><tr><th>Key</th><th>Options</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>literal</code></td><td><code>ignore_case</code>, <code>whole_word</code></td><td>Exact text</td></tr>
+    <tr><td><code>regex</code></td><td><code>ignore_case</code></td><td>A regular expression in the <code>regex</code> crate's syntax. Write <code>\b</code> for whole words</td></tr>
+  </tbody>
+</table>
+
+<p>An option that is left out is <code>false</code>. Logsy writes every option, so an exported file says everything it does.</p>
+
+<p>In TOML, a single-quoted string (<code>'took \d+ms'</code>) keeps backslashes as they are, which is the easiest way to write a regular expression by hand. Logsy writes double-quoted strings, in which each backslash is doubled; both mean the same.</p>
+
+<h3 id="search-profile-validation">Validation</h3>
+
+<p>A profile is compiled exactly as a live search is, so a profile that imports can run:</p>
+
+<ul>
+  <li>at most 32 include and exclude patterns together, and a text of at most 64 KiB;</li>
+  <li>no empty pattern, and none that needs a line break (a search matches within one line);</li>
+  <li>every regular expression within the <b>user's</b> regex limits. The limits are deliberately not in the file: a profile from someone else cannot raise them.</li>
+</ul>
+
+<p>Unknown keys are errors, so a typo cannot silently change what a search finds. The first problem is reported with its key, line and column, for example:</p>
+
+<pre><code>line 9, column 1: `include[1].ignroe_case`: unknown key; the keys allowed here are: regex, ignore_case</code></pre>
+
+<p>A profile saved in a workspace is stored as this text and validated again when it is loaded.</p>
+
+
+<h2 id="highlight-rules">Highlight rules</h2>
+
+<p><b>Status:</b> Schema version 1, implemented in <code>logsy-search</code> (which parts of a line stand out) and <code>logsy-workspace</code> (the saved rules). The colours of the styles are design tokens (<a href="https://github.com/killua-debug-zoldyck/logsy/blob/main/DESIGN.md#highlight-tokens">DESIGN.md</a>). The log view draws them, and the Highlights dialog edits them for the time Logsy runs; importing, exporting and saving them from the screen is still to come. The decision record is <a href="https://github.com/killua-debug-zoldyck/logsy/blob/main/docs/decisions.md">ADR 0020</a>.</p>
+
+<p>Highlight rules make parts of a line stand out while it is read or followed live. They never hide a line and never change what a search finds. A set of rules is a small TOML file that can be read, edited and sent to a colleague.</p>
+
+<h3 id="highlight-example">Example</h3>
+
+<pre><code>schema_version = 1
+name = "Payments"
+
+[[rule]]
+literal = "timeout"
+ignore_case = true
+whole_word = true
+style = "critical"
+
+[[rule]]
+regex = 'took \d{4,}ms'
+ignore_case = false
+style = "important"</code></pre>
+
+<h3 id="highlight-precedence">Precedence</h3>
+
+<p>The order of the rules is their priority: <b>the earlier rule wins</b>. Where matches of several rules overlap, each character belongs to the first rule that matches it, and a later rule keeps what is left of its match, on one side or both. With the rules <code>cd</code> and then <code>abcdef</code>, the text <code>abcdef</code> shows <code>ab</code> by the second rule, <code>cd</code> by the first and <code>ef</code> by the second.</p>
+
+<p>Only the start of a very long line is examined (64 KiB by default). The result then says that it is partial.</p>
+
+<h3 id="highlight-keys">Keys</h3>
+
+<table>
+  <thead><tr><th>Key</th><th>Required</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>schema_version</code></td><td>Yes</td><td><code>1</code>. It is checked first. A file with a newer version is refused with a request to update Logsy</td></tr>
+    <tr><td><code>name</code></td><td>Yes</td><td>1 to 128 characters, without control characters or surrounding spaces</td></tr>
+    <tr><td><code>[[rule]]</code></td><td>At least one, at most 64</td><td>A rule, the most important first</td></tr>
+  </tbody>
+</table>
+
+<p>Each rule holds one pattern, written as in a <a href="file-formats.html#search-profile-keys">search profile</a> (<code>literal</code> with <code>ignore_case</code> and <code>whole_word</code>, or <code>regex</code> with <code>ignore_case</code>), and:</p>
+
+<table>
+  <thead><tr><th>Key</th><th>Required</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>style</code></td><td>Yes</td><td>One of the styles below</td></tr>
+  </tbody>
+</table>
+
+<h3 id="highlight-styles">Styles</h3>
+
+<p>A style is a name, never a colour. Each has a second sign, so that nobody has to tell colours apart.</p>
+
+<table>
+  <thead><tr><th>Style</th><th>Meaning</th><th>Sign besides colour</th></tr></thead>
+  <tbody>
+    <tr><td><code>critical</code></td><td>Needs attention now</td><td>Double underline</td></tr>
+    <tr><td><code>important</code></td><td>Should be looked at</td><td>Solid underline</td></tr>
+    <tr><td><code>notice</code></td><td>Worth noticing</td><td>Dotted underline</td></tr>
+    <tr><td><code>positive</code></td><td>Something went well</td><td>Dashed underline</td></tr>
+    <tr><td><code>muted</code></td><td>Expected noise</td><td>Italic</td></tr>
+  </tbody>
+</table>
+
+<p>Their colours are the highlight tokens in <a href="https://github.com/killua-debug-zoldyck/logsy/blob/main/DESIGN.md#highlight-tokens">DESIGN.md</a>, with their contrast.</p>
+
+<h3 id="highlight-validation">Validation</h3>
+
+<p>A set is validated when it is made, imported and loaded from a workspace:</p>
+
+<ul>
+  <li>at most 64 rules and a text of at most 64 KiB;</li>
+  <li>every pattern compiles as in a live search, within the <b>user's</b> regex limits, which are not in the file;</li>
+  <li>unknown keys and unknown styles are errors. The first problem is reported with its key, line and column.</li>
+</ul>
+
+
+<h2 id="chart-configurations">Chart configurations</h2>
+
+<p><b>Status:</b> Schema version 1, implemented in <code>logsy-workspace</code>. The window draws the Events and Metrics charts, but does not yet save or load chart configurations: the form and the dialogs are still to come. The decision record is <a href="https://github.com/killua-debug-zoldyck/logsy/blob/main/docs/decisions.md">ADR 0014</a>.</p>
+
+<p>A chart configuration is a saved metric chart: which number to read from the logs, and how to aggregate it over time. It holds everything that decides the numbers except the sources and the time range, so the same configuration on the same data gives the same chart on any computer.</p>
+
+<h3 id="chart-example">Example</h3>
+
+<pre><code>schema_version = 1
+name = "Queue depth per minute"
+
+[metric]
+name = "queue_depth"
+pattern = 'QueueDepth=(?&lt;depth&gt;\d+)'
+group = "depth"
+type = "integer"
+unit = "count"
+
+[aggregation]
+bucket_width_ms = 60000
+max_buckets = 4096
+relative_accuracy = 0.01
+max_sketch_bins = 1024
+quantiles = [0.5, 0.95, 0.99]</code></pre>
+
+<h3 id="chart-keys">Keys</h3>
+
+<table>
+  <thead><tr><th>Key</th><th>Required</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>schema_version</code></td><td>Yes</td><td><code>1</code>, checked first. A newer version is refused with a request to update Logsy</td></tr>
+    <tr><td><code>name</code></td><td>Yes</td><td>The configuration's name, 1 to 128 characters</td></tr>
+    <tr><td><code>metric.name</code></td><td>Yes</td><td>The metric's name: lowercase letters, digits and underscores</td></tr>
+    <tr><td><code>metric.field</code></td><td>One of the two</td><td>A numeric field of each source's parser profile</td></tr>
+    <tr><td><code>metric.pattern</code> and <code>metric.group</code></td><td>One of the two</td><td>A regular expression and the named capture that holds the number</td></tr>
+    <tr><td><code>metric.type</code></td><td>With a pattern</td><td><code>"integer"</code> or <code>"float"</code>. With a field, it may be left out; if given, it must match the field's</td></tr>
+    <tr><td><code>metric.unit</code></td><td>No</td><td>A unit from the <a href="parser-profiles.html#reference">catalogue</a>. With a field, if given, it must match the field's</td></tr>
+    <tr><td><code>aggregation.bucket_width_ms</code></td><td>Yes</td><td>The width of each time bucket, 1 ms to 366 days</td></tr>
+    <tr><td><code>aggregation.max_buckets</code></td><td>Yes</td><td>Most buckets in one chart, 1 to 1,000,000</td></tr>
+    <tr><td><code>aggregation.relative_accuracy</code></td><td>Yes</td><td>The quantiles' relative accuracy, 0.0001 to 0.1</td></tr>
+    <tr><td><code>aggregation.max_sketch_bins</code></td><td>Yes</td><td>Bins of each quantile sketch, 16 to 65,536</td></tr>
+    <tr><td><code>aggregation.quantiles</code></td><td>Yes</td><td>The quantiles to draw, from 0.0 to 1.0; at most 32, and <code>[]</code> for none</td></tr>
+  </tbody>
+</table>
+
+<h3 id="chart-restoring">Restoring without changing the meaning</h3>
+
+<ul>
+  <li><b>Nothing is filled in.</b> A missing aggregation setting is an error, never today's default: the default may have been different when the chart was saved, and some defaults are still provisional.</li>
+  <li><b>An invalid value is an error</b>, named with its key and line. It is never replaced or rounded.</li>
+  <li><b>What is left to the parser profile stays left to it.</b> A field metric without <code>type</code> or <code>unit</code> follows each source's profile, and the file says so by leaving them out.</li>
+  <li><b>Floats are exact.</b> They are written in the shortest form that reads back to the same bits, and must be written as floats (<code>1.0</code>, not <code>1</code>).</li>
+  <li><b>Unknown keys and newer versions are refused</b>, because ignoring them would change the chart silently.</li>
+</ul>
+
+<p>Two things are outside the file: the metric's regular expression compiles within the <b>user's</b> regex limits, and a later version of the engine could compute estimates differently within the same accuracy.</p>
+
+
+<h2 id="parser-profiles">Parser profiles</h2>
+
+<p>Parser profiles already have a versioned schema (<a href="parser-profiles.html">How Logsy works: Parser profiles</a>), so there is no second format. A profile saved in a workspace or exported is the text it was written in, byte for byte, comments included, and is validated again each time it is loaded.</p>
+</main>
+<script src="../user-guide/nav.js"></script>
+</body>
+</html>

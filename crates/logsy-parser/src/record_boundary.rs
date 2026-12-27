@@ -1,5 +1,5 @@
 /// The rule that decides where one logical event ends and the next begins
-/// (see "Record boundary" in `docs/glossary.md`).
+/// (see "Record boundary" in `docs/how-it-works/glossary.html`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum RecordBoundary {
     /// Every physical line is its own event. The default.
