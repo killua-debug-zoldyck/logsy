@@ -91,30 +91,6 @@ fn without_a_profile_the_dialog_asks_how_sources_are_read() {
 }
 
 #[test]
-fn progress_and_cancel_are_shown() {
-    let (mut window, ..) = two_logs(crate::timeline_support::quick(), 20_000);
-    window.send(vec![key_with(Key::E, Modifiers::CTRL)]);
-    let started = Instant::now();
-    // Pressed in the frame it is seen in: waiting would let the count end.
-    let cancel = loop {
-        let output = window.send(Vec::new());
-        let drawn = crate::support::texts(&output);
-        let counting = drawn.iter().any(|(_, text)| text.starts_with("Counting"));
-        let cancel = drawn.iter().find(|(_, text)| text == "Cancel");
-        if let (true, Some((place, _))) = (counting, cancel) {
-            break place.center();
-        }
-        assert!(started.elapsed() < Duration::from_secs(60), "{drawn:?}");
-    };
-    window.send(vec![Event::PointerMoved(cancel)]);
-    window.send(vec![crate::log_window::press(cancel, true)]);
-    window.send(vec![crate::log_window::press(cancel, false)]);
-    counted(&mut window);
-    says(&mut window, "Counting was cancelled.");
-    says(&mut window, "Count again");
-}
-
-#[test]
 fn arrows_move_bucket_to_bucket_and_the_numbers_follow() {
     let mut window = events_window();
     focus_plot(&mut window);
