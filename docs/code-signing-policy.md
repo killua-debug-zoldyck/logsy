@@ -1,6 +1,6 @@
 # Code signing policy
 
-**Status: not signed yet.** Logsy is applying to SignPath Foundation for free code signing. Every release so far is unsigned, and Windows SmartScreen warns when you download or install one. This page says how releases will be signed once the application is accepted. The release notes say which release is the first signed one.
+**Status: not signed yet.** Logsy has applied to SignPath Foundation for free code signing and is waiting for its answer. Every release so far is unsigned, and Windows SmartScreen warns when you download or install one. This page says how releases will be signed once the application is accepted. The release notes say which release is the first signed one.
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
