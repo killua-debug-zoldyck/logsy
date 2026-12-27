@@ -2,7 +2,7 @@
 
 How a Logsy release is versioned, built, checked, signed and withdrawn. The packages themselves are described in [CONTRIBUTING.md](../CONTRIBUTING.md#packaging).
 
-**Status:** the local release script has been run end to end on a throwaway tag. The release workflow has not run on a tag yet. Nothing is signed yet, and no release has been published.
+**Status:** [v0.1.0](https://github.com/killua-debug-zoldyck/logsy/releases/tag/v0.1.0), the first release, was built by the release workflow from its tag and published on 2026-12-27, unsigned.
 
 ## Versioning
 
@@ -75,7 +75,7 @@ The checksums show that a file arrived undamaged and matches what the release li
 
 ## Signing
 
-**A plan; nothing is signed yet.** The route chosen is [SignPath Foundation](https://signpath.org)'s free code signing for open-source projects. It signs only a project that has already been released in the form to be signed, so the first release ships unsigned. Logsy has not applied yet. The [code signing policy](code-signing-policy.md) is the page SignPath asks the project to publish: what is signed, who approves it, and the privacy statement.
+**A plan; nothing is signed yet.** The route chosen is [SignPath Foundation](https://signpath.org)'s free code signing for open-source projects. It signs only a project that has already been released in the form to be signed, so the first release shipped unsigned. Logsy applied on 2026-12-27, after v0.1.0 was published, and is waiting for SignPath's answer. Once SignPath accepts it, the signing steps go into `release.yml`. The [code signing policy](code-signing-policy.md) is the page SignPath asks the project to publish: what is signed, who approves it, and the privacy statement.
 
 SignPath also checks that each signed program names the product and its version. `logsy.exe` carries a version resource (`crates/logsy-app/logsy.rc`) with the product name Logsy and the package version, and the MSI has the same name and version.
 
