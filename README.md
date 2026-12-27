@@ -11,14 +11,14 @@
   <a href="#four-minutes-at-checkout">Incident</a> &nbsp;·&nbsp;
   <a href="#keyboard-shortcuts">Shortcuts</a> &nbsp;·&nbsp;
   <a href="#performance">Performance</a> &nbsp;·&nbsp;
-  <a href="docs/user-guide/">User guide</a>
+  <a href="https://killua-debug-zoldyck.github.io/logsy/user-guide/">User guide</a>
 </p>
 
 <p align="center">
   <a href="assets/brand/readme/window-events.png"><img src="assets/brand/readme/window-events.png" width="100%" alt="Logsy with three sample logs open. The Events chart selects 602 events, including 259 errors. Below it, the first of 231 gateway timeouts is highlighted in payments.log."></a>
 </p>
 
-**Logsy reads files in place.** Its Rust engine uses a sparse index to navigate large logs without loading them in full. It follows live files through rotation and truncation, opens sources read-only and [never uploads logs or sends telemetry](docs/how-it-works/security.html#offline).
+**Logsy reads files in place.** Its Rust engine uses a sparse index to navigate large logs without loading them in full. It follows live files through rotation and truncation, opens sources read-only and [never uploads logs or sends telemetry](https://killua-debug-zoldyck.github.io/logsy/how-it-works/security.html#offline).
 
 ## Four minutes at checkout
 
@@ -54,13 +54,13 @@ On a **1 GiB log** with 6.4 million lines, the search engine found 3,366,786 mat
 
 </details>
 
-These are medians of three warm-cache runs on one Windows 11 machine with a Ryzen 7 5800X and an NVMe SSD. [See the benchmark method and full results.](docs/how-it-works/performance.html#method)
+These are medians of three warm-cache runs on one Windows 11 machine with a Ryzen 7 5800X and an NVMe SSD. [See the benchmark method and full results.](https://killua-debug-zoldyck.github.io/logsy/how-it-works/performance.html#method)
 
 ## Project
 
-The [user guide](docs/user-guide/) opens offline with <kbd>F1</kbd>. It covers custom parser profiles, highlight rules and evidence export.
+The [user guide](https://killua-debug-zoldyck.github.io/logsy/user-guide/) opens offline with <kbd>F1</kbd>. It covers custom parser profiles, highlight rules and evidence export.
 
-[Architecture](docs/how-it-works/architecture.html) · [Design system](DESIGN.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Architecture](https://killua-debug-zoldyck.github.io/logsy/how-it-works/architecture.html) · [Design system](DESIGN.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 <a name="install"></a>
 <details>
