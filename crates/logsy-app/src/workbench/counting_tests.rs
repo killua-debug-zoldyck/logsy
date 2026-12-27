@@ -6,7 +6,6 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::mpsc::{Sender, channel};
 use std::time::{Duration, Instant};
 
 use logsy_analytics::AggregationLimits;
@@ -15,8 +14,7 @@ use logsy_parser::{BuiltinProfile, ProfileLimits, TimeRange, UtcTimestamp};
 
 use crate::frequency::{CountRequest, count};
 use crate::{
-    FrequencyChoice, FrequencyStage, ReadingChoice, TaskOutcome, UpdateSignal, ViewId, Workbench,
-    WorkbenchConfig,
+    FrequencyChoice, FrequencyStage, ReadingChoice, UpdateSignal, Workbench, WorkbenchConfig,
 };
 
 /// A hit means that something never happens, not that the machine is slow.
@@ -196,22 +194,6 @@ fn a_source_that_fails_while_its_times_are_found_is_not_counted() {
     logs.end();
 }
 
-/// Keeps the counting worker busy until the sender is dropped.
-fn hold_worker(workbench: &mut Workbench) -> Sender<()> {
-    let tasks = &mut workbench.counting.tasks;
-    let view = ViewId::from_raw(7);
-    let (release, released) = channel::<()>();
-    let (started, has_started) = channel::<()>();
-    must(tasks.submit(view, move |_| {
-        let _ = started.send(());
-        let _ = released.recv_timeout(DEADLINE);
-        TaskOutcome::Cancelled
-    }));
-    must(has_started.recv_timeout(DEADLINE));
-    tasks.close_view(view);
-    release
-}
-
 fn stage(workbench: &Workbench) -> Option<FrequencyStage> {
     workbench.frequency().map(|one| one.stage().clone())
 }
@@ -224,7 +206,7 @@ fn a_refused_count_is_not_overwritten_by_the_old_answer() {
     run(workbench, "the count", |workbench| {
         stage(workbench) == Some(FrequencyStage::Counted)
     });
-    let held = hold_worker(workbench);
+    let held = workbench.hold_count_worker();
     // The queue holds four: the drop of the old counts and three counts.
     for _ in 0..3 {
         workbench.count_now();
