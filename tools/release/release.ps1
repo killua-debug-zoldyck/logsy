@@ -10,9 +10,10 @@ The one way a release is built, locally and in .github/workflows/release.yml:
 
 It stops at the first failure. In order it:
 
-1. checks that the work tree is clean (no modified or untracked file) and
-   that HEAD carries the tag v<version>, <version> being the one in
-   crates/logsy-app/Cargo.toml;
+1. checks that the work tree is clean (no modified or untracked file), that
+   HEAD carries the tag v<version>, <version> being the one in
+   crates/logsy-app/Cargo.toml, and that docs/release-notes/<version>.md
+   exists;
 2. runs the seven quality gates (CONTRIBUTING.md), with --locked;
 3. builds the packages with tools/package/build-package.ps1;
 4. checks that the tree is still clean;
@@ -22,8 +23,9 @@ It stops at the first failure. In order it:
        THIRD-PARTY-NOTICES.txt
        SHA256SUMS.txt   (sha256sum format, covering the three files above)
 
-Nothing is signed; docs/release-process.md describes the signing strategy.
-The script pushes nothing and publishes nothing.
+Nothing is signed; docs/release-process.md describes the signing plan.
+The script pushes nothing and publishes nothing: release.yml drafts the
+GitHub release from these files.
 #>
 [CmdletBinding()]
 param()
@@ -60,6 +62,10 @@ Assert-CleanTree -When 'before the release'
 $tags = @(git -C $root tag --points-at HEAD)
 if ($LASTEXITCODE -ne 0) { throw 'git tag failed.' }
 $tag = Assert-ReleaseTag -Version $version -Tags $tags
+# Checked before the gates so that a missing file fails in seconds, not after
+# the build. release.yml puts this file at the top of the GitHub release.
+$notes = Join-Path $root "docs\release-notes\$version.md"
+if (-not (Test-Path -LiteralPath $notes -PathType Leaf)) { throw "The release notes $notes do not exist. Write them in the pull request that sets the version." }
 $commit = (git -C $root rev-parse HEAD)
 Write-Host "Releasing Logsy $version from $tag ($commit)"
 

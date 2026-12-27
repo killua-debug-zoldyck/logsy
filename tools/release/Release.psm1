@@ -48,4 +48,27 @@ function Format-Sha256Sums {
     return $text.ToString()
 }
 
-Export-ModuleMember -Function Assert-ReleaseTag, Format-Sha256Sums
+<#
+.SYNOPSIS
+Returns the text of a GitHub release: the release notes, then the content of
+SHA256SUMS.txt in a text block.
+.DESCRIPTION
+Blank lines around either part are dropped. Throws if either part is empty,
+so a release is never drafted without its notes or its checksums.
+#>
+function Format-ReleaseBody {
+    param(
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Notes,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Sums
+    )
+
+    $notesText = $Notes.Trim()
+    $sumsText = $Sums.Trim()
+    if ($notesText.Length -eq 0) { throw 'The release notes are empty.' }
+    if ($sumsText.Length -eq 0) { throw 'The checksums are empty.' }
+    $fence = '```'
+    $guide = '[Checking a download](https://github.com/killua-debug-zoldyck/logsy/blob/main/docs/release-process.md#checking-a-download)'
+    return "$notesText`n`n## Checksums`n`nSHA-256 of each file, as in SHA256SUMS.txt. $guide shows how to check them.`n`n${fence}text`n$sumsText`n$fence`n"
+}
+
+Export-ModuleMember -Function Assert-ReleaseTag, Format-Sha256Sums, Format-ReleaseBody
