@@ -181,6 +181,31 @@ impl Workbench {
         }
     }
 
+    /// For tests: keeps the counting worker busy until the sender is
+    /// dropped, so that a count waits in the queue and stays counting.
+    #[cfg(test)]
+    pub(crate) fn hold_count_worker(&mut self) -> std::sync::mpsc::Sender<()> {
+        /// A hit means that a test forgot to let the worker go on.
+        const DEADLINE: std::time::Duration = std::time::Duration::from_secs(60);
+        let tasks = &mut self.counting.tasks;
+        let view = ViewId::from_raw(7);
+        let (release, released) = std::sync::mpsc::channel::<()>();
+        let (started, has_started) = std::sync::mpsc::channel::<()>();
+        let submitted = tasks.submit(view, move |_| {
+            let _ = started.send(());
+            let _ = released.recv_timeout(DEADLINE);
+            TaskOutcome::Cancelled
+        });
+        if let Err(error) = submitted {
+            panic!("{error}");
+        }
+        if let Err(error) = has_started.recv_timeout(DEADLINE) {
+            panic!("the worker never started: {error}");
+        }
+        tasks.close_view(view);
+        release
+    }
+
     /// Takes over what the task found, counts a chart that is shown and was
     /// never counted, and says how the sources changed.
     pub(super) fn poll_frequency(&mut self) {

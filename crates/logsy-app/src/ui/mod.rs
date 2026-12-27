@@ -22,6 +22,8 @@ mod closing;
 mod command_line;
 mod commands;
 mod contrast_follower;
+#[cfg(test)]
+mod count_cancel_tests;
 mod cut_text;
 mod dialog;
 mod drop_text;

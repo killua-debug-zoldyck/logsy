@@ -2,7 +2,7 @@
 
 How a Logsy release is versioned, built, checked, signed and withdrawn. The packages themselves are described in [CONTRIBUTING.md](../CONTRIBUTING.md#packaging).
 
-**Status:** the local release script has been run end to end on a throwaway tag. The GitHub Actions workflow is **not yet run**: Actions jobs are refused for billing on this account. Nothing is signed yet, and no release has been published.
+**Status:** the local release script has been run end to end on a throwaway tag. The release workflow has not run on a tag yet. Nothing is signed yet, and no release has been published.
 
 ## Versioning
 
@@ -26,7 +26,7 @@ The release script refuses a commit that does not carry exactly that tag. It als
 
 ## Steps
 
-1. On `main`, change `version` in `crates/logsy-app/Cargo.toml` in its own pull request, with the release notes. Merge it once the gates pass.
+1. On `main`, change `version` in `crates/logsy-app/Cargo.toml` in its own pull request, with the release notes in `docs/release-notes/<version>.md`. Merge it once the gates pass.
 2. Update a clean checkout of `main` and tag the merge commit (see [Tag](#tag)).
 3. Build the release on a Windows x64 machine with Rust, the Visual Studio Build Tools, PowerShell 7 and WiX Toolset v5 with its UI extension (`dotnet tool install --global wix --version 5.0.2`, then `wix extension add -g WixToolset.UI.wixext/5.0.2`):
 
@@ -36,7 +36,7 @@ The release script refuses a commit that does not carry exactly that tag. It als
 
    The script stops at the first failure. In order it:
 
-   1. checks that the tree is clean (no modified or untracked file) and carries the tag;
+   1. checks that the tree is clean (no modified or untracked file), that it carries the tag and that the release notes exist;
    2. runs the seven quality gates with `--locked`;
    3. builds both packages with `tools/package/build-package.ps1`;
    4. checks that the tree is still clean;
@@ -50,11 +50,12 @@ The release script refuses a commit that does not carry exactly that tag. It als
       | `SHA256SUMS.txt` | SHA-256 of the three files above, in `sha256sum` format |
 
 4. Check the hashes as a user would (see [Checking a download](#checking-a-download)), install the MSI, start Logsy and open a log.
-5. Push the tag (`git push origin v1.0.0`). On GitHub, create a release from it and attach the four files of `target\dist\<version>\`. Paste the content of `SHA256SUMS.txt` into the release text too.
+5. Push the tag (`git push origin v1.0.0`). `.github/workflows/release.yml` builds the release again on a GitHub Windows runner and drafts a GitHub release from the tag. The draft has the four files, and its text is the release notes followed by the content of `SHA256SUMS.txt`.
+6. Download the draft's files, check them (see [Checking a download](#checking-a-download)) and publish the draft on GitHub.
 
 The text files in the packages (README, LICENSE, the notices, the user guide) have the line endings of the checkout. With Git for Windows' default `core.autocrlf=true` they are CRLF. A checkout with other settings gives the same content but different bytes, and so different hashes. Build every release from a checkout with that default. Whether GitHub's Windows runner checks out the same way has not been seen yet.
 
-Pushing a tag also starts `.github/workflows/release.yml`. It runs the same script on a GitHub Windows runner and keeps the four files as a workflow artifact. It creates no release. **It has not run yet**: until it has, the local build of step 3 is the release.
+The workflow runs the same script as step 3, then drafts the release in a separate job: only that job can write to the repository, and the build never can. It never publishes; the maintainer does, in step 6.
 
 ## Checking a download
 
@@ -74,20 +75,20 @@ The checksums show that a file arrived undamaged and matches what the release li
 
 ## Signing
 
-**Strategy only; nothing is signed yet.** No certificate exists, and none has been bought or created.
+**A plan; nothing is signed yet.** The route chosen is [SignPath Foundation](https://signpath.org)'s free code signing for open-source projects. It signs only a project that has already been released in the form to be signed, so the first release ships unsigned. Logsy has not applied yet.
 
 ### What is signed, and how
 
 - **Authenticode, with a SHA-256 digest and an RFC 3161 timestamp.** The timestamp keeps the signature valid after the certificate expires.
 - **Both `logsy.exe` and the MSI are signed.**
-  - `logsy.exe` is signed after `cargo build` and before it is staged, so the zip and the MSI both contain the signed program. This is a step in `tools/package/build-package.ps1`.
-  - The MSI is signed after `wix build`.
-  - `SHA256SUMS.txt` is written after both, so the checksums cover the signed files.
+  - The build job uploads the unsigned zip and MSI. SignPath signs `logsy.exe` inside both, then the MSI, and returns them; SignPath requires that every job before it ran on GitHub-hosted runners.
+  - `SHA256SUMS.txt` is written after signing, so the checksums cover the signed files.
+  - The certificate is issued to SignPath Foundation, so Windows names it, not Logsy, as the publisher.
 - **The tool is `signtool sign /fd SHA256 /tr <timestamp URL> /td SHA256`** from the Windows SDK. Check a signature with `signtool verify /pa /v <file>` or `Get-AuthenticodeSignature <file>`.
 
-### Two ways to get a signing identity
+### Other ways to get a signing identity
 
-Their prices, terms and eligibility change; check them before choosing.
+If SignPath does not accept Logsy, these are the alternatives. Their prices, terms and eligibility change; check them before choosing.
 
 | | Code-signing certificate from a certificate authority | Azure Trusted Signing (Microsoft's managed signing service) |
 |---|---|---|
@@ -96,7 +97,7 @@ Their prices, terms and eligibility change; check them before choosing.
 | Identity checked | The publisher (organisation or individual) is checked by the CA | The publisher is checked by Microsoft; who can apply is limited by country and type, so check eligibility first |
 | Cost | A yearly certificate fee, plus the token or cloud HSM | A monthly subscription |
 
-The owner chooses one, with its budget. The signing secret or federated identity then goes into a GitHub **environment** named `release`, with a required reviewer, so that only an approved tag build can sign. It never goes into the repository.
+Whichever is used, its secret or federated identity goes into a GitHub **environment** named `release`, with a required reviewer, so that only an approved tag build can sign. It never goes into the repository.
 
 ### Without a signature
 

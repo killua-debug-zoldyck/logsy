@@ -41,3 +41,26 @@ Describe 'Format-Sha256Sums' {
         { Format-Sha256Sums -Entries @([pscustomobject]@{ Name = "a`nb"; Hash = $zipHash }) } | Should Throw 'bare file name'
     }
 }
+
+Describe 'Format-ReleaseBody' {
+    $sums = ('ab' * 32) + "  logsy.msi`n"
+
+    It 'puts the notes first, then the checksums in a text block' {
+        $body = Format-ReleaseBody -Notes "First release.`n" -Sums $sums
+        $body | Should BeExactly ("First release.`n`n## Checksums`n`nSHA-256 of each file, as in SHA256SUMS.txt. [Checking a download](https://github.com/killua-debug-zoldyck/logsy/blob/main/docs/release-process.md#checking-a-download) shows how to check them.`n`n``````text`n$sums```````n")
+    }
+
+    It 'trims blank lines around the notes and the checksums' {
+        $body = Format-ReleaseBody -Notes "`n`nNotes.`n`n`n" -Sums "`n$sums`n`n"
+        $body | Should Match '^Notes\.\n\n## Checksums'
+        $body | Should Match "logsy\.msi\n``````\n$"
+    }
+
+    It 'refuses empty notes' {
+        { Format-ReleaseBody -Notes " `n " -Sums $sums } | Should Throw 'release notes are empty'
+    }
+
+    It 'refuses empty checksums' {
+        { Format-ReleaseBody -Notes 'Notes.' -Sums '' } | Should Throw 'checksums are empty'
+    }
+}
