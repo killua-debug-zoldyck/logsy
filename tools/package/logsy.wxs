@@ -31,8 +31,8 @@
            UpgradeCode="BD763E4A-FEAF-4337-9C9D-0908364283E0"
            Scope="perUser"
            Compressed="yes">
-    <!-- Same-version upgrades too: the version stays 0.0.0 until a release
-         bumps it, and a newer build must still replace an older one. -->
+    <!-- Same-version upgrades too: builds between two releases carry the
+         same version, and a newer build must still replace an older one. -->
     <MajorUpgrade AllowSameVersionUpgrades="yes"
                   DowngradeErrorMessage="A newer version of Logsy is already installed." />
     <MediaTemplate EmbedCab="yes" />
