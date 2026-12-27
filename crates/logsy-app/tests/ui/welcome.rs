@@ -1,0 +1,150 @@
+//! The welcome screen: the window with no file open (UI redesign phase 8).
+//! It offers every way in with its keys, the recent files, what to try next,
+//! and says that Logsy only reads what it opens.
+
+use std::path::PathBuf;
+
+use eframe::egui::accesskit::Role;
+use eframe::egui::{HoveredFile, Key, Pos2, Rect, vec2};
+use logsy_app::ui::sizes;
+
+use crate::accessible::Tree;
+use crate::log_window::{Window, key, key_with};
+use crate::support::{all_text, frame, input, texts};
+use crate::tabs::click_on;
+
+fn says(window: &mut Window, expected: &str) {
+    let text = window.text();
+    assert!(text.contains(expected), "{expected:?} is not in {text}");
+}
+
+#[test]
+fn the_welcome_offers_every_way_in_with_its_keys() {
+    let mut window = Window::new();
+    for expected in [
+        "Open a log",
+        "Logsy only reads the files you open; it never changes them.",
+        "Open file…",
+        "Ctrl+O",
+        "Open folder…",
+        "Ctrl+Shift+O",
+        "Open workspace…",
+        "Ctrl+I",
+        "Drop files or folders anywhere in this window",
+    ] {
+        says(&mut window, expected);
+    }
+}
+
+#[test]
+fn the_welcome_says_what_to_try_next() {
+    let mut window = Window::new();
+    for expected in [
+        "Next",
+        "Ctrl+F",
+        "Ctrl+F2",
+        "Ctrl+T",
+        "Ctrl+E",
+        "how each file is read",
+        "Keyboard shortcuts",
+    ] {
+        says(&mut window, expected);
+    }
+}
+
+#[test]
+fn each_way_in_runs_its_command() {
+    for (button, shows) in [
+        ("Open file…", "Open a file or folder"),
+        ("Open folder…", "Files to open"),
+        ("Open workspace…", "Workspace path"),
+        ("Keyboard shortcuts", "Close Logsy"),
+    ] {
+        let mut window = Window::new();
+        click_on(&mut window, button, 0);
+        says(&mut window, shows);
+    }
+}
+
+#[test]
+fn the_welcome_goes_while_a_file_is_open_and_comes_back_after() {
+    let mut window = Window::showing(b"one\n");
+    assert!(!window.text().contains("Open a log"));
+    window.act(vec![key_with(Key::W, eframe::egui::Modifiers::CTRL)]);
+    says(&mut window, "Open a log");
+}
+
+#[test]
+fn dragging_files_over_the_window_says_what_will_open() {
+    let mut window = Window::new();
+    let hovered = |paths: &[PathBuf]| {
+        let mut events = input(Vec::new());
+        for path in paths {
+            events.hovered_files.push(HoveredFile {
+                path: Some(path.clone()),
+                ..HoveredFile::default()
+            });
+        }
+        events
+    };
+    let one = window.folder.0.join("a.log");
+    let two = window.folder.0.join("logs");
+    let main = &mut window.main;
+    let output = frame(&window.ctx, hovered(&[one.clone(), two]), |ui| {
+        main.draw(ui)
+    });
+    let text = all_text(&output);
+    assert!(text.contains("Drop to open a.log and logs"), "{text}");
+    assert!(text.contains("a folder opens the files in it"), "{text}");
+    // Nothing is opened, or looked at, before the drop.
+    assert!(main.workbench().session().tabs().is_empty());
+    let output = frame(&window.ctx, hovered(&[one]), |ui| main.draw(ui));
+    assert!(all_text(&output).contains("Drop to open a.log"));
+}
+
+/// Every control of the welcome that Tab reaches is in view when it has the
+/// keyboard, above the status bar, also with recent files below.
+#[test]
+fn in_the_smallest_window_tab_brings_each_welcome_control_into_view() {
+    let mut window = Window::showing(b"one\n");
+    window.act(vec![key_with(Key::W, eframe::egui::Modifiers::CTRL)]);
+    window.ctx.enable_accesskit();
+    window.size = vec2(sizes::MIN_WINDOW[0], sizes::MIN_WINDOW[1]);
+    let status = texts(&window.settle())
+        .into_iter()
+        .find(|(_, text)| text.contains("read-only"))
+        .map(|(rect, _)| rect.min.y);
+    let Some(status) = status else {
+        panic!("the status bar is not drawn");
+    };
+    let screen = Rect::from_min_size(Pos2::ZERO, window.size);
+    let mut reached = Vec::new();
+    window.send(vec![key(Key::Tab)]);
+    loop {
+        let tree = Tree::of(&window.settle());
+        let focus = tree.focus();
+        if reached.contains(&focus) {
+            break;
+        }
+        let Some(bounds) = tree.focus_bounds() else {
+            panic!("{focus:?} is nowhere");
+        };
+        let seen = screen.contains_rect(bounds) && bounds.max.y <= status + 0.5;
+        assert!(seen, "{focus:?} at {bounds:?}");
+        reached.push(focus);
+        window.send(vec![key(Key::Tab)]);
+    }
+    for control in [
+        (Role::Button, "Open file…"),
+        (Role::Button, "Open folder…"),
+        (Role::Button, "Open workspace…"),
+        (Role::Button, "Keyboard shortcuts"),
+        (Role::Button, "Remove all"),
+        (Role::ListBox, "Recent files"),
+    ] {
+        let found = reached
+            .iter()
+            .any(|(role, name)| *role == control.0 && name == control.1);
+        assert!(found, "{control:?} is not in {reached:?}");
+    }
+}

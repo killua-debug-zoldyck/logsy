@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find spikes with the Events chart · Logsy user guide</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="icon" href="images/logsy-32.png">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
+<main id="content" tabindex="-1">
+<h1>Find spikes with the Events chart</h1>
+<p class="lead">See how many events happened over time, by level, spot when errors piled up, and jump straight to them.</p>
+
+<p>First <a href="set-up-a-source.html">choose a profile</a> for each file, so that Logsy knows its times.</p>
+
+<ol class="steps">
+  <li>Press <kbd>Ctrl</kbd> + <kbd>E</kbd>, or choose <span class="ui">View ▸ Events chart</span>. The chart opens as a strip above the log, which stays under it. Each bar counts the events of one time bucket, stacked by level.</li>
+  <li>Click a bar where the errors pile up. That chooses its bucket and gives the chart the keyboard. Choosing never moves the log.</li>
+  <li>Press <kbd>Shift</kbd> + <kbd>Right</kbd> a few times to choose a stretch of buckets. Their numbers are written under the chart.</li>
+  <li>Click <span class="ui">Go to</span>. The log goes to the first event of the stretch.</li>
+</ol>
+
+<figure class="shot">
+  <a href="images/events-spike.png"><img src="images/events-spike.png" alt="The bars of the Events chart strip around 10:20, where errors in red pile up, ringed as 2."></a>
+  <figcaption><b>2</b> Click where the errors pile up.</figcaption>
+</figure>
+
+<figure class="shot">
+  <a href="images/events-strip.png"><img src="images/events-strip.png" alt="The Events chart as a strip above the log: bars over half an hour, with a stretch around 10:20 chosen, the numbers of the chosen buckets under it, and Go to, List these events and Show this time in the timeline."></a>
+  <figcaption><b>3</b> The numbers of the chosen buckets, <b>4</b> Go to. The ring without a number is <span class="ui">Expand</span>.</figcaption>
+</figure>
+
+<h2 id="see-more-expand-the-chart">See more: expand the chart</h2>
+<p>Click <span class="ui">Expand</span> for the full chart, with its options, the legend, and the numbers of the chosen buckets beside it. <span class="ui">Shrink</span> makes it a strip again, and <span class="ui">Hide</span> hides it.</p>
+
+<figure class="shot">
+  <a href="images/events-expanded.png"><img src="images/events-expanded.png" alt="The expanded Events chart: bars of information, warning and error events over 30 minutes, a tall block of errors and warnings from 10:18 to 10:22, the numbers of the chosen buckets on the right, the legend below, and Go to, List these events and Show this time in the timeline."></a>
+  <figcaption>The outage stands out: errors (solid red) and warnings (grid) from 10:18 to 10:22. The rings show the chosen stretch, its numbers, and Go to.</figcaption>
+</figure>
+<figure class="shot">
+  <a href="images/events-numbers.png"><img src="images/events-numbers.png" alt="The numbers of the chosen buckets beside the expanded chart: buckets 113 to 119 of 181, 10:18:40 to 10:19:50 UTC, 185 events: Critical 0, Error 83, Warning 73, Information 28, Debug 1, Trace 0, no level 0."></a>
+  <figcaption>The numbers of the chosen buckets, beside the expanded chart.</figcaption>
+</figure>
+
+<h2 id="read-the-chart">Read the chart</h2>
+<ul>
+  <li>Each level has a pattern as well as a colour: critical is solid with diagonal lines, error solid, warning a grid, information diagonal lines, debug and trace solid grey, and no level dots. The legend names them.</li>
+  <li>To count only some events, type a word or a <a href="search.html">pattern</a> in <span class="ui">Count events that match</span> and click <span class="ui">Count</span>: its matches are drawn as a line.</li>
+  <li><span class="ui">Count this range</span> counts the buckets in view again in finer buckets; <span class="ui">Whole time</span> goes back. <span class="ui">Range…</span> counts an exact range of times.</li>
+</ul>
+
+<h2 id="from-the-chart-to-the-lines">From the chart to the lines</h2>
+<ul>
+  <li><span class="ui">List these events</span>, or <kbd>Enter</kbd> in the chart, lists every record of the chosen buckets under <span class="ui">Chart records</span> below the log. <kbd>Enter</kbd> on one goes to its line.</li>
+  <li><span class="ui">Show this time in the timeline</span> shows the <a href="timeline.html">timeline</a> with only the events of the chosen time.</li>
+  <li><span class="ui">Top values</span>, with a field name in <span class="ui">Top values of field</span>, shows the 20 most frequent values of a field.</li>
+  <li><span class="ui">Export…</span> writes the numbers as <code>data.csv</code>, with a picture of the chart as <code>chart.png</code>, to a new folder.</li>
+</ul>
+
+<h2 id="keys-in-the-chart">Keys in the chart</h2>
+<table>
+  <tr><th>Keys</th><th>Do</th></tr>
+  <tr><td><kbd>Left</kbd>, <kbd>Right</kbd></td><td>Choose the bucket before, after</td></tr>
+  <tr><td><kbd>Shift</kbd> + <kbd>Left</kbd>, <kbd>Right</kbd></td><td>Choose a stretch of buckets</td></tr>
+  <tr><td><kbd>Home</kbd>, <kbd>End</kbd></td><td>Choose the first, the last bucket</td></tr>
+  <tr><td><kbd>Page Up</kbd>, <kbd>Page Down</kbd></td><td>Show the buckets before, after</td></tr>
+  <tr><td><kbd>+</kbd>, <kbd>-</kbd>, <kbd>0</kbd></td><td>Show half, twice as many, all buckets</td></tr>
+  <tr><td><kbd>Enter</kbd></td><td>List the events of the chosen buckets</td></tr>
+</table>
+
+<div class="note"><strong>Nothing to draw?</strong>If no event has a time that can be placed, the chart says why, and names any file that still needs a time zone, with a button that opens its setup drawer.</div>
+<p>Charts are not kept in a workspace.</p>
+
+</main>
+<script src="nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!--
+  The per-user installer candidate of Logsy (#68), for WiX Toolset v5.
+  build-package.ps1 builds it; it passes Version (from Cargo.toml),
+  StageDir (the folder that also becomes the portable zip) and BrandDir
+  (assets\brand), and the WixToolset.UI.wixext extension for the setup
+  screens.
+
+  Per user, no administrator rights: it installs to
+  %LOCALAPPDATA%\Programs\Logsy and adds a Start menu shortcut. No file
+  associations, PATH change, auto-start, network or custom actions.
+  Uninstall removes what it installed and leaves Logsy's own state in
+  %APPDATA%\Logsy and %LOCALAPPDATA%\Logsy.
+
+  Windows Installer wants a component in a user's profile to be keyed on an
+  HKCU registry value (ICE38) and to remove the folders it makes (ICE64):
+  hence the values under HKCU\Software\Logsy\Installer and the RemoveFolder
+  elements. RemoveFolder only removes a folder that is empty. A component
+  with several files and a registry key path cannot have a generated GUID,
+  so the file components have fixed ones; the user guide has one for each of
+  its folders, since a component installs into one folder. Adding a file to one of them
+  would break the component rules for a minor upgrade; MajorUpgrade removes
+  the old product before installing, so major upgrades are not affected.
+
+  Every staged file must be named here: build-package.ps1 fails if the File
+  table and the staged folder differ.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Logsy"
+           Manufacturer="Logsy"
+           Version="$(var.Version)"
+           UpgradeCode="BD763E4A-FEAF-4337-9C9D-0908364283E0"
+           Scope="perUser"
+           Compressed="yes">
+    <!-- Same-version upgrades too: the version stays 0.0.0 until a release
+         bumps it, and a newer build must still replace an older one. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of Logsy is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <!-- One feature, nothing to change. -->
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <!-- The brand icon in Add or Remove Programs. -->
+    <Icon Id="LogsyIcon" SourceFile="$(var.BrandDir)\icon\logsy.ico" />
+    <Property Id="ARPPRODUCTICON" Value="LogsyIcon" />
+
+    <!-- Setup screens: a welcome screen with Next to install, the progress
+         screen and the finish screen; no licence to accept and no folder to
+         choose (the per-user folder is fixed). Repair and remove keep WiX's
+         maintenance screens. The bitmaps follow WiX's layout: its text is
+         drawn in black on their white parts. -->
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.BrandDir)\installer\wix-banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.BrandDir)\installer\wix-dialog.bmp" />
+    <UI Id="LogsyUI">
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Segoe UI" Size="9" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Segoe UI" Size="12" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Segoe UI" Size="9" Bold="yes" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="ResumeDlg" />
+      <DialogRef Id="UserExit" />
+      <DialogRef Id="WelcomeDlg" />
+
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="EndDialog" Value="Return" Order="2" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return" Order="999" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="MaintenanceTypeDlg" />
+      <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="MaintenanceTypeDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RepairButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="RemoveButton" Event="NewDialog" Value="VerifyReadyDlg" />
+      <Publish Dialog="MaintenanceTypeDlg" Control="Back" Event="NewDialog" Value="MaintenanceWelcomeDlg" />
+    </UI>
+    <UIRef Id="WixUI_Common" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Logsy">
+          <Directory Id="ReferenceFolder" Name="how-it-works" />
+          <Directory Id="UserGuideFolder" Name="user-guide">
+            <Directory Id="UserGuideImagesFolder" Name="images" />
+            <Directory Id="UserGuideSamplesFolder" Name="samples" />
+          </Directory>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Logsy">
+      <ComponentRef Id="ProgramFiles" />
+      <ComponentRef Id="ReferenceFiles" />
+      <ComponentRef Id="UserGuideFiles" />
+      <ComponentRef Id="UserGuideImages" />
+      <ComponentRef Id="UserGuideSamples" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <Component Id="ProgramFiles" Directory="INSTALLFOLDER" Guid="16E9D63F-676D-4DFD-8F9A-00E25D9C8DB7">
+      <RegistryValue Root="HKCU" Key="Software\Logsy\Installer" Name="ProgramFiles"
+                     Type="integer" Value="1" KeyPath="yes" />
+      <File Id="LogsyExe" Source="$(var.StageDir)\logsy.exe" />
+      <File Source="$(var.StageDir)\LICENSE" />
+      <File Source="$(var.StageDir)\README.md" />
+      <File Source="$(var.StageDir)\THIRD-PARTY-NOTICES.txt" />
+      <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+      <RemoveFolder Id="RemoveProgramsFolder" Directory="ProgramsFolder" On="uninstall" />
+      <RemoveRegistryKey Root="HKCU" Key="Software\Logsy\Installer" Action="removeOnUninstall" />
+    </Component>
+
+    <Component Id="ReferenceFiles" Directory="ReferenceFolder" Guid="423DDAA9-1683-42F4-A70A-42883001276E">
+      <RegistryValue Root="HKCU" Key="Software\Logsy\Installer" Name="ReferenceFiles"
+                     Type="integer" Value="1" KeyPath="yes" />
+      <File Source="$(var.StageDir)\how-it-works\index.html" />
+      <File Source="$(var.StageDir)\how-it-works\architecture.html" />
+      <File Source="$(var.StageDir)\how-it-works\diagrams.css" />
+      <File Source="$(var.StageDir)\how-it-works\parser-profiles.html" />
+      <File Source="$(var.StageDir)\how-it-works\performance.html" />
+      <File Source="$(var.StageDir)\how-it-works\security.html" />
+      <RemoveFolder Id="RemoveReferenceFolder" Directory="ReferenceFolder" On="uninstall" />
+    </Component>
+    <Component Id="UserGuideFiles" Directory="UserGuideFolder" Guid="844EBCB3-B38C-4FE2-A362-214DDC39EB8F">
+      <RegistryValue Root="HKCU" Key="Software\Logsy\Installer" Name="UserGuideFiles"
+                     Type="integer" Value="1" KeyPath="yes" />
+      <File Source="$(var.StageDir)\user-guide\README.md" />
+      <File Source="$(var.StageDir)\user-guide\bookmarks.html" />
+      <File Source="$(var.StageDir)\user-guide\events-chart.html" />
+      <File Source="$(var.StageDir)\user-guide\export-evidence.html" />
+      <File Source="$(var.StageDir)\user-guide\follow-a-log.html" />
+      <File Source="$(var.StageDir)\user-guide\guide.css" />
+      <File Source="$(var.StageDir)\user-guide\highlight-lines.html" />
+      <File Source="$(var.StageDir)\user-guide\index.html" />
+      <File Source="$(var.StageDir)\user-guide\keyboard.html" />
+      <File Source="$(var.StageDir)\user-guide\metrics-chart.html" />
+      <File Source="$(var.StageDir)\user-guide\nav.js" />
+      <File Source="$(var.StageDir)\user-guide\open-logs.html" />
+      <File Source="$(var.StageDir)\user-guide\own-profile.html" />
+      <File Source="$(var.StageDir)\user-guide\search.html" />
+      <File Source="$(var.StageDir)\user-guide\set-up-a-source.html" />
+      <File Source="$(var.StageDir)\user-guide\timeline.html" />
+      <File Source="$(var.StageDir)\user-guide\troubleshooting.html" />
+      <File Source="$(var.StageDir)\user-guide\workspaces.html" />
+      <RemoveFolder Id="RemoveUserGuideFolder" Directory="UserGuideFolder" On="uninstall" />
+    </Component>
+
+    <Component Id="UserGuideImages" Directory="UserGuideImagesFolder" Guid="5B0C6B2E-6F0B-4B8E-9C2A-6A0B1D9E7C41">
+      <RegistryValue Root="HKCU" Key="Software\Logsy\Installer" Name="UserGuideImages"
+                     Type="integer" Value="1" KeyPath="yes" />
+      <File Source="$(var.StageDir)\user-guide\images\bookmark-edit-note.png" />
+      <File Source="$(var.StageDir)\user-guide\images\bookmark-note.png" />
+      <File Source="$(var.StageDir)\user-guide\images\bookmarks.png" />
+      <File Source="$(var.StageDir)\user-guide\images\events-expanded.png" />
+      <File Source="$(var.StageDir)\user-guide\images\events-numbers.png" />
+      <File Source="$(var.StageDir)\user-guide\images\events-spike.png" />
+      <File Source="$(var.StageDir)\user-guide\images\events-strip.png" />
+      <File Source="$(var.StageDir)\user-guide\images\evidence.png" />
+      <File Source="$(var.StageDir)\user-guide\images\follow.png" />
+      <File Source="$(var.StageDir)\user-guide\images\help-menu.png" />
+      <File Source="$(var.StageDir)\user-guide\images\highlight-rules.png" />
+      <File Source="$(var.StageDir)\user-guide\images\highlighted.png" />
+      <File Source="$(var.StageDir)\user-guide\images\logsy-32.png" />
+      <File Source="$(var.StageDir)\user-guide\images\metrics-draw.png" />
+      <File Source="$(var.StageDir)\user-guide\images\metrics-setup.png" />
+      <File Source="$(var.StageDir)\user-guide\images\metrics.png" />
+      <File Source="$(var.StageDir)\user-guide\images\moment.png" />
+      <File Source="$(var.StageDir)\user-guide\images\note-editor.png" />
+      <File Source="$(var.StageDir)\user-guide\images\open-file.png" />
+      <File Source="$(var.StageDir)\user-guide\images\open-workspace.png" />
+      <File Source="$(var.StageDir)\user-guide\images\reader-settings.png" />
+      <File Source="$(var.StageDir)\user-guide\images\save-workspace.png" />
+      <File Source="$(var.StageDir)\user-guide\images\search.png" />
+      <File Source="$(var.StageDir)\user-guide\images\setup-apply.png" />
+      <File Source="$(var.StageDir)\user-guide\images\setup-drawer.png" />
+      <File Source="$(var.StageDir)\user-guide\images\sources-sidebar.png" />
+      <File Source="$(var.StageDir)\user-guide\images\timeline.png" />
+      <File Source="$(var.StageDir)\user-guide\images\welcome.png" />
+      <File Source="$(var.StageDir)\user-guide\images\window.png" />
+      <File Source="$(var.StageDir)\user-guide\images\workspace-saved.png" />
+      <RemoveFolder Id="RemoveUserGuideImagesFolder" Directory="UserGuideImagesFolder" On="uninstall" />
+    </Component>
+
+    <Component Id="UserGuideSamples" Directory="UserGuideSamplesFolder" Guid="9E3F1C7A-2D4B-4A6E-8F1D-3C5B7A9E0D12">
+      <RegistryValue Root="HKCU" Key="Software\Logsy\Installer" Name="UserGuideSamples"
+                     Type="integer" Value="1" KeyPath="yes" />
+      <File Source="$(var.StageDir)\user-guide\samples\payments.log" />
+      <File Source="$(var.StageDir)\user-guide\samples\shop-api.log" />
+      <File Source="$(var.StageDir)\user-guide\samples\worker.log" />
+      <RemoveFolder Id="RemoveUserGuideSamplesFolder" Directory="UserGuideSamplesFolder" On="uninstall" />
+    </Component>
+
+    <Component Id="StartMenuShortcut" Directory="ProgramMenuFolder">
+      <RegistryValue Root="HKCU" Key="Software\Logsy\Installer" Name="StartMenuShortcut"
+                     Type="integer" Value="1" KeyPath="yes" />
+      <Shortcut Id="LogsyShortcut" Name="Logsy" Description="Log viewer"
+                Target="[#LogsyExe]" WorkingDirectory="INSTALLFOLDER" />
+    </Component>
+  </Package>
+</Wix>

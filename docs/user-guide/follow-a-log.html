@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow a log as it grows · Logsy user guide</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="icon" href="images/logsy-32.png">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
+<main id="content" tabindex="-1">
+<h1>Follow a log as it grows</h1>
+<p class="lead">Watch new lines arrive while a program writes them, and stop the log from moving while you read.</p>
+
+<ol class="steps">
+  <li><a href="open-logs.html">Open the log</a>. A new tab follows its file at once: new lines appear at the bottom and stay in view.</li>
+  <li>To read in peace, scroll up. Following pauses, so nothing moves under you, and Logsy counts the new lines that arrive meanwhile.</li>
+  <li>To catch up, scroll back to the last line, or click <span class="ui">Follow</span> above the log. Following starts again at the newest line.</li>
+</ol>
+
+<figure class="shot">
+  <a href="images/follow.png"><img src="images/follow.png" alt="The row above the log: the workspace name, the tabs, and Follow, ringed, beside Highlights and Reader settings."></a>
+  <figcaption><b>3</b> Follow, above the log. It is on while the tab follows its file.</figcaption>
+</figure>
+
+<h2 id="when-the-file-is-rotated-cut-short-or-deleted">When the file is rotated, cut short or deleted</h2>
+<p>Logsy notices and says so above the log:</p>
+<ul>
+  <li><strong>Rotated or replaced:</strong> another file is at the path now. Logsy shows the new one from its start.</li>
+  <li><strong>Truncated:</strong> the file became shorter. Logsy shows what it holds now.</li>
+  <li><strong>Gone:</strong> there is no file at the path. What was read stays on screen, and Logsy waits for a new file.</li>
+  <li><strong>Cannot be read:</strong> for example a network share that stopped answering. Logsy keeps trying; <span class="ui">Try again</span> tries at once.</li>
+</ul>
+<div class="note"><strong>Results belong to the old file.</strong>Search results, bookmarks and charts made before a rotation say that they are of the old file. Search, chart or bookmark again for the new one.</div>
+
+</main>
+<script src="nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+# Controls the UI Automation probe expects, one per line:
+# <state> | <control type> | <name> [| on or off]
+# A name ending in * is a prefix; on or off is the toggle state the control must report.
+# States: start (a log open), search (after Ctrl + F), bookmarks (after Ctrl + B).
+start | Window | Logsy
+start | Edit | Path of a file or folder to open
+start | Button | Open
+start | Button | Open folder
+start | Button | Go to
+start | Button | Find
+start | Button | Bookmarks
+start | Button | Recent files
+start | Button | Timeline
+start | Button | Charts
+start | Button | Open workspace
+start | Button | Save as
+start | Button | Save workspace
+start | Tab | Open files
+start | TabItem | probe.log
+start | Button | Close probe.log
+start | Button | Highlights
+start | List | Log probe.log
+start | ListItem | Line 200: *
+start | ScrollBar | Place in the file
+start | ScrollBar | Columns
+search | Edit | Text to search for
+search | Button | Match case | on
+search | Button | Whole word | off
+search | Button | Regex | off
+search | Button | Previous
+search | Button | Next
+search | Button | Search
+search | Button | Close
+bookmarks | Button | Export evidence…
+bookmarks | List | Bookmarks
+bookmarks | Button | Edit note
+bookmarks | Button | Remove

@@ -1,0 +1,6 @@
+2026/03/01 09:15:00 [notice] 1234#1234: signal process started
+2026/03/01 09:15:01 [error] 1234#1235: *7 open() "/usr/share/nginx/html/missing" failed (2: No such file or directory), client: 192.0.2.10, server: example.com, request: "GET /missing HTTP/1.1"
+2026/03/01 09:15:02 [warn] 1234#1235: *8 an upstream response is buffered to a temporary file
+2026/03/01 09:15:03 [crit] 1234#1235: *9 connect() failed
+2026/03/01 09:15:04 [emerg] 1234#1234: bind() failed
+2026/03/01 09:15:05 [debug] 1234#1234: epoll add event

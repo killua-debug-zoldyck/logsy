@@ -1,0 +1,37 @@
+# Built-in profile: IIS W3C extended log with IIS's default fields, in
+# this order (the `#Fields` directive is not read):
+# date time s-ip cs-method cs-uri-stem cs-uri-query s-port cs-username
+# c-ip cs(User-Agent) cs(Referer) sc-status sc-substatus sc-win32-status
+# time-taken
+# 2026-03-01 09:15:00 192.0.2.1 GET /index.html - 443 - 198.51.100.7 Mozilla/5.0 - 200 0 0 15
+# IIS writes W3C times in UTC. Directive lines (`#...`) have no timestamp.
+schema_version = 1
+name = "IIS W3C"
+
+[timestamp]
+pattern = '^(?<timestamp>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) '
+format = "%Y-%m-%d %H:%M:%S"
+timezone = "UTC"
+
+[[fields]]
+name = "method"
+pattern = '^\d{4}-\d{2}-\d{2} (?:\S+ ){2}(?<method>\S+) '
+
+[[fields]]
+name = "uri_stem"
+pattern = '^\d{4}-\d{2}-\d{2} (?:\S+ ){3}(?<uri_stem>\S+) '
+
+[[fields]]
+name = "client_ip"
+pattern = '^\d{4}-\d{2}-\d{2} (?:\S+ ){7}(?<client_ip>\S+) '
+
+[[fields]]
+name = "status"
+pattern = '^\d{4}-\d{2}-\d{2} (?:\S+ ){10}(?<status>\d+) '
+type = "integer"
+
+[[fields]]
+name = "time_taken"
+pattern = '^\d{4}-\d{2}-\d{2} (?:\S+ ){13}(?<time_taken>\d+)$'
+type = "integer"
+unit = "ms"

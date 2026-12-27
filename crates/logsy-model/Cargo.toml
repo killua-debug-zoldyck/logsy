@@ -1,0 +1,11 @@
+[package]
+name = "logsy-model"
+description = "Shared contract types for Logsy: source identity, file generations, byte offsets, spans and provenance."
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true

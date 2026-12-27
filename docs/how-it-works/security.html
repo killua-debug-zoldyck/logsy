@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security and privacy · How Logsy works</title>
+<link rel="stylesheet" href="../user-guide/guide.css">
+<link rel="stylesheet" href="diagrams.css">
+<link rel="icon" href="../user-guide/images/logsy-32.png">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="tasks"><a href="index.html">How Logsy works</a></nav>
+<main id="content" tabindex="-1">
+<h1>Security and privacy</h1>
+<p class="lead">Logsy treats logs as untrusted input and writes only what you ask it to.</p>
+
+<div class="facts">
+  <div><strong>Read-only</strong><span>Files are opened without write access. Logsy never writes, renames, truncates or deletes a log.</span></div>
+  <div><strong>Offline</strong><span>No Logsy code opens a socket, and the build refuses code that tries.</span></div>
+  <div><strong>No telemetry</strong><span>Nothing is collected, counted or sent. Logs are never uploaded.</span></div>
+  <div><strong>No log text in diagnostics</strong><span>Errors name paths and reasons, never a line of your logs.</span></div>
+</div>
+
+<h2 id="boundary">What goes in, what comes out</h2>
+<figure class="diagram">
+<svg height="518" role="img" aria-labelledby="trust-title trust-desc">
+  <title id="trust-title">Logsy's trust boundary</title>
+  <desc id="trust-desc">Logsy treats logs, paths, profiles, patterns, workspaces, settings and recent files as untrusted. It bounds reads, checks limits and strict formats, and flags malformed input. Outputs are the window, exports to a new folder, your chosen workspace, settings and recent paths. No network or telemetry.</desc>
+  <rect class="box" x="0" y="0" width="100%" height="172" rx="5"/>
+  <text class="label middle" x="50%" y="26">UNTRUSTED INPUT</text>
+  <text class="middle" x="50%" y="55">Log files</text>
+  <text class="middle" x="50%" y="79">File and folder names</text>
+  <text class="middle" x="50%" y="103">Profiles and patterns</text>
+  <text class="middle" x="50%" y="127">Workspace files</text>
+  <text class="middle" x="50%" y="151">Settings, recent files</text>
+  <rect class="box" x="0" y="308" width="100%" height="172" rx="5"/>
+  <text class="label middle" x="50%" y="334">ONLY WHAT YOU ASK FOR</text>
+  <text class="middle" x="50%" y="363">The window</text>
+  <text class="middle" x="50%" y="387">Exports to a new folder</text>
+  <text class="middle" x="50%" y="411">Workspace file you choose</text>
+  <text class="middle" x="50%" y="435">Settings and recent files</text>
+  <text class="middle desc" x="50%" y="459">Preferences and paths only</text>
+  <line class="route" x1="50%" y1="172" x2="50%" y2="192"/>
+  <circle class="key" cx="50%" cy="192" r="4"/>
+  <text class="name middle" x="50%" y="218">Logsy</text>
+  <text class="middle desc" x="50%" y="242">Bounded reads and strict formats</text>
+  <text class="middle desc" x="50%" y="263">Validates every limit and flags bad input</text>
+  <line class="route" x1="50%" y1="278" x2="50%" y2="303"/>
+  <text class="middle label" x="50%" y="307">▼</text>
+  <text class="name middle" x="50%" y="510">Network: none</text>
+</svg>
+</figure>
+
+<h2 id="untrusted">Untrusted input and its guards</h2>
+<table>
+  <thead><tr><th>Input</th><th>Guard</th></tr></thead>
+  <tbody>
+    <tr><td>Log content</td><td>Every read is bounded, 1 MiB by default. A line of gigabytes is shown through a bounded prefix. Malformed text, invalid encodings and files that shrink are reported, never misread, and never a crash.</td></tr>
+    <tr><td>File and folder names</td><td>Folder walks never follow symbolic links or junctions, stop at a file limit and can be cancelled. Folders that can't be listed are reported and skipped.</td></tr>
+    <tr><td>Profiles, searches, highlight rules</td><td>Regex matching is linear in the line length, so no pattern can hang a search. Compiled patterns are size-limited. The files are strict: size-capped, versioned, and unknown keys refused. A shared file can't raise your limits.</td></tr>
+    <tr><td>Workspace files</td><td>Checked to be a Logsy workspace of a known version, and structurally sound, before anything is read. SQLite runs with <code>trusted_schema</code> off, defensive mode on and extension loading off, so a planted file can't run code.</td></tr>
+    <tr><td>Settings and recent files</td><td>Size-capped, strict and versioned. A damaged file gives the defaults and is kept aside, never overwritten.</td></tr>
+  </tbody>
+</table>
+<div class="note warn"><strong>Paths in a workspace are never opened unasked</strong>Opening <code>\\server\share</code> makes Windows sign in to that server with your credentials. So Logsy lists a workspace's paths before opening any of them, flags every one that isn't on a drive letter, and leaves those out unless you allow them.</div>
+
+<h2 id="on-disk">What Logsy keeps on disk</h2>
+<table>
+  <thead><tr><th>File</th><th>Holds</th><th>Never holds</th></tr></thead>
+  <tbody>
+    <tr><td><code>%APPDATA%\Logsy\settings.toml</code></td><td>The preferences you changed</td><td>Paths, log text</td></tr>
+    <tr><td><code>%LOCALAPPDATA%\Logsy\recent.toml</code></td><td>Full paths of the files opened last, up to 100</td><td>Log text, times</td></tr>
+    <tr><td>A workspace you save</td><td>Paths, profiles, searches, filters, bookmarks with your notes, and short digests to recognise files again</td><td>Log text, other than what you typed into a search or note</td></tr>
+    <tr><td>An evidence export</td><td>The bookmarked records, raw or redacted, with their source paths</td><td>—</td></tr>
+    <tr><td>A chart export</td><td>The chart's numbers, a picture of it, and for top values the values themselves</td><td>—</td></tr>
+  </tbody>
+</table>
+<p>None of these files is encrypted. Paths can name customers, projects and servers, so a workspace or a raw export is as sensitive as the logs it came from. Exports go to a new folder only: an existing path is refused, never overwritten.</p>
+
+<h2 id="redaction">Redacted exports</h2>
+<ol class="steps">
+  <li><b>Choose every time.</b> The export dialog starts with nothing chosen, and Raw or Redacted is asked again for each export.</li>
+  <li><b>Preview first.</b> A redacted export needs a finished preview of the same rules and bookmarks, and uses exactly the rules it showed.</li>
+  <li><b>Fail closed.</b> A line too long to search completely stops the export instead of leaking its end.</li>
+</ol>
+<p>Rules replace what they match within one line. A secret split over two lines, written in another form, or inside a file path is not redacted. The manifest lists every replaced span, and a rule's pattern only if its author allows it.</p>
+
+<h2 id="offline">Offline, and how that's checked</h2>
+<ul>
+  <li><b>In the build:</b> Clippy refuses <code>TcpStream</code>, <code>TcpListener</code> and <code>UdpSocket</code> in Logsy's crates, and no dependency compiled for Windows brings in networking.</li>
+  <li><b>In a run:</b> the release build's TCP connections and UDP endpoints were listed about every 250 ms, 181 samples over four runs. There were none. Sampling can't see a connection shorter than that interval.</li>
+  <li><b>Shares:</b> a path on a network share makes Windows contact that server. Logsy opens such paths only when you ask.</li>
+</ul>
+
+<h2 id="unsafe">Unsafe code</h2>
+<details class="fold">
+<summary>Review the four modules</summary>
+<p><code>unsafe</code> is denied across the workspace. Four modules opt in, each because the standard library has no safe way to do the job, and every block carries a <code>// SAFETY:</code> note.</p>
+<table>
+  <thead><tr><th>Module</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td><code>logsy-platform::file_id</code></td><td>128-bit file IDs, to tell a rotated file from the same one</td></tr>
+    <tr><td><code>logsy-platform::directory_watch</code></td><td>Windows change notifications for open folders</td></tr>
+    <tr><td><code>logsy-platform::system_contrast</code></td><td>Reads whether High Contrast is on and its colours. Changes nothing.</td></tr>
+    <tr><td><code>logsy-app::ui::renderer_strings</code></td><td>Reads the OpenGL driver's version strings at start</td></tr>
+  </tbody>
+</table>
+</details>
+
+<h2 id="dependencies">Dependencies</h2>
+<details class="fold">
+<summary>View crates and build checks</summary>
+<table>
+  <thead><tr><th>Crate</th><th>Used for</th></tr></thead>
+  <tbody>
+    <tr><td><code>eframe</code></td><td>The window, OpenGL, screen readers and the clipboard. No wgpu, no bundled fonts.</td></tr>
+    <tr><td><code>regex</code>, <code>regex-syntax</code></td><td>Regex search, profiles and highlight rules</td></tr>
+    <tr><td><code>rayon</code></td><td>Searching on every core</td></tr>
+    <tr><td><code>toml</code></td><td>Reading profiles and settings, parser only, no serde</td></tr>
+    <tr><td><code>jiff</code></td><td>Time zones, with the zone database built in</td></tr>
+    <tr><td><code>rusqlite</code></td><td>Workspace files, with SQLite compiled in</td></tr>
+    <tr><td><code>windows-sys</code></td><td>The three <code>logsy-platform</code> modules above</td></tr>
+    <tr><td><code>png</code></td><td>Pictures of charts in exports</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li><code>Cargo.lock</code> is committed and CI builds with <code>--locked</code>. The toolchain is pinned.</li>
+  <li><code>licence-check</code> fails CI on any licence outside the policy, and keeps <code>THIRD-PARTY-NOTICES.txt</code> current. The installer ships it.</li>
+  <li>CI runs with read-only permissions, and every action is pinned to a commit.</li>
+</ul>
+</details>
+
+<h2 id="gaps">Known gaps</h2>
+<ul>
+  <li>No automated advisory check, such as <code>cargo audit</code>, runs in CI yet. The last check by hand was on 2026-12-24.</li>
+  <li>Third-party <code>unsafe</code> code and build scripts were reviewed for exposure, not read line by line.</li>
+  <li>Nothing yet checks automatically that only the four modules above allow <code>unsafe</code>.</li>
+  <li>Licences are taken from crate metadata, not compared with each licence file.</li>
+</ul>
+
+<h2 id="report">Report a vulnerability</h2>
+<p>Don't open a public issue. Follow <code>SECURITY.md</code> in the repository, and describe the problem with a synthetic log, never a real one.</p>
+</main>
+<script src="../user-guide/nav.js"></script>
+</body>
+</html>

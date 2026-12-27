@@ -1,0 +1,75 @@
+# Quality gates from docs/engineering-standards.md §17 plus the architecture check (ADR 0001),
+# on Windows x64 for every pull request and push to main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # Nothing here is debugged or built twice in one run: without debug info and
+  # incremental data the tests compile and link in about half the time.
+  # A failing test still names its file and line.
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      # Pinned to a commit so a moved tag cannot change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned toolchain
+        run: rustup toolchain install
+
+      # Compiled dependencies only. Logsy's own crates are compiled in every run:
+      # Cargo judges them by file dates, which a checkout does not keep.
+      # The key has everything that decides how dependencies are built, so a
+      # change starts from nothing instead of adding to an old cache.
+      - name: Restore compiled dependencies
+        id: dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: dependencies-${{ runner.os }}-${{ hashFiles('Cargo.lock', '**/Cargo.toml', 'rust-toolchain.toml', '.cargo/config.toml', '.github/workflows/ci.yml') }}
+
+      - name: Format
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace --locked
+
+      - name: Build
+        run: cargo build --workspace --locked
+
+      - name: Architecture check
+        run: cargo run --locked -p arch-check -- tools/arch-check/allowed-dependencies.txt
+
+      - name: Licence check
+        run: cargo run --locked -p licence-check -- tools/licence-check/licence-policy.txt
+
+      # The cache is saved after the last step, only when every step passed and
+      # there was none for this key.
+      - name: Leave Logsy's own crates out of the cache
+        if: steps.dependencies.outputs.cache-hit != 'true'
+        run: cargo clean --workspace

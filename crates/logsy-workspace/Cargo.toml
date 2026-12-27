@@ -1,0 +1,22 @@
+[package]
+name = "logsy-workspace"
+description = "Investigation workspace for Logsy: evidence export of raw records with their provenance, and the SQLite workspace file."
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+logsy-analytics = { path = "../logsy-analytics" }
+logsy-document = { path = "../logsy-document" }
+logsy-index = { path = "../logsy-index" }
+logsy-io = { path = "../logsy-io" }
+logsy-model = { path = "../logsy-model" }
+logsy-parser = { path = "../logsy-parser" }
+logsy-search = { path = "../logsy-search" }
+# Bundled SQLite, nothing else: no statement cache (hashlink), no wasm.
+rusqlite = { version = "0.44.0", default-features = false, features = ["bundled"] }
+
+[lints]
+workspace = true

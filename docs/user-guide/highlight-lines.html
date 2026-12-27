@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highlight important lines · Logsy user guide</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="icon" href="images/logsy-32.png">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
+<main id="content" tabindex="-1">
+<h1>Highlight important lines</h1>
+<p class="lead">Give the words you are watching for a style of their own, in every open log at once.</p>
+
+<p>Logsy already colours the level word of each line, such as <code>ERROR</code> or <code>[warn]</code>, by its severity, and makes warnings and errors bold. Highlight rules are for everything else.</p>
+
+<ol class="steps">
+  <li>Click <span class="ui">Highlights</span> above the log, or choose <span class="ui">View ▸ Highlights…</span>.</li>
+  <li>Type the text the rule finds, for example <code>SocketTimeoutException</code>. Turn on <span class="ui">Regex</span> for a <a href="search.html">regular expression</a>.</li>
+  <li>Choose its style: critical, important, notice, positive or muted. The sample beside the rule shows how the log will draw it.</li>
+  <li>Click <span class="ui">Add rule</span> for more. Where rules overlap, the higher one wins; <span class="ui">Up</span> and <span class="ui">Down</span> change the order.</li>
+  <li>Click <span class="ui">Apply</span>. Every open log is highlighted.</li>
+</ol>
+
+<figure class="shot">
+  <a href="images/highlight-rules.png"><img src="images/highlight-rules.png" alt="The Highlight rules dialog with one rule finding SocketTimeoutException in the critical style, its sample, and the Up, Down, Remove, Add rule, Apply and Cancel buttons."></a>
+</figure>
+
+<figure class="shot">
+  <a href="images/highlighted.png"><img src="images/highlighted.png" alt="payments.log with every SocketTimeoutException drawn in the critical style, red with a double underline, beside red ERROR level words."></a>
+  <figcaption>The result: each match stands out in the critical style.</figcaption>
+</figure>
+
+<div class="note"><strong>Not by colour alone.</strong>Each style has its own underline or italics as well as its colour, so you can tell them apart in any colour scheme, including Windows contrast themes.</div>
+<p><span class="ui">Turn off</span> removes the highlights. Rules last until Logsy closes; they cannot be saved from the window yet.</p>
+
+</main>
+<script src="nav.js"></script>
+</body>
+</html>

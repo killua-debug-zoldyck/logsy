@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmark lines and add notes · Logsy user guide</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="icon" href="images/logsy-32.png">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
+<main id="content" tabindex="-1">
+<h1>Bookmark lines and add notes</h1>
+<p class="lead">Mark the lines that matter, come back to them in a keystroke, and write down what each one means.</p>
+
+<h2 id="set-a-bookmark">Set a bookmark</h2>
+<ol class="steps">
+  <li>Click the number of the line, or move to it and press <kbd>Ctrl</kbd> + <kbd>F2</kbd>. A mark appears beside the number. Do the same again to remove it.</li>
+  <li>Press <kbd>F2</kbd> to go to the next bookmark in the file, <kbd>Shift</kbd> + <kbd>F2</kbd> for the one before.</li>
+  <li>Press <kbd>Ctrl</kbd> + <kbd>B</kbd> to list the bookmarks of every open file. Click one, or press <kbd>Enter</kbd> on it, to go there.</li>
+</ol>
+
+<figure class="shot">
+  <a href="images/bookmarks.png"><img src="images/bookmarks.png" alt="The Bookmarks list below the log: two bookmarks in payments.log, each with its line, and the first with its note on the right. Above them, Export evidence, Edit note and Remove."></a>
+  <figcaption><b>3</b> The list of bookmarks of every open file.</figcaption>
+</figure>
+<figure class="shot">
+  <a href="images/bookmark-note.png"><img src="images/bookmark-note.png" alt="The note of the first bookmark, shown at the right of its row: Note: First gateway timeout. Payments fail from here until 10:22."></a>
+  <figcaption>A bookmark's note is shown at the right of its row.</figcaption>
+</figure>
+
+<h2 id="add-a-note">Add a note</h2>
+<ol class="steps">
+  <li>In the list, click the bookmark (or move to it with the arrow keys).</li>
+  <li>Click <span class="ui">Edit note</span>. From the keyboard: <kbd>Shift</kbd> + <kbd>Tab</kbd> twice from the bookmark, then <kbd>Enter</kbd>.</li>
+  <li>Type the note. It can have several lines, up to 16 KiB.</li>
+  <li>Click <span class="ui">Apply note</span>, or press <kbd>Ctrl</kbd> + <kbd>S</kbd>.</li>
+</ol>
+<figure class="shot">
+  <a href="images/bookmark-edit-note.png"><img src="images/bookmark-edit-note.png" alt="The first bookmark chosen in the list, ringed as 1, and the Edit note button above the list, ringed as 2."></a>
+  <figcaption><b>1</b> Choose the bookmark, <b>2</b> then Edit note.</figcaption>
+</figure>
+
+<figure class="shot">
+  <a href="images/note-editor.png"><img src="images/note-editor.png" alt="The note editor below the log: the note First gateway timeout. Payments fail from here until 10:22, with Cancel, Apply note and Remove note above it."></a>
+</figure>
+
+<p><span class="ui">Remove note</span> keeps the bookmark. Removing a bookmark that has a note asks first: <span class="ui">Remove both</span>.</p>
+
+<div class="note warn"><strong>Save to keep them.</strong>Bookmarks and notes last until Logsy closes. To keep them, <a href="workspaces.html">save a workspace</a>; Logsy warns before it closes with notes you have not saved. Anyone with the workspace file can read its notes.</div>
+<p>Logsy keeps at most 10,000 bookmarks over all open files. A bookmark goes stale when its file is rotated, and the list says so.</p>
+
+</main>
+<script src="nav.js"></script>
+</body>
+</html>

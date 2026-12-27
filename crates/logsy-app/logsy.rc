@@ -1,0 +1,4 @@
+// The resources of logsy.exe, compiled by build.rs: the brand icon, which
+// Explorer, the Start menu and the taskbar read from the executable. Its
+// frames (16 to 256 pixels) are drawn for each size; see assets/brand.
+1 ICON "../../assets/brand/icon/logsy.ico"

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance · How Logsy works</title>
+<link rel="stylesheet" href="../user-guide/guide.css">
+<link rel="stylesheet" href="diagrams.css">
+<link rel="icon" href="../user-guide/images/logsy-32.png">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="tasks"><a href="index.html">How Logsy works</a></nav>
+<main id="content" tabindex="-1">
+<h1>Performance</h1>
+<p class="lead">Search speed, memory and frame times on one Windows 11 PC. These measurements are indicative, not guarantees.</p>
+
+<h2 id="headline">On a 1 GiB log</h2>
+<div class="stats">
+  <div><strong>0.21 s</strong><span>to search 6.4 million lines for <code>INFO</code></span></div>
+  <div><strong>0.42 s</strong><span>from starting the app to its first frame</span></div>
+  <div><strong>0%</strong><span>CPU while idle, with the file open</span></div>
+  <div><strong>98 MiB</strong><span>idle working set with the file open</span></div>
+</div>
+
+<details class="fold">
+<summary>Test machine and conditions</summary>
+<p>Every figure here comes from one Windows 11 PC: Ryzen 7 5800X (8 cores, 16 threads), 32 GiB RAM, an Intel 660p NVMe SSD and a GeForce RTX 3060 Ti. Release builds, synthetic logs from <code>log-gen</code>, warm cache unless marked cold, medians of three or five runs. These are not guarantees, and not yet compared with other log viewers.</p>
+</details>
+
+<h2 id="search">Search speed</h2>
+<figure class="diagram">
+<svg height="320" role="img" aria-labelledby="speed-title speed-desc">
+  <title id="speed-title">Search speed on a 1 GiB log, all cores</title>
+  <desc id="speed-desc">GiB/s for a 1 GiB log. Literal INFO 4.9, rare text 4.7, anchored regex 4.0, regex ProcessingTime=\d{4}ms 2.9, ignoring case 1.1. Indexing 1.7.</desc>
+  <text class="label" x="0" y="14">1 GiB LOG</text>
+  <text class="end desc" x="100%" y="14">GiB/s</text>
+  <text x="0" y="44">Literal <tspan class="mono">INFO</tspan></text>
+  <text class="end value" x="100%" y="44">4.9</text>
+  <rect class="key" x="0" y="53" width="98%" height="9" rx="4"/>
+  <text x="0" y="90">Literal, rare text</text>
+  <text class="end value" x="100%" y="90">4.7</text>
+  <rect class="key" x="0" y="99" width="94%" height="9" rx="4"/>
+  <text x="0" y="136">Regex, anchored at the start</text>
+  <text class="end value" x="100%" y="136">4.0</text>
+  <rect class="key" x="0" y="145" width="80%" height="9" rx="4"/>
+  <text x="0" y="182">Regex <tspan class="mono">ProcessingTime=\d{4}ms</tspan></text>
+  <text class="end value" x="100%" y="182">2.9</text>
+  <rect class="key" x="0" y="191" width="58%" height="9" rx="4"/>
+  <text x="0" y="228">Literal, ignoring case</text>
+  <text class="end value" x="100%" y="228">1.1</text>
+  <rect class="key" x="0" y="237" width="22%" height="9" rx="4"/>
+  <text x="0" y="274">Index the whole file</text>
+  <text class="end value" x="100%" y="274">1.7</text>
+  <rect class="bar" x="0" y="283" width="34%" height="9" rx="4"/>
+  <text class="desc" x="0" y="314">0</text>
+  <text class="end desc" x="100%" y="314">5 GiB/s</text>
+</svg>
+<figcaption>GiB per second over the whole file. Search splits the file into 1 MiB segments across all 16 threads, and the results come back in file order.</figcaption>
+</figure>
+<p>Ignoring case is slower because every character is lowercased before it's compared. Indexing runs mostly on one thread, while the file is already readable.</p>
+
+<h2 id="scale">Bigger files</h2>
+<figure class="diagram">
+<svg height="384" role="img" aria-labelledby="scale-title scale-desc">
+  <title id="scale-title">Search time and memory as the file grows</title>
+  <desc id="scale-desc">File size, INFO search time and peak search memory. 1 GiB, 0.22 s, 17 MiB. 5 GiB, 1.03 s, 18 MiB. 10 GiB, 2.09 s, 22 MiB. 20 GiB, 4.11 s, 19 MiB.</desc>
+  <text class="name" x="0" y="18">Time to search for INFO</text>
+  <line class="rail" x1="0" y1="176" x2="100%" y2="176"/>
+  <rect class="key" x="6.5%" y="169.4" width="12%" height="6.6" rx="3.0"/>
+  <text class="middle value" x="12.5%" y="160.4">0.22 s</text>
+  <text class="middle desc" x="12.5%" y="200">1 GiB</text>
+  <rect class="key" x="31.5%" y="145.1" width="12%" height="30.9" rx="5"/>
+  <text class="middle value" x="37.5%" y="136.1">1.03 s</text>
+  <text class="middle desc" x="37.5%" y="200">5 GiB</text>
+  <rect class="key" x="56.5%" y="113.3" width="12%" height="62.7" rx="5"/>
+  <text class="middle value" x="62.5%" y="104.3">2.09 s</text>
+  <text class="middle desc" x="62.5%" y="200">10 GiB</text>
+  <rect class="key" x="81.5%" y="52.7" width="12%" height="123.3" rx="5"/>
+  <text class="middle value" x="87.5%" y="43.7">4.11 s</text>
+  <text class="middle desc" x="87.5%" y="200">20 GiB</text>
+  <text class="name" x="0" y="238">Peak memory of the search</text>
+  <line class="rail" x1="0" y1="322" x2="100%" y2="322"/>
+  <rect class="bar" x="6.5%" y="306.7" width="12%" height="15.3" rx="5"/>
+  <text class="middle value" x="12.5%" y="297.7">17 MiB</text>
+  <text class="middle desc" x="12.5%" y="346">1 GiB</text>
+  <rect class="bar" x="31.5%" y="305.8" width="12%" height="16.2" rx="5"/>
+  <text class="middle value" x="37.5%" y="296.8">18 MiB</text>
+  <text class="middle desc" x="37.5%" y="346">5 GiB</text>
+  <rect class="bar" x="56.5%" y="302.2" width="12%" height="19.8" rx="5"/>
+  <text class="middle value" x="62.5%" y="293.2">22 MiB</text>
+  <text class="middle desc" x="62.5%" y="346">10 GiB</text>
+  <rect class="bar" x="81.5%" y="304.9" width="12%" height="17.1" rx="5"/>
+  <text class="middle value" x="87.5%" y="295.9">19 MiB</text>
+  <text class="middle desc" x="87.5%" y="346">20 GiB</text>
+  <text class="end desc" x="100%" y="377">Scale 0 to 200 MiB</text>
+</svg>
+<figcaption>The search engine alone, warm cache. Time grows with the file. Memory doesn't: it's bounded by the segments in flight.</figcaption>
+</figure>
+<p>A search for one letter, with a match on almost every line, is the worst case: about 160 MiB at every size, still bounded. Files larger than free memory are read partly from the disk. At 30 GiB on this machine, most of the file came from the disk, at about 900 MiB/s.</p>
+
+<h2 id="threads">One thread versus all cores</h2>
+<figure class="diagram">
+<svg height="308" role="img" aria-labelledby="par-title par-desc">
+  <title id="par-title">Search time on a 10 GiB log, one thread against 16</title>
+  <desc id="par-desc">10 GiB search on one thread versus 16. Literal INFO 12.0 s versus 2.1 s. Rare text 13.9 s versus 2.2 s. Regex ProcessingTime=\d{4}ms 15.0 s versus 3.4 s.</desc>
+  <text class="label" x="0" y="14">10 GiB LOG</text>
+  <text class="name" x="0" y="46">Literal <tspan class="mono">INFO</tspan></text>
+  <text class="desc" x="0" y="71">1 thread</text>
+  <rect class="bar" x="28%" y="61" width="36.0%" height="10" rx="5"/>
+  <text class="end value" x="100%" y="71">12.0 s</text>
+  <text class="desc" x="0" y="96">16 threads</text>
+  <rect class="key" x="28%" y="86" width="6.3%" height="10" rx="5"/>
+  <text class="end value" x="100%" y="96">2.1 s</text>
+  <text class="name" x="0" y="148">Literal, rare text</text>
+  <text class="desc" x="0" y="173">1 thread</text>
+  <rect class="bar" x="28%" y="163" width="41.7%" height="10" rx="5"/>
+  <text class="end value" x="100%" y="173">13.9 s</text>
+  <text class="desc" x="0" y="198">16 threads</text>
+  <rect class="key" x="28%" y="188" width="6.6%" height="10" rx="5"/>
+  <text class="end value" x="100%" y="198">2.2 s</text>
+  <text class="name" x="0" y="250">Regex <tspan class="mono">ProcessingTime=\d{4}ms</tspan></text>
+  <text class="desc" x="0" y="275">1 thread</text>
+  <rect class="bar" x="28%" y="265" width="45.0%" height="10" rx="5"/>
+  <text class="end value" x="100%" y="275">15.0 s</text>
+  <text class="desc" x="0" y="300">16 threads</text>
+  <rect class="key" x="28%" y="290" width="10.2%" height="10" rx="5"/>
+  <text class="end value" x="100%" y="300">3.4 s</text>
+</svg>
+</figure>
+<p>On this 8-core machine, all cores make a search four to seven times faster. Each segment reads through its own file handle, because Windows serializes reads made through one handle. Network shares and spinning disks haven't been measured this way.</p>
+
+<h2 id="window">The window</h2>
+<div class="stats">
+  <div><strong>6.0 ms</strong><span>median between frames while scrolling, on a 164 Hz monitor (p95 6.5 ms)</span></div>
+  <div><strong>1.0 ms</strong><span>median from a key press to its drawn frame</span></div>
+  <div><strong>30 ms</strong><span>from Enter to the first matches on screen, 1 GiB file</span></div>
+  <div><strong>2 <small>frames/s</small></strong><span>while following 1,000 new lines a second, at about 1% of one core</span></div>
+</div>
+<p>Logsy draws only when something visible changes, at most once per refresh of the monitor. With nothing happening, it draws nothing. A search typed while another runs replaces it by the next picture, within 100 ms, and the old one stops.</p>
+
+<h2 id="targets">Targets</h2>
+<table>
+  <thead><tr><th>Target</th><th>Measured</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>Start in under 500 ms</td><td>419 ms with a 1 GiB file, 465 ms without</td><td><span class="status met">Met</span></td></tr>
+    <tr><td>Literal search at 1 GB/s or more</td><td>4.9 GiB/s warm, 1.1 GiB/s cold</td><td><span class="status met">Met</span></td></tr>
+    <tr><td>60 frames a second while scrolling</td><td>p95 of 6.5 ms between frames</td><td><span class="status met">Met</span></td></tr>
+    <tr><td>Acknowledge a cancel within 100 ms</td><td>A replaced search is gone by the next picture, 100 ms</td><td><span class="status met">Met</span></td></tr>
+    <tr><td>Under 250 MB for a 10 GB log</td><td>Engine: 22 MiB searching 10 GiB. Window: 155 MiB peak searching 1 GiB</td><td><span class="status open">Window at 10 GB not measured</span></td></tr>
+    <tr><td>Idle under 50 MB (stretch)</td><td>62 MiB with no file, 98 MiB with 1 GiB open</td><td><span class="status missed">Not met</span></td></tr>
+    <tr><td>Logs up to 100 GB</td><td>64-bit offsets throughout. Largest file measured: 30 GiB</td><td><span class="status open">Not measured</span></td></tr>
+    <tr><td>Executable under 30 MB (stretch)</td><td>—</td><td><span class="status open">Not measured</span></td></tr>
+  </tbody>
+</table>
+
+<h2 id="index-cost">Index size and going to a line</h2>
+<table>
+  <thead><tr><th>Lines per checkpoint</th><th>Index for 1 GiB</th><th>Go to a line, cold, p95</th></tr></thead>
+  <tbody>
+    <tr><td>256</td><td>256 KiB</td><td>0.65 ms</td></tr>
+    <tr><td>1,024 (default)</td><td>64 KiB</td><td>1.0 ms</td></tr>
+    <tr><td>4,096</td><td>16 KiB</td><td>2.3 ms</td></tr>
+  </tbody>
+</table>
+<p>At the default, going to any line is far below one 16.7 ms frame, and the index of a 10 GiB log stays under 1 MiB.</p>
+
+<h2 id="method">Repeat the measurements</h2>
+<table>
+  <thead><tr><th>What</th><th>How</th></tr></thead>
+  <tbody>
+    <tr><td>Engine: open, index, search</td><td><code>benchmarks/scenarios/run-engine-baseline.ps1</code>, or <code>logsy-bench search</code> on one file</td></tr>
+    <tr><td>Window: start, idle, scroll, follow, keys</td><td><code>benchmarks/scenarios/run-ui-baseline.ps1</code>, which drives the release window</td></tr>
+    <tr><td>Test logs</td><td><code>log-gen file --size 1G</code>: synthetic, reproducible from a seed, never committed</td></tr>
+  </tbody>
+</table>
+<p>The window bench needs a display, so CI can't run it. It runs by hand before a UI toolkit upgrade, and its result goes with the pull request.</p>
+
+<h3>Not measured yet</h3>
+<p>Comparisons with BareTail, BareGrep, klogg and Chipmunk. Cold start after a reboot. UTF-16 files. Network shares and spinning disks. Files larger than 30 GiB. A window moving between monitors with different refresh rates.</p>
+</main>
+<script src="../user-guide/nav.js"></script>
+</body>
+</html>

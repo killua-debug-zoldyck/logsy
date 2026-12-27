@@ -1,0 +1,8 @@
+# Pinned so every contributor and CI run builds with the same compiler,
+# rustfmt and Clippy. Bump in a dedicated pull request that also updates
+# `rust-version` in Cargo.toml and passes every quality gate.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["rustfmt", "clippy"]
+targets = ["x86_64-pc-windows-msvc"]

@@ -1,0 +1,19 @@
+# Built-in profile: generic timestamped text.
+# 2026-03-01 09:15:00.123 INFO  Service started
+# 2026-03-01 09:15:00.123 [INFO] Service started
+# The fraction may have one to nine digits; the level is the word after
+# the time, bare or in square brackets. Lines without a timestamp (stack
+# traces) join the event above.
+# No time zone: the source's zone is chosen when the source is opened.
+schema_version = 1
+name = "Generic timestamped text"
+
+[timestamp]
+pattern = '^(?<timestamp>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{1,9})'
+format = "%Y-%m-%d %H:%M:%S.%f"
+
+[severity]
+pattern = '^\S+ \S+ \[?(?<severity>[A-Za-z]+)'
+
+[multiline]
+strategy = "timestamp_boundary"

@@ -1,0 +1,18 @@
+[package]
+name = "logsy-index"
+description = "Sparse, checkpointed line index for Logsy: line numbers to byte offsets with bounded memory."
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+logsy-io = { path = "../logsy-io" }
+logsy-model = { path = "../logsy-model" }
+
+[dev-dependencies]
+log-gen = { path = "../../benchmarks/datasets/log-gen" }
+
+[lints]
+workspace = true

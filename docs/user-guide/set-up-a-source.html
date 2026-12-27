@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read times and levels · Logsy user guide</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="icon" href="images/logsy-32.png">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
+<main id="content" tabindex="-1">
+<h1>Read times and levels</h1>
+<p class="lead">Tell Logsy how a file is written, so that it can put its events on the timeline and in the charts.</p>
+
+<p>Any file can be read, searched and bookmarked as text. For the timeline and the charts, Logsy must also know where each event's time and level are: that is a <strong>parser profile</strong>. Logsy suggests one, but never chooses it for you.</p>
+
+<h2 id="choose-a-profile">Choose a profile</h2>
+<ol class="steps">
+  <li>Look at the <span class="ui">Sources</span> sidebar on the left of the log. Under each file it says how the file is read. <span class="ui">Set up</span> means no profile is chosen yet.</li>
+  <li>Click the file in the sidebar, or press <kbd>Enter</kbd> on it. Its setup drawer opens on the right of the log.</li>
+  <li>Each card is a way of reading the file, with how many of its first records it places on the timeline. Click the card marked <span class="ui">Suggested</span>, usually the one that places them all. <kbd>Up</kbd>, <kbd>Down</kbd> and <kbd>Space</kbd> do the same from the keyboard.</li>
+  <li>Check the sample under the cards: the file's first records as the profile reads them, with the time and the level underlined.</li>
+  <li>Click <span class="ui">Apply</span>. The sidebar now names the profile.</li>
+</ol>
+
+<figure class="shot">
+  <a href="images/sources-sidebar.png"><img src="images/sources-sidebar.png" alt="The Sources sidebar with payments.log, shop-api.log and worker.log, each named with its size, its lines and the profile it is read with, Generic ISO 8601 text."></a>
+  <figcaption><b>1</b> The sources sidebar. Before you apply, each file says Set up; after, it names its profile.</figcaption>
+</figure>
+
+<figure class="shot">
+  <a href="images/setup-drawer.png"><img src="images/setup-drawer.png" alt="The setup drawer How payments.log is read: Load a profile file, the built-in profile cards with Generic ISO 8601 text marked Suggested and chosen, showing 100 of 100 on the timeline, and Apply and Cancel at the bottom."></a>
+  <figcaption><b>3</b> The suggested card, chosen.</figcaption>
+</figure>
+<figure class="shot">
+  <a href="images/setup-apply.png"><img src="images/setup-apply.png" alt="The bottom of the setup drawer: Don't read this file, and Apply, ringed as 5, beside Cancel."></a>
+  <figcaption><b>5</b> Apply, at the bottom of the drawer.</figcaption>
+</figure>
+
+<h2 id="when-a-time-zone-is-needed">When a time zone is needed</h2>
+<p>Some logs write times without saying which time zone they are in, such as <code>2026-03-01 09:15:00</code>. Then the drawer asks for one, and <span class="ui">Apply</span> stays off until you enter it:</p>
+<ul>
+  <li data-check="time zones">Type an IANA name such as <code>Europe/Berlin</code>, a Windows name such as <code>W. Europe Standard Time</code>, or a fixed offset such as <code>+05:30</code>.</li>
+  <li>Click <span class="ui">UTC</span> if the times are already UTC.</li>
+</ul>
+<p>Logsy shows every time in UTC.</p>
+
+<h2 id="set-up-every-file-at-once">Set up every file at once</h2>
+<p>Choose <span class="ui">Analyze ▸ How sources are read…</span>. It lists every open file with its profile and time zone. <span class="ui">Use all suggestions</span> takes the suggestion of each file that needs nothing more, and <span class="ui">Apply</span> reads them all.</p>
+
+<h2 id="the-built-in-profiles">The built-in profiles</h2>
+<p>Each example line was read by Logsy with that profile; a test reads this table, so it stays true. "From the line" means the time carries its offset; "you choose it" means you enter the time zone.</p>
+<details class="fold">
+<summary>Compare built-in profiles</summary>
+<table data-examples="builtin profiles">
+  <tr><th>Profile</th><th>Example line</th><th>Level</th><th>Time zone</th></tr>
+  <tr><td>Generic ISO 8601 text</td><td><code>2026-03-01T09:15:00.123Z INFO Service started</code></td><td>info</td><td>from the line</td></tr>
+  <tr><td>Generic timestamped text</td><td><code>2026-03-01 09:15:00.123 INFO  Service started</code></td><td>info</td><td>you choose it</td></tr>
+  <tr><td>Generic timestamped text, UTC</td><td><code>2026-03-01 09:15:00.123Z [INFORMATION] Service started</code></td><td>info</td><td>from the line</td></tr>
+  <tr><td>Log4j</td><td><code>2026-03-01 09:15:00,123 WARN  [main] com.example.App - Disk almost full</code></td><td>warning</td><td>you choose it</td></tr>
+  <tr><td>.NET Serilog text</td><td><code>2026-03-01 09:15:00.123 +01:00 [ERR] Payment failed</code></td><td>error</td><td>from the line</td></tr>
+  <tr><td>JSON Lines</td><td><code>{"timestamp":"2026-03-01T09:15:00.123Z","level":"info","message":"Service started"}</code></td><td>info</td><td>from the line</td></tr>
+  <tr><td>Nginx access (combined)</td><td><code>192.0.2.10 - - [01/Mar/2026:10:15:00 +0100] "GET /orders HTTP/1.1" 200 512 "-" "curl/8.0"</code></td><td>—</td><td>from the line</td></tr>
+  <tr><td>Nginx error</td><td><code>2026/03/01 09:15:01 [error] 1234#1235: *7 open() "/missing" failed</code></td><td>error</td><td>you choose it</td></tr>
+  <tr><td>IIS W3C</td><td><code>2026-03-01 09:15:00 192.0.2.1 GET /index.html - 443 - 198.51.100.7 Mozilla/5.0 - 200 0 0 15</code></td><td>—</td><td>UTC, from the profile</td></tr>
+</table>
+</details>
+<p>Lines without a time, such as a stack trace, join the event above them in the text profiles and Serilog's. A level of "—" means the format has none.</p>
+<div class="note"><strong>The time must be written exactly as the profile expects.</strong><span data-check="fraction">"Generic ISO 8601 text" needs a fraction of a second, so <code>2026-03-01T09:15:00Z</code> is not read by it.</span> If no card fits, <a href="own-profile.html">make a profile of your own</a>.</div>
+
+<p>What you choose is kept in a <a href="workspaces.html">saved workspace</a>; Logsy does not remember it for the file's path.</p>
+
+</main>
+<script src="nav.js"></script>
+</body>
+</html>

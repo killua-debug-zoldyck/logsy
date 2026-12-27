@@ -1,0 +1,6 @@
+2026-03-01 09:15:00.123 [INFO] Service started
+2026-03-01 09:15:01.000 [INFORMATION] WEB-04 GET /orders time-taken-ms=2080
+2026-03-01 09:15:02.5 [Warning] Disk usage at 91%
+   at Example.Worker.Run()
+2026-03-01 09:15:03.000 [ERR] Request failed
+2026-03-01 09:15:04.000 debug bare word still read

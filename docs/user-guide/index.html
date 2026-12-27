@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logsy user guide</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="icon" href="images/logsy-32.png">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
+<main id="content" tabindex="-1">
+<svg class="signal" aria-hidden="true" viewBox="0 0 280 88">
+  <g id="streams">
+    <path d="M0 4C88 4 92 44 166 44M0 12C88 12 95 44 166 44M0 20C88 20 98 44 166 44M0 28C92 28 113 44 166 44M0 36C92 36 123 44 166 44"/>
+  </g>
+  <use href="#streams" transform="translate(0 88) scale(1 -1)"/>
+  <path class="trace" d="M0 44H193L204 31 213 59 225 9 237 70 249 37 255 44H280"/>
+  <circle cx="166" cy="44" r="5"/>
+</svg>
+<h1>What do you want to do?</h1>
+<p class="lead">Each page walks you through one task, step by step, with pictures of the window and the thing to click marked on them.</p>
+
+<details class="fold">
+<summary>Tour the Logsy window</summary>
+<figure class="shot">
+  <a href="images/window.png"><img src="images/window.png" alt="The Logsy window with three logs open: the menu bar, the tabs, the sources sidebar on the left, the log with highlighted lines in the middle, and the search bar and lists below."></a>
+  <figcaption>The window: <b>1</b> the menu bar, where every command is, <b>2</b> a tab for each file, <b>3</b> the sources sidebar, <b>4</b> the log, <b>5</b> the search bar and the lists of matches, bookmarks and chart records.</figcaption>
+</figure>
+</details>
+
+<h2 id="read-logs">Read logs</h2>
+<div class="cards">
+  <a href="open-logs.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 3H6Q5 3 5 4V20Q5 21 6 21H18Q19 21 19 20V9L13 3V9H19M8 15H15M12 12L15 15 12 18"/> </svg><strong>Open a log</strong><span>A file, a whole folder, or several at once, each in its own tab.</span></a>
+  <a href="follow-a-log.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.75 5.25H11.25M3.75 9.75H9.75M15.75 5.25V15.75M11.25 11.25L15.75 15.75 20.25 11.25M3.75 19.5H20.25"/> </svg><strong>Follow a log as it grows</strong><span>Watch new lines arrive, pause to read, and catch up.</span></a>
+</div>
+
+<h2 id="find-things">Find things</h2>
+<div class="cards">
+  <a href="search.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15.5 15.5L21 21M17 10.5A6.5 6.5 0 1 1 4 10.5 6.5 6.5 0 1 1 17 10.5Z"/> </svg><strong>Search a log</strong><span>Find a word or a pattern and step from match to match.</span></a>
+  <a href="highlight-lines.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 14L13 5 18 9 11 18ZM6 14L4 19 11 18M13 5L15 3 20 7 18 9M4 21H20"/> </svg><strong>Highlight important lines</strong><span>Make the lines you care about stand out in every log.</span></a>
+</div>
+
+<h2 id="keep-what-you-found">Keep what you found</h2>
+<div class="cards">
+  <a href="bookmarks.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4H17V20L12 16.5 7 20Z"/> </svg><strong>Bookmark lines and add notes</strong><span>Mark the lines that matter and write down why.</span></a>
+  <a href="export-evidence.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6H5V20H19V15M11 13L20 4M14 4H20V10"/> </svg><strong>Export evidence</strong><span>Hand over the bookmarked lines, with secrets taken out.</span></a>
+  <a href="workspaces.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5H20V19H4ZM4 9H20M10 9V19"/> </svg><strong>Save and reopen an investigation</strong><span>Keep the files, bookmarks and notes for later.</span></a>
+</div>
+
+<h2 id="work-with-time">Work with time</h2>
+<div class="cards">
+  <a href="set-up-a-source.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4H19V20H5ZM8 8H16M8 12H16M8 16H16M11 6.5V9.5M14 10.5V13.5M10 14.5V17.5"/> </svg><strong>Read times and levels</strong><span>Tell Logsy how a file is written, so it can use its times.</span></a>
+  <a href="timeline.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4.5 12.75H19.5M4.5 6V12.75M12 12.75V19.5M19.5 6V12.75"/>   <g fill="currentColor" stroke="none">     <circle cx="4.5" cy="12.75" r="2.25"/>     <circle cx="12" cy="12.75" r="2.25"/>     <circle cx="19.5" cy="12.75" r="2.25"/>   </g> </svg><strong>See every file on one timeline</strong><span>Merge the events of all files by time, and filter them.</span></a>
+  <a href="events-chart.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4V20H21M8 20V14H11V20M13 20V8H16V20M18 20V11H21V20"/> </svg><strong>Find spikes with the Events chart</strong><span>See when errors piled up, and jump to them.</span></a>
+  <a href="metrics-chart.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4V20H21M7 15L11 10 15 13 20 6"/> </svg><strong>Chart a number over time</strong><span>Plot response times, queue depths and other numbers.</span></a>
+  <a href="own-profile.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17L7 7 11 17M4.5 14H9.5M14 8H21M14 12H19M14 16H21"/> </svg><strong>Read a log format of your own</strong><span>Load, copy or write a profile for your company's logs.</span></a>
+</div>
+
+<h2 id="help">Help</h2>
+<div class="cards">
+  <a href="keyboard.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12A8 8 0 1 1 4 12 8 8 0 1 1 20 12ZM9.5 9.5A2.5 2.5 0 1 1 13.5 11.5Q12 12.6 12 14M12 17H12.1"/> </svg><strong>Work with the keyboard</strong><span>The keys that do the most, and how to reach everything without a mouse.</span></a>
+  <a href="troubleshooting.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 4.5Q12 3 13 4.5L21 18Q22 20 20 20H4Q2 20 3 18ZM12 9V13.5M12 17H12.1"/> </svg><strong>Fix a problem</strong><span>What Logsy's messages mean and what to do about them.</span></a>
+</div>
+
+<h2 id="try-it-with-the-sample-logs">Try it with the sample logs</h2>
+<p>The pictures in this guide were taken with three small logs of a made-up web shop, in the <code>samples</code> folder next to this guide: <code>shop-api.log</code>, <code>payments.log</code> and <code>worker.log</code>. Around 10:18 the payment gateway stops answering for four minutes. Open them and follow along: every step works on them as shown.</p>
+
+<div class="note"><strong>Logsy only reads.</strong>It never changes, renames or deletes the files you open, and other programs can go on writing to them. It works offline and sends nothing anywhere.</div>
+</main>
+<script src="nav.js"></script>
+</body>
+</html>

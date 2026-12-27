@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parser profiles · How Logsy works</title>
+<link rel="stylesheet" href="../user-guide/guide.css">
+<link rel="stylesheet" href="diagrams.css">
+<link rel="icon" href="../user-guide/images/logsy-32.png">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="tasks"><a href="index.html">How Logsy works</a></nav>
+<main id="content" tabindex="-1">
+<h1>Parser profiles</h1>
+<p class="lead">A short TOML file tells Logsy how to read timestamps, levels, fields and event boundaries for one log format.</p>
+
+<h2 id="one-line">What a profile reads</h2>
+<div class="annotated" role="img" aria-label="The line 2026-03-01 09:15:00.123 ERROR Payment failed CorrelationId=7f3a ProcessingTime=412ms, with the timestamp, the level ERROR, the correlation id 7f3a and the processing time 412 underlined and numbered 1 to 4.">
+<div class="line"><span class="cap c1">2026-03-01 09:15:00.123<sup>1</sup></span> <span class="cap c2">ERROR<sup>2</sup></span> Payment failed CorrelationId=<span class="cap c3">7f3a<sup>3</sup></span> ProcessingTime=<span class="cap c4">412<sup>4</sup></span>ms</div>
+</div>
+<ol class="parts">
+  <li class="c1"><b>Timestamp</b>, read with the format <code>%Y-%m-%d %H:%M:%S.%f</code> and placed on the UTC timeline.</li>
+  <li class="c2"><b>Severity</b>, one of six levels: trace, debug, info, warning, error, critical.</li>
+  <li class="c3"><b>Field</b> <code>correlation_id</code>, text, for following one request across files.</li>
+  <li class="c4"><b>Field</b> <code>processing_time</code>, an integer in <code>ms</code>, ready to chart.</li>
+</ol>
+
+<details class="fold">
+<summary>Shop services · TOML profile and capture rules</summary>
+<pre><code>schema_version = 1
+name = "Shop services"
+
+[timestamp]
+pattern = '^(?&lt;timestamp&gt;\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})'
+format = "%Y-%m-%d %H:%M:%S.%f"
+timezone = "UTC"
+
+[severity]
+pattern = '^\S+ \S+ (?&lt;severity&gt;[A-Z]+)'
+
+[[fields]]
+name = "correlation_id"
+pattern = 'CorrelationId=(?&lt;correlation_id&gt;[0-9a-f]+)'
+
+[[fields]]
+name = "processing_time"
+pattern = 'ProcessingTime=(?&lt;processing_time&gt;\d+)ms'
+type = "integer"
+unit = "ms"
+
+[multiline]
+strategy = "timestamp_boundary"</code></pre>
+
+  <p>Every value comes from a <b>named capture</b>: the group named <code>timestamp</code>, <code>severity</code> or the field's own name.</p>
+  <p>Patterns use the syntax of Rust's <code>regex</code> crate. They run on one line at a time, in time linear in its length, so a hostile line can't make them hang.</p>
+  <p>The file is strict. A misspelt key is an error, not a setting that is silently ignored.</p>
+</details>
+
+<h2 id="pipeline">What happens to every event</h2>
+<figure class="diagram">
+<svg height="248" role="img" aria-labelledby="steps-title steps-desc">
+  <title id="steps-title">The four steps a profile runs</title>
+  <desc id="steps-desc">Group lines into records. Read the time and level on the first line. Extract fields from the first matching line. Place the time on the UTC timeline using the offset, zone and year.</desc>
+  <line class="rail" x1="16" y1="24" x2="16" y2="216"/>
+  <circle class="pin" cx="16" cy="24" r="13"/>
+  <text class="middle" x="16" y="29">1</text>
+  <text class="name" x="44" y="24">Group lines</text>
+  <text class="desc" x="44" y="45">Into records</text>
+  <circle class="pin" cx="16" cy="88" r="13"/>
+  <text class="middle" x="16" y="93">2</text>
+  <text class="name" x="44" y="88">Read time and level</text>
+  <text class="desc" x="44" y="109">From the first line</text>
+  <circle class="pin" cx="16" cy="152" r="13"/>
+  <text class="middle" x="16" y="157">3</text>
+  <text class="name" x="44" y="152">Take out fields</text>
+  <text class="desc" x="44" y="173">From the first line that matches</text>
+  <circle class="pin" cx="16" cy="216" r="13"/>
+  <text class="middle" x="16" y="221">4</text>
+  <text class="name" x="44" y="216">Place in UTC</text>
+  <text class="desc" x="44" y="237">Offset, zone and year</text>
+</svg>
+<figcaption>Anything unreadable is flagged Missing or Invalid. It is never guessed, dropped or treated as zero.</figcaption>
+</figure>
+
+<h2 id="multiline">Events of several lines</h2>
+<figure class="diagram">
+<svg height="350" role="img" aria-labelledby="ml-title ml-desc">
+  <title id="ml-title">Grouping lines into records</title>
+  <desc id="ml-desc">With the timestamp_boundary strategy, a new record starts at each line with a timestamp. An error line followed by two stack trace lines becomes one record of three lines; the next two timestamped lines are a record each.</desc>
+  <rect class="box" x="0" y="0" width="100%" height="140" rx="5"/>
+  <text class="label" x="14" y="23">RECORD 1</text>
+  <text class="desc" x="102" y="23">3 lines with stack trace</text>
+  <text class="mono desc" x="14" y="49">2026-03-01 09:15:00.123</text>
+  <text class="mono" x="14" y="73">ERROR Payment failed</text>
+  <text class="mono" x="14" y="97">    at Gateway.Charge()</text>
+  <text class="mono" x="14" y="121">    at Checkout.Pay()</text>
+  <rect class="box" x="0" y="152" width="100%" height="92" rx="5"/>
+  <text class="label" x="14" y="175">RECORD 2</text>
+  <text class="mono desc" x="14" y="201">2026-03-01 09:15:01.004</text>
+  <text class="mono" x="14" y="225">INFO  Retry scheduled</text>
+  <rect class="box" x="0" y="256" width="100%" height="92" rx="5"/>
+  <text class="label" x="14" y="279">RECORD 3</text>
+  <text class="mono desc" x="14" y="305">2026-03-01 09:15:02.310</text>
+  <text class="mono" x="14" y="329">WARN  Queue depth 318</text>
+</svg>
+</figure>
+<p><code>every_line</code>, the default, makes each line its own event. <code>timestamp_boundary</code> starts a new record at each line that matches the timestamp pattern. Lines before the first one form one record without a head. Grouping keeps only the open record's position, so a stack trace of any length costs no extra memory.</p>
+
+<h2 id="time">Putting every time on one clock</h2>
+<ol class="steps">
+  <li><b>Already exact?</b> A time with <code>Z</code>, an offset such as <code>+01:00</code>, or Unix seconds is kept as it is.</li>
+  <li><b>No year?</b> Syslog-style times get a year from a reference year, such as the year the file was last written. The year rolls over when the month jumps back from December to January.</li>
+  <li><b>No offset?</b> The source's time zone is applied: an IANA name (<code>Europe/Paris</code>), a Windows name (<code>W. Europe Standard Time</code>) or a fixed offset.</li>
+</ol>
+<p>A local time that happens twice when the clocks go back is placed at its first occurrence. One that never happens when they go forward is read with the offset before the change. Both are flagged. A time that still has no zone or year is flagged, not guessed.</p>
+
+<h2 id="built-in">Built-in profiles</h2>
+<p>Nine profiles ship inside Logsy. Logsy can suggest one from the first 64 KiB of a file, and you choose. Copy one as the start of your own.</p>
+<details class="fold">
+<summary>Compare all nine profiles</summary>
+<table>
+  <thead><tr><th>Profile</th><th>Example line</th><th>Fields</th></tr></thead>
+  <tbody>
+    <tr><td>Generic text</td><td><code>2026-03-01 09:15:00.123 [INFO] Service started</code></td><td>—</td></tr>
+    <tr><td>Generic text, UTC</td><td><code>2026-03-01 09:15:00.123Z INFO Service started</code></td><td>—</td></tr>
+    <tr><td>ISO 8601 text</td><td><code>2026-03-01T09:15:00.123+01:00 INFO Service started</code></td><td>—</td></tr>
+    <tr><td>JSON Lines, CLEF</td><td><code>{"timestamp":"2026-03-01T09:15:00.123Z","level":"info","message":"…"}</code></td><td><code>message</code></td></tr>
+    <tr><td>Serilog text</td><td><code>2026-03-01 09:15:00.123 +01:00 [INF] Service started</code></td><td>—</td></tr>
+    <tr><td>Log4j, Logback</td><td><code>2026-03-01 09:15:00,123 INFO  [main] com.example.App - Started</code></td><td><code>thread</code>, <code>logger</code></td></tr>
+    <tr><td>IIS W3C</td><td><code>2026-03-01 09:15:00 192.0.2.1 GET /index.html - 443 …  200 0 0 15</code></td><td><code>method</code>, <code>uri_stem</code>, <code>client_ip</code>, <code>status</code>, <code>time_taken</code></td></tr>
+    <tr><td>Nginx access</td><td><code>192.0.2.10 - - [01/Mar/2026:10:15:00 +0100] "GET /orders HTTP/1.1" 200 512 …</code></td><td><code>client_ip</code>, <code>method</code>, <code>path</code>, <code>status</code>, <code>body_bytes</code>, <code>user_agent</code></td></tr>
+    <tr><td>Nginx error</td><td><code>2026/03/01 09:15:01 [error] 1234#1235: *7 open() failed</code></td><td><code>pid</code>, <code>connection</code></td></tr>
+  </tbody>
+</table>
+</details>
+<div class="note warn"><strong>What the built-in profiles don't do</strong>Each reads one timestamp layout, so a time without the expected fraction is flagged. JSON is matched with patterns, not parsed: the first matching key wins, and JSON spread over several lines isn't supported. IIS reads only the default field set, ignoring <code>#Fields</code>, and custom Nginx <code>log_format</code>s need a profile of their own.</div>
+
+<h2 id="reference">Reference</h2>
+<details class="fold">
+<summary>Sections and keys</summary>
+<table>
+  <thead><tr><th>Key</th><th>Required</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>schema_version</code></td><td>Yes</td><td><code>1</code>. Any other version is refused, never guessed.</td></tr>
+    <tr><td><code>name</code></td><td>Yes</td><td>Display name, 1 to 128 characters.</td></tr>
+    <tr><td><code>[timestamp]</code> <code>pattern</code>, <code>format</code></td><td>In the section</td><td>Where the time is, and how it's written.</td></tr>
+    <tr><td><code>[timestamp]</code> <code>timezone</code></td><td>No</td><td>Zone for times written without an offset.</td></tr>
+    <tr><td><code>[severity]</code> <code>pattern</code></td><td>In the section</td><td>Where the level word is.</td></tr>
+    <tr><td><code>[[fields]]</code> <code>name</code>, <code>pattern</code></td><td>In the section</td><td>A lowercase identifier, up to 64 characters, and its pattern.</td></tr>
+    <tr><td><code>[[fields]]</code> <code>type</code></td><td>No</td><td><code>string</code> (default), <code>integer</code> (64-bit) or <code>float</code>.</td></tr>
+    <tr><td><code>[[fields]]</code> <code>unit</code></td><td>No</td><td>For numbers: <code>ns us ms s min h B KB MB GB KiB MiB GiB % count</code>. Values aren't converted between units.</td></tr>
+    <tr><td><code>[multiline]</code> <code>strategy</code></td><td>In the section</td><td><code>every_line</code> or <code>timestamp_boundary</code>.</td></tr>
+  </tbody>
+</table>
+</details>
+<details class="fold">
+<summary>Timestamp format</summary>
+<table>
+  <thead><tr><th>Directive</th><th>Reads</th><th>Directive</th><th>Reads</th></tr></thead>
+  <tbody>
+    <tr><td><code>%Y</code></td><td>Year, 4 digits</td><td><code>%H</code></td><td>Hour, 00–23</td></tr>
+    <tr><td><code>%m</code></td><td>Month, 2 digits</td><td><code>%M</code></td><td>Minute</td></tr>
+    <tr><td><code>%b</code></td><td>Month name, <code>Jan</code>, any case</td><td><code>%S</code></td><td>Second</td></tr>
+    <tr><td><code>%d</code></td><td>Day, 2 digits</td><td><code>%f</code></td><td>Fraction, 1 to 9 digits, after <code>%S.</code> or <code>%S,</code></td></tr>
+    <tr><td><code>%e</code></td><td>Day, 1 or 2 digits</td><td><code>%z</code></td><td><code>Z</code>, <code>+01:00</code>, <code>+0100</code> or <code>+01</code></td></tr>
+    <tr><td><code>%s</code></td><td>Unix seconds, with <code>%f</code> only</td><td><code>%%</code></td><td>A percent sign</td></tr>
+  </tbody>
+</table>
+<p>A calendar format needs at least the month, day, hour and minute. The year may be left out. Every other character must appear exactly.</p>
+</details>
+<details class="fold">
+<summary>Level words</summary>
+<table>
+  <thead><tr><th>Level</th><th>Spellings, any case</th></tr></thead>
+  <tbody>
+    <tr><td>Trace</td><td><code>trace trc verbose vrb finest finer v</code></td></tr>
+    <tr><td>Debug</td><td><code>debug dbg fine d</code></td></tr>
+    <tr><td>Info</td><td><code>info inf information notice i</code></td></tr>
+    <tr><td>Warning</td><td><code>warn warning wrn w</code></td></tr>
+    <tr><td>Error</td><td><code>error err severe e</code></td></tr>
+    <tr><td>Critical</td><td><code>fatal ftl critical crit alert emerg emergency panic f a</code></td></tr>
+  </tbody>
+</table>
+</details>
+<h3>Limits and errors</h3>
+<div class="facts">
+  <div><strong>64 KiB</strong><span>of profile text, at most.</span></div>
+  <div><strong>64 fields</strong><span>per profile, at most.</span></div>
+  <div><strong>10 MiB</strong><span>compiled size per pattern, the same limit as search.</span></div>
+  <div><strong>First problem, exactly</strong><span>Reported with its key path, such as <code>fields[2].pattern</code>, its line and column.</span></div>
+</div>
+<p>Write and test a profile in the window: <a href="../user-guide/own-profile.html">Read a log format of your own</a>.</p>
+</main>
+<script src="../user-guide/nav.js"></script>
+</body>
+</html>

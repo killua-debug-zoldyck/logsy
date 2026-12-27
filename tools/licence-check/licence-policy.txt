@@ -1,0 +1,32 @@
+# Licences that Logsy may use, checked in CI by
+# `cargo run -p licence-check -- tools/licence-check/licence-policy.txt`.
+#
+# Fields are separated by `|`. Only the maintainer approves an exception.
+# An exception is for one licence of one crate, never for the licence in
+# general. docs/how-it-works/security.html explains the rules.
+
+# Any crate may use these (engineering standards §11).
+allow | MIT
+allow | Apache-2.0
+allow | BSD-2-Clause
+allow | BSD-3-Clause
+allow | Unlicense
+allow | Zlib
+
+# Crates that eframe 0.38.1 brings in (ADR 0001).
+except | ISC         | libloading         | Maintainer, 2026-12-19: as a dependency of eframe 0.38.1
+except | Unicode-3.0 | unicode-ident      | Maintainer, 2026-12-19: as a dependency of eframe 0.38.1
+except | Unicode-3.0 | unicode-properties | Maintainer, 2026-12-19: as a dependency of eframe 0.38.1
+except | Unicode-3.0 | yoke               | Maintainer, 2026-12-19: as a dependency of eframe 0.38.1
+except | Unicode-3.0 | yoke-derive        | Maintainer, 2026-12-19: as a dependency of eframe 0.38.1
+except | Unicode-3.0 | zerofrom           | Maintainer, 2026-12-19: as a dependency of eframe 0.38.1
+except | Unicode-3.0 | zerofrom-derive    | Maintainer, 2026-12-19: as a dependency of eframe 0.38.1
+except | BSL-1.0     | clipboard-win      | Maintainer, 2026-12-19: as a dependency of eframe 0.38.1
+except | BSL-1.0     | error-code         | Maintainer, 2026-12-19: as a dependency of eframe 0.38.1
+
+# Texts of licences that Logsy does not use.
+leave-out | self_cell | LICENSE-GPLv2 | used under Apache-2.0
+
+# In Logsy, but not packages of their own.
+vendored | Windows-to-IANA time zone names, from the Unicode CLDR | Unicode-3.0 | crates/logsy-parser/LICENSE-UNICODE | Maintainer, 2026-12-18, for time zones: this data only
+vendored | SQLite 3.55.0, as bundled by libsqlite3-sys | Public domain | tools/licence-check/texts/sqlite-public-domain.txt | Maintainer, for workspaces: this library only

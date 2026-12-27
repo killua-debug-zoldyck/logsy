@@ -1,0 +1,22 @@
+[package]
+name = "logsy-bench"
+description = "Opt-in benchmark harness for Logsy's engine crates, driven by log-gen datasets."
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+logsy-analytics = { path = "../../crates/logsy-analytics" }
+logsy-index = { path = "../../crates/logsy-index" }
+logsy-io = { path = "../../crates/logsy-io" }
+logsy-model = { path = "../../crates/logsy-model" }
+logsy-parser = { path = "../../crates/logsy-parser" }
+logsy-search = { path = "../../crates/logsy-search" }
+
+[dev-dependencies]
+log-gen = { path = "../datasets/log-gen" }
+
+[lints]
+workspace = true

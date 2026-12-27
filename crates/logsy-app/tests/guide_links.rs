@@ -1,0 +1,101 @@
+//! The pages of the user guide hold together: every link and picture of a
+//! page names a file of the guide, every page is in the list of tasks that
+//! `nav.js` draws, and every task there is a page.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+fn must<T, E: std::fmt::Display>(result: Result<T, E>) -> T {
+    result.unwrap_or_else(|error| panic!("{error}"))
+}
+
+fn guide() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/user-guide")
+}
+
+/// The file names of the guide's pages.
+fn pages() -> Vec<String> {
+    let mut pages: Vec<String> = must(fs::read_dir(guide()))
+        .filter_map(Result::ok)
+        .map(|entry| entry.file_name().to_string_lossy().into_owned())
+        .filter(|name| name.ends_with(".html"))
+        .collect();
+    pages.sort();
+    pages
+}
+
+/// The values of `attribute="…"` in `text`.
+fn values<'a>(text: &'a str, attribute: &str) -> Vec<&'a str> {
+    let marker = format!("{attribute}=\"");
+    text.match_indices(&marker)
+        .filter_map(|(at, _)| {
+            let start = at + marker.len();
+            text[start..].find('"').map(|end| &text[start..start + end])
+        })
+        .collect()
+}
+
+/// Whether `target` leaves the guide: a web address or a mail address.
+fn is_outside(target: &str) -> bool {
+    target.contains("://") || target.starts_with("mailto:")
+}
+
+#[test]
+fn every_link_and_picture_names_a_file_of_the_guide() {
+    let pages = pages();
+    assert!(pages.len() > 10, "{pages:?}");
+    for page in &pages {
+        let text = must(fs::read_to_string(guide().join(page)));
+        let targets = values(&text, "href")
+            .into_iter()
+            .chain(values(&text, "src"));
+        for target in targets.filter(|target| !is_outside(target)) {
+            let file = target.split('#').next().unwrap_or(target);
+            if file.is_empty() {
+                continue;
+            }
+            assert!(
+                guide().join(Path::new(file)).is_file(),
+                "{page}: {target} is not a file of the guide"
+            );
+        }
+        for shared in ["guide.css", "nav.js"] {
+            assert!(text.contains(shared), "{page} does not use {shared}");
+        }
+    }
+}
+
+#[test]
+fn the_list_of_tasks_has_every_page_once() {
+    let nav = must(fs::read_to_string(guide().join("nav.js")));
+    let start = nav
+        .find("const GUIDE_TASKS")
+        .unwrap_or_else(|| panic!("no GUIDE_TASKS"));
+    let tasks = &nav[start..];
+    let tasks = &tasks[..tasks.find("];").unwrap_or(tasks.len())];
+    let mut listed: Vec<String> = tasks
+        .split('"')
+        .filter(|part| part.ends_with(".html"))
+        .map(str::to_owned)
+        .collect();
+    listed.sort();
+    let before = listed.len();
+    listed.dedup();
+    assert_eq!(listed.len(), before, "a page is listed twice");
+    assert_eq!(listed, pages());
+}
+
+#[test]
+fn every_picture_has_a_description() {
+    for page in pages() {
+        let text = must(fs::read_to_string(guide().join(&page)));
+        for image in text.split("<img").skip(1) {
+            let tag = image.split('>').next().unwrap_or(image);
+            let alt = values(tag, "alt");
+            assert!(
+                alt.first().is_some_and(|alt| !alt.trim().is_empty()),
+                "{page}: a picture without alt text: {tag}"
+            );
+        }
+    }
+}

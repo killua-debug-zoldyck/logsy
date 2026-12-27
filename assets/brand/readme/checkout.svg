@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">Checkout incident across three sample logs</title>
+  <desc id="desc">From 10:18 to 10:22 UTC, the API logs 28 checkout 502s and payments logs 231 gateway timeouts. Worker queue depth rises from 6 to 318 and is still 248 at 10:23:58.</desc>
+  <defs>
+    <linearGradient id="area" x2="0" y2="1">
+      <stop stop-color="#B09CFF" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#B09CFF" stop-opacity=".04"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="1278" height="418" rx="18" fill="#121212" stroke="#2F2F31"/>
+  <rect x="494" y="63" width="480" height="324" fill="#3A3160" opacity=".35"/>
+  <path d="M254 63V387M734 63V387M1214 63V387" stroke="#363638" stroke-dasharray="4 6" stroke-width="2"/>
+  <path d="M494 63V387M974 63V387" stroke="#B09CFF" stroke-dasharray="5 5" stroke-width="2" opacity=".7"/>
+  <path d="M254 151H1214M254 261H1214M254 371H1214" stroke="#414145" stroke-width="2"/>
+  <g font-family="'Segoe UI', system-ui, sans-serif" fill="#E6E6E6">
+    <g font-size="21" text-anchor="middle" fill="#A6A6A8">
+      <text x="42" y="45" text-anchor="start">UTC</text>
+      <text x="254" y="45">10:16</text>
+      <text x="494" y="45" fill="#C7B9FF" font-weight="bold">10:18</text>
+      <text x="734" y="45">10:20</text>
+      <text x="974" y="45" fill="#C7B9FF" font-weight="bold">10:22</text>
+      <text x="1214" y="45">10:24</text>
+    </g>
+    <g font-size="25" font-weight="600">
+      <text x="42" y="112">Checkout 502s</text>
+      <text x="42" y="222">Timeouts</text>
+      <text x="42" y="332">Queue depth</text>
+    </g>
+    <g font-family="Consolas, monospace" font-size="20" fill="#A6A6A8">
+      <text x="42" y="141">shop-api.log</text>
+      <text x="42" y="251">payments.log</text>
+      <text x="42" y="361">worker.log</text>
+    </g>
+    <!-- Counts in consecutive 10-second buckets, starting at 10:18 UTC. -->
+    <g stroke-width="13">
+      <path stroke="#FF8080" d="M504 151v-66 M524 151v-22   M584 151v-66 M604 151v-44 M624 151v-44 M644 151v-22    M724 151v-44 M744 151v-22  M784 151v-22  M824 151v-66 M844 151v-22 M864 151v-66   M924 151v-44 M944 151v-66 "/>
+      <path stroke="#FFB86C" d="M504 261v-48 M524 261v-60 M544 261v-66 M564 261v-42 M584 261v-78 M604 261v-66 M624 261v-48 M644 261v-66 M664 261v-60 M684 261v-60 M704 261v-72 M724 261v-48 M744 261v-60 M764 261v-66 M784 261v-66 M804 261v-54 M824 261v-66 M844 261v-54 M864 261v-48 M884 261v-42 M904 261v-48 M924 261v-48 M944 261v-60 M964 261v-60"/>
+    </g>
+    <!-- Worker samples from 10:16 UTC at 2 px/s and 0.25 px per job. -->
+    <path fill="url(#area)" d="M262 370 280 369 292 369 308 369 320 369 338 370 350 370 360 369 368 369 386 369 404 368 418 368 434 369 444 369 462 369 476 369 492 369 502 368 510 366 526 365 538 363 546 362 560 360 578 357 588 356 596 354 604 352 614 350 632 349 648 346 656 345 664 342 674 341 682 339 698 336 708 335 726 332 734 329 746 328 760 326 778 324 788 322 804 321 818 318 826 316 836 313 852 311 868 308 880 306 898 304 916 302 924 299 936 296 950 294 960 291 974 291 984 292 998 294 1006 295 1022 295 1036 296 1050 298 1064 299 1074 299 1082 301 1098 302 1106 303 1118 304 1126 305 1142 306 1150 306 1162 307 1180 307 1196 309 1210 309V371H262Z"/>
+    <path fill="none" stroke="#B09CFF" stroke-width="4" stroke-linejoin="round" d="M262 370 280 369 292 369 308 369 320 369 338 370 350 370 360 369 368 369 386 369 404 368 418 368 434 369 444 369 462 369 476 369 492 369 502 368 510 366 526 365 538 363 546 362 560 360 578 357 588 356 596 354 604 352 614 350 632 349 648 346 656 345 664 342 674 341 682 339 698 336 708 335 726 332 734 329 746 328 760 326 778 324 788 322 804 321 818 318 826 316 836 313 852 311 868 308 880 306 898 304 916 302 924 299 936 296 950 294 960 291 974 291 984 292 998 294 1006 295 1022 295 1036 296 1050 298 1064 299 1074 299 1082 301 1098 302 1106 303 1118 304 1126 305 1142 306 1150 306 1162 307 1180 307 1196 309 1210 309"/>
+    <g fill="#E6E6E6" stroke="#3A3160" stroke-width="3">
+      <circle cx="492" cy="369" r="7"/>
+      <circle cx="974" cy="291" r="7"/>
+      <circle cx="1210" cy="309" r="7"/>
+    </g>
+    <g font-size="23" font-weight="600">
+      <text x="1010" y="108" fill="#FF9898">28 total</text>
+      <text x="1010" y="135" fill="#A6A6A8" font-size="18" font-weight="400">10 s intervals</text>
+      <text x="1010" y="218" fill="#FFC381">231 total</text>
+      <text x="1010" y="245" fill="#A6A6A8" font-size="18" font-weight="400">10 s intervals</text>
+      <text x="466" y="355" fill="#C7B9FF">6</text>
+      <text x="995" y="289" fill="#C7B9FF">318</text>
+      <text x="1190" y="294" fill="#C7B9FF">248</text>
+    </g>
+  </g>
+</svg>

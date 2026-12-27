@@ -1,0 +1,48 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/logsy-model",
+    "crates/logsy-document",
+    "crates/logsy-platform",
+    "crates/logsy-io",
+    "crates/logsy-index",
+    "crates/logsy-search",
+    "crates/logsy-parser",
+    "crates/logsy-analytics",
+    "crates/logsy-workspace",
+    "crates/logsy-app",
+    "tools/arch-check",
+    "tools/licence-check",
+    "benchmarks/datasets/log-gen",
+    "benchmarks/harness",
+]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.100"
+publish = false
+# The licence of every Logsy crate; the text is in LICENSE.
+license = "MIT"
+
+# Each lint enforces a rule in docs/engineering-standards.md. CI runs Clippy with
+# `-D warnings`, so "warn" fails the build there.
+[workspace.lints.rust]
+# §7: unsafe needs a documented justification. A crate that genuinely needs
+# unsafe (for example Windows FFI) opts in with a module-level `allow`.
+unsafe_code = "deny"
+# §5: document public Rust APIs.
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+# §7: every unsafe block carries a `// SAFETY:` justification.
+undocumented_unsafe_blocks = "warn"
+# §7: no unwrap()/expect() on recoverable errors. Tests are exempt
+# (see clippy.toml).
+unwrap_used = "warn"
+expect_used = "warn"
+
+# Dependencies are compiled once and run in every test, so optimising them pays
+# off: the UI tests run in less than half the time. Logsy's own crates stay
+# unoptimised, and all crates keep their overflow checks and debug assertions.
+[profile.dev.package."*"]
+opt-level = 2

@@ -1,0 +1,11 @@
+# Tests may unwrap or expect: a panic is how a test reports failure.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+
+# Logsy is offline (engineering standards §12): no Logsy crate opens a socket.
+# Clippy fails on these types, so network code cannot come in unnoticed.
+disallowed-types = [
+    { path = "std::net::TcpStream", reason = "Logsy does no network I/O (engineering standards §12)" },
+    { path = "std::net::TcpListener", reason = "Logsy does no network I/O (engineering standards §12)" },
+    { path = "std::net::UdpSocket", reason = "Logsy does no network I/O (engineering standards §12)" },
+]

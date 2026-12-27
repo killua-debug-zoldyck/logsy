@@ -1,0 +1,119 @@
+use eframe::egui::style::{ScrollAnimation, ScrollStyle, Selection, WidgetVisuals, Widgets};
+use eframe::egui::{
+    Color32, Context, CornerRadius, FontFamily, FontId, Margin, Shadow, Stroke, Style, TextStyle,
+    Theme, Vec2, Visuals,
+};
+
+use super::{Palette, sizes};
+
+/// Gives egui's own widgets the look of `palette` and the sizes of the
+/// design. Calling it again with another palette replaces every colour.
+///
+/// Logsy is dark only: egui's style for a light Windows is the same one.
+pub fn apply_tokens(ctx: &Context, palette: &Palette) {
+    let style = style(palette);
+    ctx.set_theme(Theme::Dark);
+    ctx.set_style_of(Theme::Dark, style.clone());
+    ctx.set_style_of(Theme::Light, style);
+    // Windows scales the interface; a second zoom on top would change the
+    // sizes of the design.
+    ctx.options_mut(|options| options.zoom_with_keyboard = false);
+}
+
+fn style(palette: &Palette) -> Style {
+    let mut style = Style {
+        visuals: visuals(palette),
+        // No motion of its own (DESIGN.md), and no frames for it.
+        animation_time: 0.0,
+        scroll_animation: ScrollAnimation::none(),
+        ..Style::default()
+    };
+    let interface = |size| FontId::new(size, FontFamily::Proportional);
+    style.text_styles = [
+        (TextStyle::Small, interface(sizes::INTERFACE_TEXT)),
+        (TextStyle::Body, interface(sizes::INTERFACE_TEXT)),
+        (TextStyle::Button, interface(sizes::INTERFACE_TEXT)),
+        (TextStyle::Heading, interface(sizes::HEADING)),
+        (
+            TextStyle::Monospace,
+            FontId::new(sizes::LOG_TEXT, FontFamily::Monospace),
+        ),
+    ]
+    .into();
+    style.spacing.item_spacing = Vec2::splat(sizes::SPACE);
+    style.spacing.button_padding = Vec2::new(2.0 * sizes::SPACE, sizes::SPACE);
+    style.spacing.interact_size.y = sizes::CONTROL_HEIGHT;
+    style.spacing.window_margin = Margin::same((2.0 * sizes::SPACE) as i8);
+    style.spacing.scroll = ScrollStyle::solid();
+    style
+}
+
+fn visuals(palette: &Palette) -> Visuals {
+    let mut visuals = Visuals::dark();
+    visuals.widgets = widgets(palette);
+    visuals.selection = Selection {
+        bg_fill: palette.selection,
+        // egui draws the text of a control that is switched on in this colour.
+        stroke: Stroke::new(
+            sizes::THIN_LINE,
+            palette.text_on_selection.unwrap_or(palette.primary_text),
+        ),
+    };
+    visuals.weak_text_color = Some(palette.secondary_text);
+    visuals.hyperlink_color = palette.accent;
+    visuals.warn_fg_color = palette.warning;
+    visuals.error_fg_color = palette.error;
+    visuals.faint_bg_color = palette.hover;
+    visuals.extreme_bg_color = palette.background;
+    visuals.code.bg_color = palette.hover;
+    visuals.code.text_color = None;
+    visuals.code.stroke = Stroke::NONE;
+    visuals.panel_fill = palette.surface;
+    visuals.window_fill = palette.surface;
+    visuals.window_stroke = Stroke::new(sizes::THIN_LINE, palette.border);
+    visuals.window_corner_radius = CornerRadius::same(sizes::CORNER_RADIUS);
+    visuals.menu_corner_radius = CornerRadius::same(sizes::CORNER_RADIUS);
+    visuals.window_shadow = Shadow::NONE;
+    visuals.popup_shadow = Shadow::NONE;
+    let cursor = Stroke::new(sizes::FOCUS_LINE, palette.accent);
+    visuals.text_cursor.stroke = cursor;
+    // A blinking cursor would wake an idle window twice a second.
+    visuals.text_cursor.blink = false;
+    visuals.ime_composition.active_underline_stroke = cursor;
+    visuals.ime_composition.inactive_underline_stroke =
+        Stroke::new(sizes::FOCUS_LINE, palette.secondary_text);
+    visuals
+}
+
+/// The looks of a control. An edge is never the only sign of a state: the
+/// border colour has too little contrast for that. An idle control has an
+/// edge only where the palette gives one, as a contrast theme does.
+fn widgets(palette: &Palette) -> Widgets {
+    let look = |fill: Color32, edge: Stroke| WidgetVisuals {
+        bg_fill: fill,
+        weak_bg_fill: fill,
+        bg_stroke: edge,
+        corner_radius: CornerRadius::same(sizes::CORNER_RADIUS),
+        fg_stroke: Stroke::new(sizes::THIN_LINE, palette.primary_text),
+        expansion: 0.0,
+    };
+    let focus = Stroke::new(sizes::FOCUS_LINE, palette.accent);
+    Widgets {
+        noninteractive: look(
+            palette.surface,
+            Stroke::new(sizes::THIN_LINE, palette.border),
+        ),
+        inactive: look(
+            palette.hover,
+            palette
+                .control_edge
+                .map_or(Stroke::NONE, |edge| Stroke::new(sizes::THIN_LINE, edge)),
+        ),
+        hovered: look(
+            palette.hover,
+            Stroke::new(sizes::THIN_LINE, palette.secondary_text),
+        ),
+        active: look(palette.hover, focus),
+        open: look(palette.hover, focus),
+    }
+}

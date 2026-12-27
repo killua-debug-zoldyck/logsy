@@ -1,0 +1,16 @@
+# Built-in profile: text lines starting with an ISO 8601 timestamp with a
+# fraction and a UTC offset (`Z`, `+01:00` or `+0100`).
+# 2026-03-01T09:15:00.123Z INFO Service started
+# Lines without a timestamp (stack traces) join the event above.
+schema_version = 1
+name = "Generic ISO 8601 text"
+
+[timestamp]
+pattern = '^(?<timestamp>\d{4}-\d{2}-\d{2}T\S+)'
+format = "%Y-%m-%dT%H:%M:%S.%f%z"
+
+[severity]
+pattern = '^\S+ (?<severity>[A-Za-z]+)'
+
+[multiline]
+strategy = "timestamp_boundary"

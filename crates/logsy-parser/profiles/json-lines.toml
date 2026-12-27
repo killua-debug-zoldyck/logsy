@@ -1,0 +1,21 @@
+# Built-in profile: JSON Lines, one JSON object per line.
+# {"timestamp":"2026-03-01T09:15:00.123Z","level":"info","message":"Service started"}
+# Keys: the timestamp in `timestamp`, `@timestamp`, `time` or `@t` (an
+# ISO 8601 string with fraction and offset); the level in `level`,
+# `severity` or `@l`; the message in `message`, `msg`, `@m` or `@mt`.
+# These are named-capture patterns, not a JSON parser: the first match in
+# the line wins (a nested object's key can match), and escapes such as \"
+# are kept as written. See docs/how-it-works/parser-profiles.html.
+schema_version = 1
+name = "JSON Lines"
+
+[timestamp]
+pattern = '"(?:@timestamp|timestamp|time|@t)"\s*:\s*"(?<timestamp>[^"]*)"'
+format = "%Y-%m-%dT%H:%M:%S.%f%z"
+
+[severity]
+pattern = '"(?:level|severity|@l)"\s*:\s*"(?<severity>[^"]*)"'
+
+[[fields]]
+name = "message"
+pattern = '"(?:message|msg|@m|@mt)"\s*:\s*"(?<message>(?:[^"\\]|\\.)*)"'

@@ -1,0 +1,24 @@
+# Built-in profile: Nginx error log.
+# 2026/03/01 09:15:01 [error] 1234#1235: *7 open() "/missing" failed
+# Times are local without an offset: the source's zone is chosen when the
+# source is opened. Levels: debug, info, notice, warn, error, crit, alert,
+# emerg.
+schema_version = 1
+name = "Nginx error"
+
+[timestamp]
+pattern = '^(?<timestamp>\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2})'
+format = "%Y/%m/%d %H:%M:%S"
+
+[severity]
+pattern = '^\S+ \S+ \[(?<severity>[a-z]+)\]'
+
+[[fields]]
+name = "pid"
+pattern = '^\S+ \S+ \[[a-z]+\] (?<pid>\d+)#'
+type = "integer"
+
+[[fields]]
+name = "connection"
+pattern = '^\S+ \S+ \[[a-z]+\] \d+#\d+: \*(?<connection>\d+) '
+type = "integer"

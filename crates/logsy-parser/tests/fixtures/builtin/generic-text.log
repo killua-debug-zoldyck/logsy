@@ -1,0 +1,7 @@
+2026-03-01 09:15:00.123 INFO  Service started
+2026-03-01 09:15:01.5 WARN Disk usage at 91%
+2026-03-01 09:15:02.000000001 error Request failed
+System.InvalidOperationException: synthetic failure
+   at Example.Worker.Run()
+2026-03-01 09:15:03.250 TRACE tick
+2026-02-30 09:15:04.000 INFO impossible date

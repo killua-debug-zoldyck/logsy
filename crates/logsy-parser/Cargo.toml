@@ -1,0 +1,25 @@
+[package]
+name = "logsy-parser"
+description = "Parser profiles for Logsy: versioned TOML definitions of how to read one log format."
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+logsy-document = { path = "../logsy-document" }
+logsy-index = { path = "../logsy-index" }
+logsy-io = { path = "../logsy-io" }
+logsy-model = { path = "../logsy-model" }
+logsy-search = { path = "../logsy-search" }
+# Time zone rules from the bundled IANA database only: `tz-system` (which
+# carries a CLDR-derived Windows zone table) stays off. See ADR 0004.
+jiff = { version = "1.1.1", default-features = false, features = ["std", "tzdb-bundle-always"] }
+regex = "1.13.2"
+
+[dev-dependencies]
+log-gen = { path = "../../benchmarks/datasets/log-gen" }
+
+[lints]
+workspace = true

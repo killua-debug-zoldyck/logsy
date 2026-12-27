@@ -1,0 +1,31 @@
+# Synthetic sample profile for the generic timestamped text that `log-gen`
+# writes (benchmarks/datasets/log-gen), for example:
+# 2026-01-01 00:00:00.000 INFO  [worker-2] CorrelationId=9c3f6bcd8a10d7e2 ProcessingTime=187ms Request completed
+schema_version = 1
+name = "log-gen generic timestamped text"
+
+[timestamp]
+pattern = '^(?<timestamp>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})'
+format = "%Y-%m-%d %H:%M:%S.%f"
+timezone = "UTC"
+
+[severity]
+pattern = '^\S+ \S+ (?<severity>[A-Z]+)'
+
+[[fields]]
+name = "thread"
+pattern = '\[(?<thread>worker-\d+)\]'
+
+[[fields]]
+name = "correlation_id"
+pattern = 'CorrelationId=(?<correlation_id>[0-9a-f]+)'
+type = "string"
+
+[[fields]]
+name = "processing_time"
+pattern = 'ProcessingTime=(?<processing_time>\d+)ms'
+type = "integer"
+unit = "ms"
+
+[multiline]
+strategy = "timestamp_boundary"

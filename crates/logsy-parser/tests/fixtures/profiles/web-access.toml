@@ -1,0 +1,26 @@
+# Synthetic sample profile for an access log in the common log format, for
+# example:
+# 192.0.2.10 - - [17/Dec/2026:10:00:00 +0100] "GET /orders HTTP/1.1" 200 512 0.031
+schema_version = 1
+name = "Synthetic access log"
+
+[timestamp]
+pattern = '\[(?<timestamp>[^\]]+)\]'
+format = "%d/%b/%Y:%H:%M:%S %z"
+
+[[fields]]
+name = "status"
+pattern = '" (?<status>\d{3}) '
+type = "integer"
+
+[[fields]]
+name = "response_bytes"
+pattern = '" \d{3} (?<response_bytes>\d+)'
+type = "integer"
+unit = "B"
+
+[[fields]]
+name = "duration"
+pattern = ' (?<duration>\d+\.\d+)$'
+type = "float"
+unit = "s"

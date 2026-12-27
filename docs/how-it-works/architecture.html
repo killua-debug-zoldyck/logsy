@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture · How Logsy works</title>
+<link rel="stylesheet" href="../user-guide/guide.css">
+<link rel="stylesheet" href="diagrams.css">
+<link rel="icon" href="../user-guide/images/logsy-32.png">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="tasks"><a href="index.html">How Logsy works</a></nav>
+<main id="content" tabindex="-1">
+<h1>Architecture</h1>
+<p class="lead">Ten Rust crates share one workspace. Engines read and compute. Only the desktop crate draws.</p>
+
+<h2 id="crates">Five layers</h2>
+<figure class="diagram">
+<svg class="layers" height="404" role="img" aria-labelledby="crates-title crates-desc">
+  <title id="crates-title">Logsy's crates in five layers</title>
+  <desc id="crates-desc">Desktop: logsy-app. Investigation: logsy-workspace. Engines: logsy-analytics depends on logsy-parser, which depends on logsy-search. Reading: logsy-index depends on logsy-io. Foundation: logsy-platform depends on logsy-document and logsy-model. Every crate depends only on crates in lower layers or along the arrows in its own layer.</desc>
+  <line class="rail" x1="14" y1="27" x2="14" y2="373"/>
+  <circle class="pin" cx="14" cy="27" r="10"/>
+  <circle class="key" cx="14" cy="27" r="3"/>
+  <text class="label" x="40" y="14">DESKTOP</text>
+  <text class="mono name" x="40" y="41">logsy-app</text>
+  <circle class="pin" cx="14" cy="113" r="10"/>
+  <circle class="key" cx="14" cy="113" r="3"/>
+  <text class="label" x="40" y="100">INVESTIGATION</text>
+  <text class="mono name" x="40" y="127">logsy-workspace</text>
+  <circle class="pin" cx="14" cy="199" r="10"/>
+  <circle class="key" cx="14" cy="199" r="3"/>
+  <text class="label" x="40" y="186">ENGINES</text>
+  <text class="mono name" x="40" y="213">logsy-analytics</text>
+  <text class="mono name move1 key" x="40" y="213">→</text>
+  <text class="mono name move2" x="40" y="213">logsy-parser</text>
+  <text class="mono name move3 key" x="40" y="213">→</text>
+  <text class="mono name move4" x="40" y="213">logsy-search</text>
+  <g class="reading">
+    <circle class="pin" cx="14" cy="285" r="10"/>
+    <circle class="key" cx="14" cy="285" r="3"/>
+    <text class="label" x="40" y="272">READING</text>
+    <text class="mono name" x="40" y="299">logsy-index</text>
+    <text class="mono name move1 key" x="40" y="299">→</text>
+    <text class="mono name move2" x="40" y="299">logsy-io</text>
+  </g>
+  <g class="foundation">
+    <circle class="pin" cx="14" cy="371" r="10"/>
+    <circle class="key" cx="14" cy="371" r="3"/>
+    <text class="label" x="40" y="358">FOUNDATION</text>
+    <text class="mono name" x="40" y="385">logsy-document</text>
+    <text class="mono name move1 key" x="40" y="385">←</text>
+    <text class="mono name move2" x="40" y="385">logsy-platform</text>
+    <text class="mono name move3 key" x="40" y="385">→</text>
+    <text class="mono name move4" x="40" y="385">logsy-model</text>
+  </g>
+</svg>
+<figcaption>Arrows mean "depends on". A crate depends only on crates in a lower layer, or along an arrow in its own layer.</figcaption>
+</figure>
+<details class="fold">
+<summary>What each crate does</summary>
+<table>
+  <thead><tr><th>Crate</th><th>Role</th></tr></thead>
+  <tbody>
+    <tr><td><code>logsy-app</code></td><td>Window, views and task orchestration. The only crate that knows the UI toolkit.</td></tr>
+    <tr><td><code>logsy-workspace</code></td><td>Saved investigations in SQLite, evidence export with redaction, chart data export.</td></tr>
+    <tr><td><code>logsy-analytics</code></td><td>Metrics, buckets, percentiles</td></tr>
+    <tr><td><code>logsy-parser</code></td><td>Profiles, times, the timeline</td></tr>
+    <tr><td><code>logsy-search</code></td><td>Literal and regex search</td></tr>
+    <tr><td><code>logsy-index</code></td><td>Sparse line index of each file</td></tr>
+    <tr><td><code>logsy-io</code></td><td>Positioned reads, decoding, following growing files</td></tr>
+    <tr><td><code>logsy-document</code></td><td>Strict, versioned TOML</td></tr>
+    <tr><td><code>logsy-platform</code></td><td>Windows files and file IDs</td></tr>
+    <tr><td><code>logsy-model</code></td><td>Shared types only</td></tr>
+  </tbody>
+</table>
+</details>
+<p>There are no cycles, and no crate below the desktop knows that a window exists. That keeps the engines testable without a screen, and lets a future command-line tool reuse every engine.</p>
+
+<h2 id="file-to-screen">From file to screen</h2>
+<figure class="diagram">
+<svg height="474" role="img" aria-labelledby="flow-title flow-desc">
+  <title id="flow-title">How a log file reaches the screen</title>
+  <desc id="flow-desc">Logsy never changes the file. logsy-platform opens it read-only while writers can append and rotate. logsy-io decodes it with 64-bit offsets and 1 MiB reads. logsy-index keeps one checkpoint per 1,024 lines. Search, timeline and charts stream cancellable results. logsy-app draws only visible rows.</desc>
+  <line class="rail" x1="16" y1="24" x2="16" y2="444"/>
+  <circle class="pin" cx="16" cy="24" r="13"/>
+  <text class="middle" x="16" y="29">1</text>
+  <text class="name" x="44" y="24">Log file</text>
+  <text class="desc" x="44" y="45">Disk or share. Never changed.</text>
+  <circle class="pin" cx="16" cy="88" r="13"/>
+  <text class="middle" x="16" y="93">2</text>
+  <text class="name" x="44" y="88">Open · logsy-platform</text>
+  <text class="desc" x="44" y="109">Writers can still append and rotate.</text>
+  <circle class="pin" cx="16" cy="152" r="13"/>
+  <text class="middle" x="16" y="157">3</text>
+  <text class="name" x="44" y="152">Read · logsy-io</text>
+  <text class="desc" x="44" y="173">64-bit offsets, 1 MiB per read</text>
+  <circle class="pin" cx="16" cy="216" r="13"/>
+  <text class="middle" x="16" y="221">4</text>
+  <text class="name" x="44" y="216">Index · logsy-index</text>
+  <text class="desc" x="44" y="237">1 checkpoint per 1,024 lines</text>
+  <circle class="pin" cx="16" cy="280" r="13"/>
+  <text class="middle" x="16" y="285">5</text>
+  <text class="name" x="44" y="280">Streamed and cancellable</text>
+  <line class="route" x1="16" y1="312" x2="38" y2="312"/>
+  <circle class="key" cx="38" cy="312" r="3"/>
+  <text x="48" y="317">Search</text>
+  <text class="end mono desc" x="100%" y="317">logsy-search</text>
+  <line class="route" x1="16" y1="348" x2="38" y2="348"/>
+  <circle class="key" cx="38" cy="348" r="3"/>
+  <text x="48" y="353">Timeline</text>
+  <text class="end mono desc" x="100%" y="353">logsy-parser</text>
+  <line class="route" x1="16" y1="384" x2="38" y2="384"/>
+  <circle class="key" cx="38" cy="384" r="3"/>
+  <text x="48" y="389">Charts</text>
+  <text class="end mono desc" x="100%" y="389">logsy-analytics</text>
+  <circle class="pin" cx="16" cy="444" r="13"/>
+  <text class="middle" x="16" y="449">6</text>
+  <text class="name" x="44" y="444">Draw · logsy-app</text>
+  <text class="desc" x="44" y="465">Only the rows in view</text>
+</svg>
+</figure>
+<p>Nothing is loaded whole. Each stage reads only the bytes that the next one asks for. UTF-8 and UTF-16 are decoded per line, and every character on screen still maps back to its exact bytes in the file.</p>
+
+<h2 id="index">Big files, small index</h2>
+<figure class="diagram">
+<svg height="270" role="img" aria-labelledby="index-title index-desc">
+  <title id="index-title">The sparse line index</title>
+  <desc id="index-desc">For a 10 GB log of about 50 million lines, an offset for every line would take about 400 MB. Logsy's sparse index takes about 400 KB, a thousand times less. To go to a line, Logsy jumps to the checkpoint before it and scans forward at most 1,023 lines.</desc>
+  <text class="name" x="0" y="17">10 GB log · about 50 million lines</text>
+  <text x="0" y="54">An offset for every line</text>
+  <text class="end value" x="100%" y="54">≈ 400 MB</text>
+  <rect class="bar" x="0" y="64" width="100%" height="12" rx="5"/>
+  <text x="0" y="108">Logsy’s sparse index</text>
+  <text class="end value" x="100%" y="108">≈ 400 KB</text>
+  <rect class="key" x="0" y="118" width="2" height="12" rx="5"/>
+  <text class="desc" x="12" y="130">A thousand times less</text>
+  <text class="name" x="0" y="175">Going to a line</text>
+  <text class="desc" x="0" y="202">Scan forward at most 1,023 lines</text>
+  <line class="rail" x1="0" y1="235" x2="100%" y2="235"/>
+  <line class="route" x1="0%" y1="235" x2="0%" y2="219"/>
+  <line class="rail" x1="5%" y1="235" x2="5%" y2="229"/>
+  <line class="rail" x1="10%" y1="235" x2="10%" y2="229"/>
+  <line class="rail" x1="15%" y1="235" x2="15%" y2="229"/>
+  <line class="rail" x1="20%" y1="235" x2="20%" y2="229"/>
+  <line class="route" x1="25%" y1="235" x2="25%" y2="219"/>
+  <line class="rail" x1="30%" y1="235" x2="30%" y2="229"/>
+  <line class="rail" x1="35%" y1="235" x2="35%" y2="229"/>
+  <line class="rail" x1="40%" y1="235" x2="40%" y2="229"/>
+  <line class="rail" x1="45%" y1="235" x2="45%" y2="229"/>
+  <line class="route" x1="50%" y1="235" x2="50%" y2="219"/>
+  <line class="rail" x1="55%" y1="235" x2="55%" y2="229"/>
+  <line class="rail" x1="60%" y1="235" x2="60%" y2="229"/>
+  <line class="rail" x1="65%" y1="235" x2="65%" y2="229"/>
+  <line class="rail" x1="70%" y1="235" x2="70%" y2="229"/>
+  <line class="route" x1="75%" y1="235" x2="75%" y2="219"/>
+  <line class="rail" x1="80%" y1="235" x2="80%" y2="229"/>
+  <line class="rail" x1="85%" y1="235" x2="85%" y2="229"/>
+  <line class="rail" x1="90%" y1="235" x2="90%" y2="229"/>
+  <line class="rail" x1="95%" y1="235" x2="95%" y2="229"/>
+  <line class="route" x1="100%" y1="235" x2="100%" y2="219"/>
+  <line class="route" x1="25%" y1="215" x2="45%" y2="215"/>
+  <circle class="key" cx="45%" cy="215" r="5"/>
+  <text class="middle desc" x="25%" y="260">Checkpoint</text>
+  <text class="desc" x="45%" y="260">Requested line</text>
+</svg>
+</figure>
+<p>The index keeps one 64-bit offset per 1,024 lines, built in the background while the file is already readable. Until a part is indexed, the view scrolls by byte offset and finds line breaks around it.</p>
+
+<h2 id="threads">Who does the work</h2>
+<figure class="diagram">
+<svg height="416" role="img" aria-labelledby="threads-title threads-desc">
+  <title id="threads-title">Threads in Logsy</title>
+  <desc id="threads-desc">The UI draws without file reads. Up to 64 tasks wait for 4 workers and up to 256 results wait for the UI. Search, timeline and charts add threads. A follow thread watches rotation and indexes new lines. Search distributes 1 MiB segments across cores and merges results in order.</desc>
+  <rect class="box" x="0" y="0" width="100%" height="64" rx="5"/>
+  <text class="name middle" x="50%" y="25">UI thread</text>
+  <text class="desc middle" x="50%" y="47">Draws frames. Never reads a file.</text>
+  <text class="middle" x="50%" y="94">↓  Tasks · at most 64 waiting</text>
+  <text class="middle" x="50%" y="120">↑  Results · at most 256 waiting</text>
+  <rect class="box" x="0" y="138" width="100%" height="112" rx="5"/>
+  <text class="name middle" x="50%" y="162">Task pool · 4 threads</text>
+  <text class="middle desc" x="50%" y="186">Reads visible rows and runs short tasks.</text>
+  <text class="middle desc" x="50%" y="212">Search, timeline and charts</text>
+  <text class="middle desc" x="50%" y="233">add their own threads.</text>
+  <text class="name" x="0" y="284">Follow thread</text>
+  <text class="desc" x="0" y="307">Watches open files, indexes new lines</text>
+  <text class="desc" x="0" y="327">and detects rotation.</text>
+  <text class="name" x="0" y="364">Search pool · every core</text>
+  <text class="desc" x="0" y="388">Splits a file into 1 MiB segments and</text>
+  <text class="desc" x="0" y="408">merges them in order.</text>
+</svg>
+</figure>
+<p>Queues are bounded, so a burst of work waits instead of piling up in memory. Every request carries a cancellation token and an epoch: replaced work stops at its next read, and a late answer to an old request is dropped before it reaches the screen. There is no async runtime.</p>
+
+<h2 id="changing-files">Files that change underneath</h2>
+<figure class="diagram">
+<svg height="252" role="img" aria-labelledby="gen-title gen-desc">
+  <title id="gen-title">File generations</title>
+  <desc id="gen-desc">A followed file starts as generation 1. When it is renamed away in a rotation, the new file at the same path becomes generation 2. When it is truncated, it becomes generation 3 and is read again from the start.</desc>
+  <line class="rail" x1="16" y1="24" x2="16" y2="200"/>
+  <circle class="pin" cx="16" cy="24" r="13"/>
+  <text class="middle" x="16" y="29">1</text>
+  <text class="name" x="44" y="24">Generation 1</text>
+  <text class="desc" x="44" y="45">New lines read once, in order.</text>
+  <circle class="pin" cx="16" cy="112" r="13"/>
+  <text class="middle" x="16" y="117">2</text>
+  <text class="name" x="44" y="112">Generation 2</text>
+  <text class="desc" x="44" y="133">Renamed away (rotation).</text>
+  <text class="desc" x="44" y="152">New file at the same path.</text>
+  <circle class="pin" cx="16" cy="200" r="13"/>
+  <text class="middle" x="16" y="205">3</text>
+  <text class="name" x="44" y="200">Generation 3</text>
+  <text class="desc" x="44" y="221">Cut short (truncation).</text>
+  <text class="desc" x="44" y="240">Same file, read from the start.</text>
+</svg>
+</figure>
+<p>Indexes, search results and bookmarks all carry the generation they belong to. Anything from an older generation is marked stale and never read against the new file. Logsy opens files read-only and shares write and delete access, so the program writing the log can keep appending and rotating.</p>
+
+<h2 id="rules">Rules the build enforces</h2>
+<div class="facts">
+  <div><strong>No new edges</strong><span><code>tools/arch-check</code> compares every crate dependency with an allowlist. An edge it doesn't list, or a cycle, fails the build.</span></div>
+  <div><strong>UI stays in one crate</strong><span>egui, eframe, glow and winit may appear only in <code>logsy-app</code>.</span></div>
+  <div><strong>Unsafe is fenced</strong><span>Denied everywhere except four modules (three that call Windows, one that reads OpenGL driver strings), each with a written safety note.</span></div>
+  <div><strong>One palette</strong><span>Only <code>ui/tokens/palette.rs</code> creates colours. A test checks it.</span></div>
+</div>
+
+<h2 id="why">Why it's built this way</h2>
+<table>
+  <thead><tr><th>Choice</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>egui on OpenGL</td><td>Picked from four toolkits after benchmarks. Logsy draws its own virtual list, so it can count lines in 64 bits.</td></tr>
+    <tr><td>Threads, no async</td><td>The work is blocking file reads and CPU scans. A slow network share then holds up only its own thread.</td></tr>
+    <tr><td>No memory mapping</td><td>A mapped file that another program truncates breaks the mapping, and on Windows a mapping stops writers from shrinking the file.</td></tr>
+    <tr><td>DDSketch percentiles</td><td>Memory stays bounded per bucket, and every percentile is within 1% of the exact value.</td></tr>
+    <tr><td>SQLite workspaces</td><td>Every save is one transaction. The file holds paths, places and notes, never log text.</td></tr>
+    <tr><td>Hand-mapped TOML</td><td>No serde: exact error messages with line and key, and unknown keys are refused rather than ignored.</td></tr>
+  </tbody>
+</table>
+</main>
+<script src="../user-guide/nav.js"></script>
+</body>
+</html>

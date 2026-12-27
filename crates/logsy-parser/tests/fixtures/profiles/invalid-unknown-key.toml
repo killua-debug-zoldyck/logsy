@@ -1,0 +1,7 @@
+# Invalid: `fromat` is a typo for `format`.
+schema_version = 1
+name = "Typo"
+
+[timestamp]
+pattern = '^(?<timestamp>\S+)'
+fromat = "%Y-%m-%dT%H:%M:%S%z"

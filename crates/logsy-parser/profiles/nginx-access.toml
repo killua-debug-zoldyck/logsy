@@ -1,0 +1,37 @@
+# Built-in profile: Nginx access log in the predefined `combined` format:
+# $remote_addr - $remote_user [$time_local] "$request" $status $body_bytes_sent "$http_referer" "$http_user_agent"
+# 192.0.2.10 - - [01/Mar/2026:10:15:00 +0100] "GET /orders HTTP/1.1" 200 512 "-" "curl/8.0"
+# Nginx escapes quotes inside fields, so the quoted parts never contain one.
+schema_version = 1
+name = "Nginx access (combined)"
+
+[timestamp]
+pattern = '\[(?<timestamp>[^\]]+)\]'
+format = "%d/%b/%Y:%H:%M:%S %z"
+
+[[fields]]
+name = "client_ip"
+pattern = '^(?<client_ip>\S+) '
+
+[[fields]]
+name = "method"
+pattern = '^[^"]*"(?<method>[A-Z]+) '
+
+[[fields]]
+name = "path"
+pattern = '^[^"]*"[A-Z]+ (?<path>\S+)'
+
+[[fields]]
+name = "status"
+pattern = '^[^"]*"[^"]*" (?<status>\d{3}) '
+type = "integer"
+
+[[fields]]
+name = "body_bytes"
+pattern = '^[^"]*"[^"]*" \d{3} (?<body_bytes>\d+)'
+type = "integer"
+unit = "B"
+
+[[fields]]
+name = "user_agent"
+pattern = '"(?<user_agent>[^"]*)"$'

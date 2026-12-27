@@ -1,0 +1,80 @@
+/* Geometry follows the column. Text uses CSS pixels, independent of width. */
+.diagram, .annotated, .stats {
+  padding: 20px;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+.diagram { overflow-x: auto; }
+.diagram svg { display: block; width: 100%; min-width: 274px; }
+.diagram text { font: 14px "Segoe UI", sans-serif; fill: var(--text); }
+.diagram .mono, .annotated .line, .diagram .value { font-family: var(--mono); white-space: pre; }
+.diagram .name, .diagram .value { font-weight: 600; font-size: 16px; }
+.diagram .desc { fill: var(--secondary); }
+.diagram .label { font-size: 12px; font-weight: 600; letter-spacing: .08em; fill: var(--accent); }
+.diagram .end { text-anchor: end; }
+.diagram .middle { text-anchor: middle; }
+.diagram .box { fill: var(--background); }
+.diagram .bar { fill: var(--secondary); }
+.diagram .key { fill: var(--accent); }
+.diagram .rail { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.diagram .route { fill: none; stroke: var(--accent); stroke-width: 2; }
+.diagram .pin { fill: var(--selection); stroke: var(--accent); stroke-width: 1.5; }
+.diagram figcaption { margin-top: 16px; }
+
+.stats, .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.stats strong, .facts strong { display: block; margin-bottom: 4px; }
+.stats strong { font: 600 clamp(1.375rem, 4cqi, 2rem)/1.2 var(--mono); color: var(--accent); }
+.stats small { font-size: .7em; }
+.stats span, .facts span { color: var(--secondary); font-size: .9375rem; }
+.facts div { border-top: 1px solid var(--border); padding: 12px 0; }
+.status { font-weight: 600; }
+.met { color: var(--information); }
+.missed { color: var(--warning); }
+.open { color: var(--secondary); }
+
+/* Numbering ties each capture to its explanation, even without colour. */
+.annotated .line { line-height: 2.25; white-space: pre-wrap; }
+.cap { border-bottom: 2px solid var(--capture); padding-bottom: 2px; }
+.cap sup, .parts li::marker { color: var(--capture); font-weight: 700; }
+.cap sup { margin-left: 3px; font-size: 13px; }
+.c1 { --capture: var(--information); }
+.c2 { --capture: var(--warning); }
+.c3 { --capture: var(--accent); }
+.c4 { --capture: var(--error); }
+.parts { padding-left: 24px; }
+.parts li { padding: 0 0 8px 6px; }
+
+@container (min-width: 44rem) {
+  .stats { grid-template-columns: repeat(4, 1fr); }
+}
+@container (width < 32rem) {
+  .diagram, .annotated, .stats { padding: 12px; }
+  .facts { grid-template-columns: 1fr; gap: 0; }
+}
+@media (forced-colors: active) {
+  .diagram svg { forced-color-adjust: none; }
+  .diagram text, .diagram .desc, .diagram .label, .diagram .bar { fill: CanvasText; }
+  .diagram .box, .diagram .pin { fill: Canvas; stroke: CanvasText; }
+  .diagram .key { fill: Highlight; }
+  .diagram .rail, .diagram .route { stroke: CanvasText; }
+  .cap { border-color: CanvasText; }
+}
+
+/* Turn each crate dependency chain downwards when it cannot fit across. */
+.move1 { transform: translateX(160px); }
+.move2 { transform: translateX(198px); }
+.move3 { transform: translateX(355px); }
+.move4 { transform: translateX(393px); }
+@container (width < 40rem) {
+  .diagram .layers { height: 626px; }
+  .move1, .move3 { transform-box: fill-box; transform-origin: center; }
+  .move1 { transform: translate(56px, 22px) rotate(90deg); }
+  .move2 { transform: translateY(44px); }
+  .move3 { transform: translate(56px, 66px) rotate(90deg); }
+  .move4 { transform: translateY(88px); }
+  .layers .reading { translate: 0 88px; }
+  .layers .foundation { translate: 0 132px; }
+  .layers .rail { transform: translateY(-10px) scaleY(1.38); }
+}

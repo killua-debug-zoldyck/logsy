@@ -1,0 +1,38 @@
+name: Bug report
+description: Something in Logsy doesn't work as it should.
+labels: ["type:bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Never paste production logs, credentials or customer information. Reduce the problem to a synthetic log, for example one made with `log-gen` (`benchmarks/datasets/log-gen`).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what Logsy did instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: Steps, with a synthetic log or the shape of the lines that trigger it.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Logsy version or commit
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: Error messages, screenshots of the window, file sizes, local disk or network share.

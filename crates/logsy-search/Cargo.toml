@@ -1,0 +1,22 @@
+[package]
+name = "logsy-search"
+description = "Search engine for Logsy: literal and regex search over one or many sources with byte-accurate matches."
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+logsy-index = { path = "../logsy-index" }
+logsy-io = { path = "../logsy-io" }
+logsy-model = { path = "../logsy-model" }
+rayon = "1.12.0"
+regex = "1.13.2"
+regex-syntax = "0.8.12"
+
+[dev-dependencies]
+log-gen = { path = "../../benchmarks/datasets/log-gen" }
+
+[lints]
+workspace = true

@@ -1,0 +1,20 @@
+[package]
+name = "logsy-analytics"
+description = "Analytics engine for Logsy: metric definitions extracted from parsed log events."
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+logsy-model = { path = "../logsy-model" }
+logsy-parser = { path = "../logsy-parser" }
+
+[dev-dependencies]
+log-gen = { path = "../../benchmarks/datasets/log-gen" }
+logsy-io = { path = "../logsy-io" }
+logsy-search = { path = "../logsy-search" }
+
+[lints]
+workspace = true

@@ -1,0 +1,8 @@
+2026-03-01 09:15:00,123 INFO  [main] com.example.App - Service started
+2026-03-01 09:15:01,456 WARN  [pool-1-thread-2] com.example.Disk - Disk usage at 91%
+2026-03-01 09:15:02,789 ERROR [http-nio-8080-exec-1] com.example.Orders - Request failed
+java.lang.IllegalStateException: synthetic failure
+	at com.example.Orders.handle(Orders.java:42)
+	... 3 more
+2026-03-01 09:15:03,000 FATAL [main] com.example.App - Shutting down
+2026-03-01 09:15:04,000 DEBUG [main] com.example.App$Inner - Inner class logger

@@ -1,0 +1,46 @@
+# Permitted dependencies between Logsy workspace crates, checked in CI by
+# `cargo run -p arch-check -- tools/arch-check/allowed-dependencies.txt`.
+#
+# Format: `crate -> dependency, dependency`. Every workspace crate needs a line,
+# even with no Logsy dependencies; list only crates that exist. Keep this file
+# in step with the graph in docs/how-it-works/architecture.html, in the same pull request.
+
+logsy-model ->
+# Strict, versioned TOML, shared by every crate that reads or writes such a
+# file (ADR 0011).
+logsy-document ->
+logsy-platform -> logsy-model, logsy-document
+# log-gen is a dev-dependency only, for test fixtures.
+logsy-io -> logsy-model, logsy-platform, log-gen
+logsy-index -> logsy-model, logsy-io, log-gen
+logsy-search -> logsy-model, logsy-io, logsy-index, log-gen
+# Profiles compile their patterns with logsy-search's validated regex limits
+# and line-break check (PARSE -> SEARCH); records are grouped from the lines
+# of logsy-index's LineStream (PARSE -> IDX) read through logsy-io.
+logsy-parser -> logsy-model, logsy-document, logsy-io, logsy-index, logsy-search, log-gen
+# Metric definitions and extraction build on parser profiles and their event
+# reading (ANALYTICS -> PARSE); samples carry logsy-model event references.
+# logsy-io, logsy-search and log-gen are dev-dependencies only, to open test
+# sources and build test queries.
+logsy-analytics -> logsy-model, logsy-parser, logsy-io, logsy-search, log-gen
+# The investigation workspace exports evidence by reading raw records through
+# logsy-io (WS -> IO, ADR 0009), redacts them line by line with logsy-index
+# (WS -> IDX, ADR 0016), and validates saved searches, charts and
+# parser profiles with the engines that use them (WS -> SEARCH, ADR 0013;
+# WS -> ANALYTICS and WS -> PARSE, ADR 0014).
+logsy-workspace -> logsy-model, logsy-document, logsy-io, logsy-index, logsy-search, logsy-parser, logsy-analytics
+# Per the graph in docs/how-it-works/architecture.html: the application calls every engine
+# (ADR 0002). It opens folders through logsy-platform and logsy-io and
+# goes to lines through logsy-index, and saves its state in a workspace
+#. logsy-parser finds the level words that the log view colours.
+# It searches the shown file with logsy-search and counts events
+# for the Events chart with logsy-analytics.
+logsy-app -> logsy-model, logsy-platform, logsy-io, logsy-index, logsy-search, logsy-parser, logsy-workspace, logsy-analytics
+
+# Tooling, not part of the product graph.
+arch-check ->
+licence-check ->
+log-gen ->
+# The benchmark harness drives the engine crates; log-gen is a dev-dependency
+# only, for its tests. No product crate may depend on it.
+logsy-bench -> logsy-model, logsy-io, logsy-index, logsy-search, logsy-parser, logsy-analytics, log-gen

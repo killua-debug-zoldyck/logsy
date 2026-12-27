@@ -1,0 +1,4 @@
+# Link the C runtime into every executable, so that Logsy runs on a Windows
+# without the Visual C++ redistributable (ADR 0001, requirement 10).
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

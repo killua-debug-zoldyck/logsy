@@ -1,0 +1,5 @@
+2026-03-01T09:15:00.123Z INFO Service started
+2026-03-01T10:15:01.456+01:00 WARN Disk usage at 91%
+2026-03-01T04:15:02.789-0500 ERROR Request failed
+	at Example.Worker.Run()
+2026-03-01T09:15:03Z INFO no fraction

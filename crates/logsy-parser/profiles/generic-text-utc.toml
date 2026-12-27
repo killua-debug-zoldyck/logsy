@@ -1,0 +1,19 @@
+# Built-in profile: generic timestamped text with times in UTC, written
+# with a `Z` directly after the fraction.
+# 2026-03-01 09:15:00.123Z [INFO] Service started
+# The fraction may have one to nine digits; the level is the word after
+# the time, bare or in square brackets. Lines without a timestamp (stack
+# traces) join the event above. A time without the `Z` starts its own
+# event and is flagged, not read as UTC.
+schema_version = 1
+name = "Generic timestamped text, UTC"
+
+[timestamp]
+pattern = '^(?<timestamp>\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\S*)'
+format = "%Y-%m-%d %H:%M:%S.%f%z"
+
+[severity]
+pattern = '^\S+ \S+ \[?(?<severity>[A-Za-z]+)'
+
+[multiline]
+strategy = "timestamp_boundary"

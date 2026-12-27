@@ -1,0 +1,322 @@
+//! The setup drawer of one source: profile cards with what each places on
+//! the timeline, a live sample, the time zone when it is needed, Apply and
+//! the keys (UI redesign phase 5).
+
+use eframe::egui::{Event, Key, Modifiers, Pos2, Rect, vec2};
+use logsy_app::ui::sizes;
+use logsy_app::{FrequencyStage, PreviewStage, ReadingChoice};
+use logsy_parser::BuiltinProfile;
+
+use crate::accessible::Tree;
+use crate::log_window::{Window, key, key_with};
+use crate::setup_support::{
+    card, click_card, drawer_heading, open_drawer, open_drawer_from_table, profile_of,
+    sidebar_entry, web_log,
+};
+use crate::timeline_room::{focus_is_seen, focused};
+use crate::timeline_support::{choose, click, open, says};
+
+const UTC: &str = "Generic timestamped text, UTC";
+const GENERIC: &str = "Generic timestamped text";
+const ISO: &str = "Generic ISO 8601 text";
+const NO_ZONE: &str =
+    "its times have no offset; enter a time zone such as UTC, Europe/Berlin or +05:30";
+
+/// A window with `web.log` in the owner's format, `after_time` after each
+/// time, and its drawer open once the suggestion is there.
+fn drawer(count: u32, after_time: &str) -> (Window, logsy_model::SourceId) {
+    let mut window = Window::new();
+    window.ctx.enable_accesskit();
+    // High enough for every card, with "Copy" beside each; the smallest
+    // window is tested apart.
+    window.size = vec2(1200.0, 1800.0);
+    let source = open(&mut window, "web.log", &web_log(count, after_time));
+    open_drawer(&mut window, "web.log");
+    crate::live::wait_for(&mut window, " · Suggested");
+    (window, source)
+}
+
+/// The name of the profile the sample was read with, once it is read.
+fn sampled(window: &mut Window) -> String {
+    let started = std::time::Instant::now();
+    loop {
+        window.settle();
+        let preview = window.main.workbench().preview_state();
+        if let Some(PreviewStage::Ready(report)) = preview.map(|preview| &preview.stage) {
+            return report.preview.name.clone();
+        }
+        assert!(started.elapsed().as_secs() < 10, "no sample");
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+}
+
+#[test]
+fn each_card_says_how_many_of_the_first_records_it_places_on_the_timeline() {
+    let (mut window, _) = drawer(150, "Z");
+    let utc = card(&mut window, UTC);
+    assert!(utc.starts_with(&format!("{UTC} · Suggested\n")), "{utc}");
+    assert!(utc.ends_with("\n100 of 100 on the timeline"), "{utc}");
+    let generic = card(&mut window, GENERIC);
+    assert!(
+        generic.ends_with("\n0 of 100 · 100 need a time zone"),
+        "{generic}"
+    );
+    let iso = card(&mut window, ISO);
+    // It finds no time, so it reads the whole start as one record.
+    assert!(iso.ends_with(" · no time found"), "{iso}");
+    assert!(iso.contains("\n0 of "), "{iso}");
+    // Every built-in has a card, and "Don't read this file" ends them.
+    for name in [
+        "JSON Lines",
+        "Log4j",
+        "IIS W3C",
+        "Nginx error",
+        "Don't read this file",
+    ] {
+        card(&mut window, name);
+    }
+}
+
+#[test]
+fn the_sample_follows_the_chosen_card_and_a_late_answer_is_dropped() {
+    let (mut window, _) = drawer(30, "Z");
+    // The source has no profile: no card is chosen and nothing is sampled.
+    says(&mut window, "No profile is chosen");
+    click_card(&mut window, UTC);
+    assert_eq!(sampled(&mut window), UTC);
+    says(
+        &mut window,
+        "30 records · 30 on the timeline · 30 with a level · 0 problems",
+    );
+    click_card(&mut window, GENERIC);
+    assert_eq!(sampled(&mut window), GENERIC);
+    says(
+        &mut window,
+        "0 on the timeline · 30 without a place in time",
+    );
+    // Two choices in a row: only the answer to the second is kept.
+    let utc = card(&mut window, UTC);
+    let iso = card(&mut window, ISO);
+    let at = |window: &mut Window, text: &str| {
+        let drawn = crate::support::texts(&window.settle());
+        drawn
+            .into_iter()
+            .find(|(_, one)| one == text)
+            .map(|(rect, _)| rect.center())
+    };
+    let (utc, iso) = (at(&mut window, &utc), at(&mut window, &iso));
+    for place in [utc, iso].into_iter().flatten() {
+        window.send(vec![Event::PointerMoved(place)]);
+        window.send(vec![crate::log_window::press(place, true)]);
+        window.send(vec![crate::log_window::press(place, false)]);
+    }
+    assert_eq!(sampled(&mut window), ISO);
+    std::thread::sleep(std::time::Duration::from_millis(50));
+    assert_eq!(sampled(&mut window), ISO);
+}
+
+#[test]
+fn apply_is_refused_without_a_needed_zone_and_taken_with_utc() {
+    let (mut window, source) = drawer(20, "");
+    click_card(&mut window, GENERIC);
+    says(&mut window, &format!("Before Apply: {NO_ZONE}."));
+    click(&mut window, "Apply");
+    assert_eq!(profile_of(&window, source), None, "refused");
+    click(&mut window, "UTC");
+    click(&mut window, "Apply");
+    let reading = window.main.workbench().session().sources()[0]
+        .reading()
+        .clone();
+    assert_eq!(reading.time_zone.as_deref(), Some("UTC"));
+    assert_eq!(reading.builtin(), Some(BuiltinProfile::GenericText));
+    let text = window.text();
+    assert!(
+        !text.contains(&drawer_heading("web.log")),
+        "the drawer closed"
+    );
+    assert!(sidebar_entry(&mut window, "web.log").is_some());
+    says(&mut window, GENERIC);
+}
+
+#[test]
+fn a_typed_zone_applies_with_enter_and_dont_read_makes_it_text_only() {
+    let (mut window, source) = drawer(20, "");
+    click_card(&mut window, GENERIC);
+    click(&mut window, "Time zone");
+    window.act(vec![Event::Text("+05:30".to_owned())]);
+    window.act(vec![key(Key::Enter)]);
+    let reading = window.main.workbench().session().sources()[0]
+        .reading()
+        .clone();
+    assert_eq!(reading.time_zone.as_deref(), Some("+05:30"));
+    open_drawer(&mut window, "web.log");
+    click_card(&mut window, "Don't read this file");
+    click(&mut window, "Apply");
+    assert_eq!(profile_of(&window, source), None);
+    says(&mut window, "Text only");
+}
+
+#[test]
+fn up_down_and_space_choose_a_card_and_escape_closes_without_change() {
+    let (mut window, source) = drawer(20, "Z");
+    // At first the keyboard is on the suggested card, as no profile is
+    // chosen yet.
+    let first = focused(&window.settle());
+    assert!(first.starts_with(UTC), "{first}");
+    window.act(vec![key(Key::ArrowDown)]);
+    let down = focused(&window.settle());
+    assert!(down.starts_with(ISO), "{down}");
+    window.act(vec![key(Key::ArrowUp)]);
+    window.act(vec![key(Key::ArrowUp)]);
+    let up = focused(&window.settle());
+    assert!(up.starts_with(GENERIC) && !up.starts_with(UTC), "{up}");
+    window.act(vec![key(Key::ArrowDown)]);
+    window.act(vec![key(Key::Space)]);
+    assert_eq!(sampled(&mut window), UTC);
+    // Tab goes on to the sample and the buttons, in order.
+    let mut passed = Vec::new();
+    for _ in 0..40 {
+        window.act(vec![key(Key::Tab)]);
+        let now = focused(&window.settle());
+        if now.starts_with("Apply how web.log is read") {
+            break;
+        }
+        passed.push(now);
+    }
+    let order: Vec<&str> = [
+        "Sample from the start",
+        "Sample from the marked line",
+        "Open the full preview",
+        "Your file, as this profile reads it",
+    ]
+    .into_iter()
+    .filter(|name| passed.iter().any(|one| one.starts_with(name)))
+    .collect();
+    assert_eq!(order.len(), 3, "{passed:?}");
+    window.act(vec![key(Key::Escape)]);
+    let text = window.text();
+    assert!(!text.contains(&drawer_heading("web.log")), "{text}");
+    assert_eq!(profile_of(&window, source), None, "nothing was applied");
+}
+
+#[test]
+fn the_full_preview_opens_from_the_drawer_and_back_returns_to_it() {
+    let (mut window, _) = drawer(20, "Z");
+    click_card(&mut window, UTC);
+    sampled(&mut window);
+    click(&mut window, "Open full preview");
+    says(&mut window, "Preview of web.log");
+    click(&mut window, "Back");
+    says(&mut window, &drawer_heading("web.log"));
+    // The sample stays.
+    assert_eq!(sampled(&mut window), UTC);
+}
+
+#[test]
+fn a_chart_with_a_source_that_lacks_a_zone_leads_to_its_drawer() {
+    let mut window = Window::new();
+    window.size = vec2(1200.0, 1800.0);
+    let source = open(&mut window, "web.log", &web_log(20, ""));
+    let mut lacking = ReadingChoice::default();
+    lacking.set_builtin(Some(BuiltinProfile::GenericText));
+    // A saved workspace can bring back such a choice.
+    choose(&mut window, source, lacking);
+    window.send(vec![key_with(Key::E, Modifiers::CTRL)]);
+    let started = std::time::Instant::now();
+    while window
+        .main
+        .workbench()
+        .frequency()
+        .is_none_or(|events| events.stage() != &FrequencyStage::Counted)
+    {
+        window.settle();
+        assert!(started.elapsed().as_secs() < 10);
+    }
+    says(&mut window, &format!("web.log: {NO_ZONE}."));
+    click(&mut window, "Choose a time zone…");
+    crate::live::wait_for(&mut window, &drawer_heading("web.log"));
+    says(&mut window, "Time zone of this file");
+}
+
+#[test]
+fn in_the_smallest_window_the_drawer_takes_the_width_and_tab_brings_each_control_into_view() {
+    let mut window = Window::new();
+    window.ctx.enable_accesskit();
+    open(&mut window, "web.log", &web_log(200, ""));
+    window.size = vec2(sizes::MIN_WINDOW[0], sizes::MIN_WINDOW[1]);
+    window.settle();
+    open_drawer_from_table(&mut window, "web.log");
+    crate::live::wait_for(&mut window, " · Suggested");
+    let mut chosen = false;
+    let mut reached = Vec::new();
+    for _ in 0..80 {
+        let output = window.settle();
+        let now = focused(&output);
+        if now.starts_with(GENERIC) && !now.starts_with(UTC) && !chosen {
+            window.act(vec![key(Key::Space)]);
+            chosen = true;
+            continue;
+        }
+        let tree = Tree::of(&output);
+        if let Some(bounds) = tree.focus_bounds() {
+            let screen = Rect::from_min_size(Pos2::ZERO, window.size);
+            assert!(screen.contains(bounds.center()), "{now} at {bounds:?}");
+            assert!(focus_is_seen(&window, &output), "{now} is not seen");
+        }
+        if now.starts_with("Cancel") || now == "Cancel" {
+            break;
+        }
+        reached.push(now);
+        window.send(vec![key(Key::Tab)]);
+    }
+    assert!(chosen, "{reached:?}");
+    for name in [
+        "Time zone of web.log",
+        "UTC: the times of web.log are already UTC",
+    ] {
+        assert!(
+            reached.iter().any(|one| one == name),
+            "{name} in {reached:?}"
+        );
+    }
+    // The drawer is over all of the width.
+    let drawn = crate::support::texts(&window.settle());
+    let heading = drawn
+        .iter()
+        .find(|(_, text)| *text == drawer_heading("web.log"));
+    assert!(
+        heading.is_some_and(|(rect, _)| rect.min.x < 120.0),
+        "{heading:?}"
+    );
+}
+
+#[test]
+fn apply_with_no_card_chosen_does_not_make_the_file_text_only() {
+    let (mut window, source) = drawer(20, "Z");
+    // Only "Don't read this file" chooses text only; at first no card is
+    // chosen.
+    let tree = Tree::of(&window.settle());
+    let chosen = tree
+        .all(eframe::egui::accesskit::Role::Button)
+        .into_iter()
+        .filter(|node| node.is_selected() == Some(true))
+        .map(crate::accessible::name)
+        .collect::<Vec<_>>();
+    assert!(chosen.is_empty(), "{chosen:?}");
+    click(&mut window, "Apply");
+    assert_eq!(profile_of(&window, source), None);
+    let label = window.main.workbench().reading_label(source);
+    assert_eq!(label, Some(logsy_app::ReadingLabel::SetUp));
+    // A chosen card is said to be chosen.
+    open_drawer(&mut window, "web.log");
+    click_card(&mut window, UTC);
+    let tree = Tree::of(&window.settle());
+    let chosen = tree
+        .all(eframe::egui::accesskit::Role::Button)
+        .into_iter()
+        .filter(|node| node.is_selected() == Some(true))
+        .map(crate::accessible::name)
+        .collect::<Vec<_>>();
+    assert_eq!(chosen.len(), 1, "{chosen:?}");
+    assert!(chosen[0].starts_with(UTC), "{chosen:?}");
+}

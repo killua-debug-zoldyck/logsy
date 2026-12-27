@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search a log · Logsy user guide</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="icon" href="images/logsy-32.png">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
+<main id="content" tabindex="-1">
+<h1>Search a log</h1>
+<p class="lead">Find a word or a pattern in the log that is shown, see every match in a list, and step from one to the next.</p>
+
+<ol class="steps">
+  <li>Show the tab of the log to search, then press <kbd>Ctrl</kbd> + <kbd>F</kbd>. The search field below the log gets the keyboard.</li>
+  <li>Type what to find, for example <code>gateway timeout</code>.</li>
+  <li>Choose how the text is read with the three switches beside the field (see below). Point at one to see its name.</li>
+  <li>Press <kbd>Enter</kbd>. Logsy goes to the first match from the top of the view, marks every match in the log, and fills the <span class="ui">Matches</span> list as it searches. Beside the field it says which match you are on, such as "Match 1 of 231".</li>
+  <li>Press <kbd>Enter</kbd> or <kbd>F3</kbd> for the next match, <kbd>Shift</kbd> + <kbd>Enter</kbd> or <kbd>Shift</kbd> + <kbd>F3</kbd> for the one before. Or click a match in the list.</li>
+</ol>
+
+<figure class="shot">
+  <a href="images/search.png"><img src="images/search.png" alt="The search bar below the log with gateway timeout typed in, the switches, Search, Previous and Next, the count Match 1 of 231, and the Matches list below with each matching line."></a>
+  <figcaption>Searching payments.log. Matches are marked in the log above and listed below.</figcaption>
+</figure>
+
+<p><kbd>Down</kbd> in the field moves into the list of matches. <span class="ui">Stop</span> ends a search that is still running and keeps what it found. <kbd>Escape</kbd> ends the search; what you typed stays.</p>
+
+<h2 id="choose-how-the-text-is-read">Choose how the text is read</h2>
+<table>
+  <tr><th>Switch</th><th>Shows as</th><th>What it does</th></tr>
+  <tr><td>Match case</td><td><code>Aa</code></td><td>On when Logsy starts: letters match only in the same case.</td></tr>
+  <tr><td>Whole word</td><td><code>ab|</code></td><td>For text only: a match counts only if it does not run on into a word, so <code>error</code> does not find <code>errors</code>.</td></tr>
+  <tr><td>Regex</td><td><code>.*</code></td><td>The field is a regular expression. Off, every character means itself.</td></tr>
+</table>
+
+<h2 id="examples-that-work">Examples that work</h2>
+<p>Each of these was run through Logsy's own search; a test reads this table, so it stays true.</p>
+<details class="fold">
+<summary>Compare search examples</summary>
+<table data-examples="search">
+  <tr><th>Pattern</th><th>Regex</th><th>Match case</th><th>Whole word</th><th>In the line</th><th>Finds</th></tr>
+  <tr><td><code>timeout</code></td><td>no</td><td>off</td><td>off</td><td><code>Connection Timeout after 30 s</code></td><td><code>Timeout</code></td></tr>
+  <tr><td><code>ERROR</code></td><td>no</td><td>on</td><td>off</td><td><code>ERROR disk full; error count 3</code></td><td><code>ERROR</code></td></tr>
+  <tr><td><code>error</code></td><td>no</td><td>off</td><td>on</td><td><code>ERROR in errors.log</code></td><td><code>ERROR</code></td></tr>
+  <tr><td><code>a.c</code></td><td>no</td><td>on</td><td>off</td><td><code>abc a.c</code></td><td><code>a.c</code></td></tr>
+  <tr><td><code>a.c</code></td><td>yes</td><td>on</td><td>off</td><td><code>abc a.c</code></td><td><code>abc</code>, <code>a.c</code></td></tr>
+  <tr><td><code>user=\w+</code></td><td>yes</td><td>on</td><td>off</td><td><code>login user=alice from 192.0.2.10</code></td><td><code>user=alice</code></td></tr>
+  <tr><td><code>\b(ERROR|FATAL)\b</code></td><td>yes</td><td>on</td><td>off</td><td><code>FATAL: ERRORS ignored, ERROR kept</code></td><td><code>FATAL</code>, <code>ERROR</code></td></tr>
+  <tr><td><code>(?i)warn(ing)?</code></td><td>yes</td><td>on</td><td>off</td><td><code>Warning: WARN level</code></td><td><code>Warning</code>, <code>WARN</code></td></tr>
+  <tr><td><code>^\d{4}-\d{2}-\d{2}</code></td><td>yes</td><td>on</td><td>off</td><td><code>2026-12-24 03:00:01 INFO start</code></td><td><code>2026-12-24</code></td></tr>
+  <tr><td><code>[0-9]{1,3}(\.[0-9]{1,3}){3}</code></td><td>yes</td><td>on</td><td>off</td><td><code>from 192.0.2.10 port 443</code></td><td><code>192.0.2.10</code></td></tr>
+  <tr><td><code>took=\d+ms</code></td><td>yes</td><td>on</td><td>off</td><td><code>request took=250ms</code></td><td><code>took=250ms</code></td></tr>
+</table>
+</details>
+<p>Regular expressions follow the syntax of the Rust <code>regex</code> crate: no look-around and no backreferences, and always fast. <code>(?i)</code> at the start ignores case whatever Match case says. The same patterns work in highlight rules, redaction rules, the timeline's text filter, the Events chart's query and metrics.</p>
+
+<h2 id="what-a-search-cannot-do">What a search cannot do</h2>
+<ul>
+  <li><strong>Match across lines.</strong> Every pattern runs on one line at a time. A pattern with a line break, such as <code>\n</code>, is refused.</li>
+  <li><strong>Search all of a giant line.</strong> Only the first 1 MiB of a line is searched, and the search says how many lines that was.</li>
+  <li><strong>Search several files at once.</strong> A search looks in the tab that is shown. To search the same in another tab, show it and click <span class="ui">Search this file</span>.</li>
+</ul>
+<p>A pattern that is not valid shows the reason under the field, with a caret under the place, for example "error: unclosed group" for <code>(QZ</code>. Every match is counted; the list keeps the first 1,000,000 (<a href="troubleshooting.html#result-cap">keep more</a>).</p>
+
+</main>
+<script src="nav.js"></script>
+</body>
+</html>

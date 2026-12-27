@@ -1,0 +1,9 @@
+2026-03-01 09:15:00.123Z [INFORMATION] WEB-04 GET /orders time-taken-ms=2080
+2026-03-01 09:15:01.5Z WARN Disk usage at 91%
+2026-03-01 09:15:02.000000001Z [error] Request failed
+System.InvalidOperationException: synthetic failure
+   at Example.Worker.Run()
+2026-02-30 09:15:03.000Z INFO impossible date
+2026-03-01 09:15:04.250 INFO no Z, so not read as UTC
+2026-03-01 09:15:05Z INFO no fraction
+2026-03-01 09:15:06.000Z [DEBUG] done

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart a number over time · Logsy user guide</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="icon" href="images/logsy-32.png">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
+<main id="content" tabindex="-1">
+<h1>Chart a number over time</h1>
+<p class="lead">Plot a number that your logs write, such as a response time or a queue depth, and see when it went wrong.</p>
+
+<p>First <a href="set-up-a-source.html">choose a profile</a> for each file, so that Logsy knows its times. Here the shop writes lines like <code>GET /orders status=200 took=45ms</code>, and we chart the <code>took</code> time.</p>
+
+<ol class="steps">
+  <li>Press <kbd>Ctrl</kbd> + <kbd>L</kbd>, or choose <span class="ui">Analyze ▸ Metrics chart</span>. A <span class="ui">Metrics</span> tab opens.</li>
+  <li>Name the metric, such as <code>response_ms</code>. A name is lowercase letters, digits and underscores, starting with a letter.</li>
+  <li>Choose <span class="ui">From a capture</span> and write a pattern with a named group around the number: <code>took=(?&lt;ms&gt;\d+)ms</code>. Type the group's name, <code>ms</code>, under <span class="ui">Group</span>.</li>
+  <li>Choose the type, <span class="ui">integer</span> or <span class="ui">float</span>, and type its unit, <code>ms</code>.</li>
+  <li>Click <span class="ui">Chart</span>.</li>
+  <li>Under the chart, <span class="ui">Draw</span> chooses what the line goes through: the values, the mean, or a percentile such as <span class="ui">p95</span>.</li>
+</ol>
+
+<figure class="shot">
+  <a href="images/metrics-setup.png"><img src="images/metrics-setup.png" alt="The metric's inputs: the name response_ms ringed as 2; From a capture, the pattern took=(?&lt;ms&gt;\d+)ms and the group ms ringed as 3; integer and the unit ms ringed as 4; and the Chart button ringed as 5."></a>
+  <figcaption><b>2</b> the name, <b>3</b> the capture, its pattern and group, <b>4</b> the type and unit, <b>5</b> Chart.</figcaption>
+</figure>
+
+<figure class="shot">
+  <a href="images/metrics.png"><img src="images/metrics.png" alt="The Metrics tab: a metric response_ms from a capture took=(?&lt;ms&gt;\d+)ms, integer, in ms, and a line chart of its 95th percentile per 10 s bucket, about 150 ms until 10:18, then 1,000 to 1,500 ms until 10:22."></a>
+  <figcaption>Response times jump from about 150 ms to over a second during the outage.</figcaption>
+</figure>
+<figure class="shot">
+  <a href="images/metrics-draw.png"><img src="images/metrics-draw.png" alt="Under the chart: Chart with Lines, Histogram and Heatmap, and Draw with Values, Mean, p50, p90, p95 and p99, ringed as 6, with p95 chosen."></a>
+  <figcaption><b>6</b> Draw: here the 95th percentile of each bucket.</figcaption>
+</figure>
+
+<p>Click <span class="ui">Add a metric</span> for more, up to six; each gets its own colour, line pattern and marker. A numeric field of the file's profile can be charted with <span class="ui">From a field</span> instead of a pattern.</p>
+
+<h2 id="patterns-that-work">Patterns that work</h2>
+<p>Each was read by Logsy; a test reads this table, so it stays true.</p>
+<table data-examples="metric captures">
+  <tr><th>Pattern</th><th>In the line</th><th>Value</th></tr>
+  <tr><td><code>took=(?&lt;ms&gt;\d+)</code></td><td><code>request /orders took=250ms status=200</code></td><td><code>250</code></td></tr>
+  <tr><td><code>queue depth=(?&lt;depth&gt;\d+)</code></td><td><code>2026-03-01 09:15:00 WARN queue depth=17</code></td><td><code>17</code></td></tr>
+  <tr><td><code>cpu=(?&lt;cpu&gt;[0-9.]+)%</code></td><td><code>host web-1 cpu=73.5% mem=41%</code></td><td><code>73.5</code></td></tr>
+</table>
+
+<h2 id="other-views-of-the-same-numbers">Other views of the same numbers</h2>
+<ul>
+  <li><span class="ui">Histogram</span> counts the values of one metric in about 20 bins.</li>
+  <li><span class="ui">Heatmap</span> shows the values per time bucket and value bin, shaded by count.</li>
+  <li>Choose buckets as in the <a href="events-chart.html">Events chart</a>, with a click or the arrow keys; their count, smallest, largest, mean and percentile are written below. <span class="ui">List the records of</span> a metric lists the lines behind them.</li>
+  <li><span class="ui">Export</span> above the chart writes the numbers, and a picture with <span class="ui">With a picture</span>, to a new folder.</li>
+</ul>
+
+<div class="note"><strong>If a metric cannot be used</strong>its error is written right under its inputs, naming the one to fix, such as a name with a space. A file a metric does not apply to is named with the reason; the others are still charted.</div>
+<p>A bucket without a value is a gap, never a zero. Percentiles are estimated within 1% and say so. Charts are not kept in a workspace.</p>
+
+</main>
+<script src="nav.js"></script>
+</body>
+</html>

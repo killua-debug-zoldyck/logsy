@@ -1,0 +1,14 @@
+[package]
+name = "arch-check"
+description = "Fails the build when Logsy crate dependencies leave the architecture allowlist."
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde_json = "1"
+
+[lints]
+workspace = true

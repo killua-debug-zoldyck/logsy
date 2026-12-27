@@ -1,0 +1,51 @@
+# The checks that release.ps1 makes, kept apart from the release steps so
+# that Release.Tests.ps1 can test them without building anything.
+
+Set-StrictMode -Version 3.0
+
+<#
+.SYNOPSIS
+Returns the release tag "v<Version>" if it is among the tags on HEAD;
+throws otherwise.
+.DESCRIPTION
+The tag must match exactly: no other spelling, prefix or suffix is taken for
+it, so a release cannot be built from a commit tagged for another version.
+#>
+function Assert-ReleaseTag {
+    param(
+        [Parameter(Mandatory)][string]$Version,
+        [Parameter(Mandatory)][AllowEmptyCollection()][string[]]$Tags
+    )
+
+    $expected = "v$Version"
+    if ($Tags -ccontains $expected) { return $expected }
+    $found = if ($Tags.Count -gt 0) { $Tags -join ', ' } else { 'none' }
+    throw "HEAD carries no tag $expected (tags on HEAD: $found). Tag the release commit with it."
+}
+
+<#
+.SYNOPSIS
+Returns the text of a SHA256SUMS.txt: one "<hex>  <name>" line per entry, in
+lower case and the order given, each ending in LF.
+.DESCRIPTION
+This is the format of `sha256sum`, so `sha256sum -c SHA256SUMS.txt` checks
+the files on any system. Each entry needs Name, a bare file name, and Hash,
+64 hexadecimal digits.
+#>
+function Format-Sha256Sums {
+    param([Parameter(Mandatory)][object[]]$Entries)
+
+    $text = [System.Text.StringBuilder]::new()
+    foreach ($entry in $Entries) {
+        if ($entry.Hash -notmatch '^[0-9A-Fa-f]{64}$') {
+            throw "The hash of $($entry.Name) is not a SHA-256: '$($entry.Hash)'."
+        }
+        if ($entry.Name -match '[\\/\r\n]' -or [string]::IsNullOrWhiteSpace($entry.Name)) {
+            throw "'$($entry.Name)' is not a bare file name."
+        }
+        [void]$text.Append("$($entry.Hash.ToLowerInvariant())  $($entry.Name)`n")
+    }
+    return $text.ToString()
+}
+
+Export-ModuleMember -Function Assert-ReleaseTag, Format-Sha256Sums

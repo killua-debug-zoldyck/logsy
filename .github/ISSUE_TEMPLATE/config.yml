@@ -1,0 +1,7 @@
+# Bugs and features use the forms beside this file. Security reports go
+# through SECURITY.md, never a public issue.
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/killua-debug-zoldyck/logsy/security/advisories/new
+    about: Report it privately, never in a public issue.

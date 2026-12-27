@@ -1,0 +1,55 @@
+# Builds a release when a tag v<version> is pushed, by calling the one release
+# script, tools/release/release.ps1. Everything else (the gates, the packages,
+# the checksums) is in that script, so a local release and this one are the
+# same. It uploads the files as a workflow artifact; it creates no GitHub
+# release and signs nothing (docs/release-process.md).
+#
+# NOT YET RUN: GitHub Actions jobs are refused for billing on this account.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    name: Windows x64 release
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      # Pinned to commits so a moved tag cannot change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned toolchain
+        run: rustup toolchain install
+
+      # The runner image has the .NET SDK; the version is the one
+      # CONTRIBUTING.md names for packaging.
+      - name: Install WiX Toolset v5
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          # Global tools go here; the next steps need it on PATH.
+          Join-Path $env:USERPROFILE '.dotnet\tools' | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      - name: Release
+        shell: pwsh
+        run: ./tools/release/release.ps1
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: logsy-${{ github.ref_name }}-windows-x64
+          path: target/dist/*/
+          if-no-files-found: error

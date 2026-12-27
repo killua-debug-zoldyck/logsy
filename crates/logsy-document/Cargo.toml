@@ -1,0 +1,15 @@
+[package]
+name = "logsy-document"
+description = "Strict, versioned TOML documents for Logsy: located errors, unknown keys refused, schema version checked first."
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+# Parsing only, without `serde` (ADR 0003); writing is done by hand.
+toml = { version = "1.2.3", default-features = false, features = ["std", "parse"] }
+
+[lints]
+workspace = true

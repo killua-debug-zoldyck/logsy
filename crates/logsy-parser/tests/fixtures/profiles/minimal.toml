@@ -1,0 +1,4 @@
+# The smallest valid profile: a name and the schema version. Every physical
+# line is its own event and nothing is extracted.
+schema_version = 1
+name = "Plain text"

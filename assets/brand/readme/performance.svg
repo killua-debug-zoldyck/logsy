@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 780" width="1280" height="780" role="img" aria-label="Logsy performance on a 1 GiB log: search 4.9 GiB/s, start 0.42 s, idle CPU 0%, 98 MiB idle with the file open">
+<g font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+<rect x="0.5" y="0.5" width="1279" height="779" rx="12" fill="#121212" stroke="#2F2F31"/>
+<text x="64" y="76" font-size="30" font-weight="600" fill="#E6E6E6" text-anchor="start">Performance on a 1 GiB log</text>
+<text x="64" y="108" font-size="16" font-weight="400" fill="#929292" text-anchor="start">6.4 million lines · warm cache · Ryzen 7 5800X, 16 threads · NVMe SSD · indicative, one machine</text>
+<rect x="64.0" y="140" width="270.0" height="132" rx="8" fill="#1B1B1C" stroke="#2F2F31"/>
+<rect x="88.0" y="168" width="24" height="4" rx="2" fill="#B09CFF"/>
+<text x="88.0" y="224" font-size="44" font-weight="600" fill="#E6E6E6" text-anchor="start">0.21 s</text>
+<text x="88.0" y="252" font-size="16" font-weight="400" fill="#A6A6A8" text-anchor="start">to search 1 GiB for a word</text>
+<rect x="358.0" y="140" width="270.0" height="132" rx="8" fill="#1B1B1C" stroke="#2F2F31"/>
+<rect x="382.0" y="168" width="24" height="4" rx="2" fill="#B09CFF"/>
+<text x="382.0" y="224" font-size="44" font-weight="600" fill="#E6E6E6" text-anchor="start">0.42 s</text>
+<text x="382.0" y="252" font-size="16" font-weight="400" fill="#A6A6A8" text-anchor="start">app start to first frame</text>
+<rect x="652.0" y="140" width="270.0" height="132" rx="8" fill="#1B1B1C" stroke="#2F2F31"/>
+<rect x="676.0" y="168" width="24" height="4" rx="2" fill="#B09CFF"/>
+<text x="676.0" y="224" font-size="44" font-weight="600" fill="#E6E6E6" text-anchor="start">0%</text>
+<text x="676.0" y="252" font-size="16" font-weight="400" fill="#A6A6A8" text-anchor="start">CPU while idle</text>
+<rect x="946.0" y="140" width="270.0" height="132" rx="8" fill="#1B1B1C" stroke="#2F2F31"/>
+<rect x="970.0" y="168" width="24" height="4" rx="2" fill="#B09CFF"/>
+<text x="970.0" y="224" font-size="44" font-weight="600" fill="#E6E6E6" text-anchor="start">98 MiB</text>
+<text x="970.0" y="252" font-size="16" font-weight="400" fill="#A6A6A8" text-anchor="start">idle with the 1 GiB file open</text>
+<rect x="64" y="300" width="564.0" height="440" rx="8" fill="#1B1B1C" stroke="#2F2F31"/>
+<text x="92" y="344" font-size="20" font-weight="600" fill="#E6E6E6" text-anchor="start">Search and index speed</text>
+<text x="92" y="370" font-size="14" font-weight="400" fill="#929292" text-anchor="start">GiB per second, the whole file, all cores</text>
+<line x1="302" y1="400" x2="302" y2="712" stroke="#2F2F31" stroke-width="1"/>
+<text x="92" y="415.0" font-size="15" font-weight="400" fill="#A6A6A8" text-anchor="start">Literal INFO</text>
+<path d="M302 400H507.72Q511.72 400 511.72 404V416Q511.72 420 507.72 420H302Z" fill="#B09CFF"/>
+<text x="521.72" y="415.0" font-size="15" font-weight="600" fill="#E6E6E6" text-anchor="start">4.9</text>
+<text x="92" y="467.0" font-size="15" font-weight="400" fill="#A6A6A8" text-anchor="start">Literal, rare</text>
+<path d="M302 452H499.16Q503.16 452 503.16 456V468Q503.16 472 499.16 472H302Z" fill="#B09CFF"/>
+<text x="513.1600000000001" y="467.0" font-size="15" font-weight="600" fill="#E6E6E6" text-anchor="start">4.7</text>
+<text x="92" y="519.0" font-size="15" font-weight="400" fill="#A6A6A8" text-anchor="start">Regex, anchored</text>
+<path d="M302 504H469.2Q473.2 504 473.2 508V520Q473.2 524 469.2 524H302Z" fill="#B09CFF"/>
+<text x="483.2" y="519.0" font-size="15" font-weight="600" fill="#E6E6E6" text-anchor="start">4.0</text>
+<text x="92" y="571.0" font-size="15" font-weight="400" fill="#A6A6A8" text-anchor="start">Regex, dense</text>
+<path d="M302 556H422.12Q426.12 556 426.12 560V572Q426.12 576 422.12 576H302Z" fill="#B09CFF"/>
+<text x="436.12" y="571.0" font-size="15" font-weight="600" fill="#E6E6E6" text-anchor="start">2.9</text>
+<text x="92" y="623.0" font-size="15" font-weight="400" fill="#A6A6A8" text-anchor="start">Index whole file</text>
+<path d="M302 608H370.76Q374.76 608 374.76 612V624Q374.76 628 370.76 628H302Z" fill="#B09CFF"/>
+<text x="384.76" y="623.0" font-size="15" font-weight="600" fill="#E6E6E6" text-anchor="start">1.7</text>
+<text x="92" y="675.0" font-size="15" font-weight="400" fill="#A6A6A8" text-anchor="start">Literal, ignoring case</text>
+<path d="M302 660H345.08Q349.08 660 349.08 664V676Q349.08 680 345.08 680H302Z" fill="#B09CFF"/>
+<text x="359.08" y="675.0" font-size="15" font-weight="600" fill="#E6E6E6" text-anchor="start">1.1</text>
+<rect x="652.0" y="300" width="564.0" height="440" rx="8" fill="#1B1B1C" stroke="#2F2F31"/>
+<text x="680.0" y="344" font-size="20" font-weight="600" fill="#E6E6E6" text-anchor="start">Peak memory</text>
+<text x="680.0" y="370" font-size="14" font-weight="400" fill="#929292" text-anchor="start">MiB working set</text>
+<line x1="890.0" y1="400" x2="890.0" y2="712" stroke="#2F2F31" stroke-width="1"/>
+<text x="680.0" y="422" font-size="13" font-weight="600" fill="#929292" text-anchor="start">ENGINE ALONE</text>
+<text x="680.0" y="447.0" font-size="15" font-weight="400" fill="#A6A6A8" text-anchor="start">Index whole file</text>
+<path d="M890.0 432H893.6112499999999Q897.2225 432 897.2225 435.61125V448.38875Q897.2225 452 893.6112499999999 452H890.0Z" fill="#B09CFF"/>
+<text x="907.2225" y="447.0" font-size="15" font-weight="600" fill="#E6E6E6" text-anchor="start">5.4</text>
+<text x="680.0" y="483.0" font-size="15" font-weight="400" fill="#A6A6A8" text-anchor="start">Literal, rare</text>
+<path d="M890.0 468H896.29875Q900.29875 468 900.29875 472V484Q900.29875 488 896.29875 488H890.0Z" fill="#B09CFF"/>
+<text x="910.29875" y="483.0" font-size="15" font-weight="600" fill="#E6E6E6" text-anchor="start">7.7</text>
+<text x="680.0" y="519.0" font-size="15" font-weight="400" fill="#A6A6A8" text-anchor="start">Literal INFO</text>
+<path d="M890.0 504H903.655Q907.655 504 907.655 508V520Q907.655 524 903.655 524H890.0Z" fill="#B09CFF"/>
+<text x="917.655" y="519.0" font-size="15" font-weight="600" fill="#E6E6E6" text-anchor="start">13</text>
+<text x="680.0" y="555.0" font-size="15" font-weight="400" fill="#A6A6A8" text-anchor="start">Regex, dense</text>
+<path d="M890.0 540H908.7375Q912.7375 540 912.7375 544V556Q912.7375 560 908.7375 560H890.0Z" fill="#B09CFF"/>
+<text x="922.7375" y="555.0" font-size="15" font-weight="600" fill="#E6E6E6" text-anchor="start">17</text>
+<text x="680.0" y="606" font-size="13" font-weight="600" fill="#929292" text-anchor="start">WHOLE APP</text>
+<text x="680.0" y="631.0" font-size="15" font-weight="400" fill="#A6A6A8" text-anchor="start">Idle, no file</text>
+<path d="M890.0 616H968.6575Q972.6575 616 972.6575 620V632Q972.6575 636 968.6575 636H890.0Z" fill="#B09CFF"/>
+<text x="982.6575" y="631.0" font-size="15" font-weight="600" fill="#E6E6E6" text-anchor="start">62</text>
+<text x="680.0" y="667.0" font-size="15" font-weight="400" fill="#A6A6A8" text-anchor="start">Idle, 1 GiB file open</text>
+<path d="M890.0 652H1016.54Q1020.54 652 1020.54 656V668Q1020.54 672 1016.54 672H890.0Z" fill="#B09CFF"/>
+<text x="1030.54" y="667.0" font-size="15" font-weight="600" fill="#E6E6E6" text-anchor="start">98</text>
+<text x="680.0" y="703.0" font-size="15" font-weight="400" fill="#A6A6A8" text-anchor="start">Searching INFO</text>
+<path d="M890.0 688H1093.7137500000001Q1097.7137500000001 688 1097.7137500000001 692V704Q1097.7137500000001 708 1093.7137500000001 708H890.0Z" fill="#B09CFF"/>
+<text x="1107.7137500000001" y="703.0" font-size="15" font-weight="600" fill="#E6E6E6" text-anchor="start">155</text>
+<text x="64" y="762" font-size="13" font-weight="400" fill="#929292" text-anchor="start">Medians of 3 runs, 2026-12-26. Method and every figure: docs/how-it-works/performance.html</text>
+</g></svg>

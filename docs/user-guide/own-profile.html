@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read a log format of your own · Logsy user guide</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="icon" href="images/logsy-32.png">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
+<main id="content" tabindex="-1">
+<h1>Read a log format of your own</h1>
+<p class="lead">Every company writes its logs its own way. When no built-in card fits, load a profile, copy one, or write one against your own file.</p>
+
+<p>A profile is a small TOML file that says where the time, the level and other fields of each line are. Every key and directive is in <a href="../how-it-works/parser-profiles.html#reference">Parser profiles</a>. You work with profiles in the <a href="set-up-a-source.html">setup drawer</a> of a file.</p>
+
+<h2 id="load-a-profile-someone-gave-you">Load a profile someone gave you</h2>
+<ol class="steps">
+  <li>Open the file's setup drawer from the sources sidebar.</li>
+  <li>Click <span class="ui">Load a profile file…</span> above the cards and type or paste its path. Quotes from Explorer's "Copy as path" are taken off.</li>
+  <li>Click <span class="ui">Load</span>, or press <kbd>Enter</kbd>. The profile joins <span class="ui">Your profiles</span> and is chosen, so the sample reads with it. <span class="ui">Load and apply</span> applies it at once.</li>
+</ol>
+<p>A file that is not a valid profile is refused with the line, column and setting to correct, and nothing else changes.</p>
+
+<h2 id="start-from-a-built-in-profile">Start from a built-in profile</h2>
+<ol class="steps">
+  <li>In the setup drawer, click <span class="ui">Copy</span> beside the card that comes closest. The profile editor opens on "Copy of" that profile, in place of the log; the built-in stays as it is.</li>
+  <li>Change what differs. In the <span class="ui">Form</span>: the name, the time's pattern and format, the time zone when the times have none, the level's pattern, the fields (<span class="ui">Add a field</span>, each with a name, pattern, type and unit), and whether lines without a time join the line above. Or edit the TOML itself in <span class="ui">Text</span>.</li>
+  <li>Watch the sample: each change reads the file's first records again, with the time, the level and every field underlined, and a table of each field's first value. A mistake is shown at its field, with what to fix.</li>
+  <li>Click <span class="ui">Save as…</span> and type the path of a new file, or <span class="ui">Save and apply</span> to save it and read the file with it.</li>
+</ol>
+<p>When no built-in profile reads a time at the start of the file, the drawer says so and offers <span class="ui">Make a profile for this file…</span>, which opens the editor with the file's first lines as the sample.</p>
+
+<div class="note"><strong>Kept in their files.</strong>Your profiles last for the session. Save them to a file to use them again, or save a <a href="workspaces.html">workspace</a>, which keeps the profile of each file it holds. An existing file is never replaced.</div>
+<p>A numeric field of your profile can be charted in the <a href="metrics-chart.html">Metrics chart</a> with <span class="ui">From a field</span>.</p>
+
+</main>
+<script src="nav.js"></script>
+</body>
+</html>

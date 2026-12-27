@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save and reopen an investigation · Logsy user guide</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="icon" href="images/logsy-32.png">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
+<main id="content" tabindex="-1">
+<h1>Save and reopen an investigation</h1>
+<p class="lead">A workspace keeps the files you had open, how each is read, the timeline, your bookmarks and their notes, in one file.</p>
+
+<h2 id="save-a-workspace">Save a workspace</h2>
+<ol class="steps">
+  <li>Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>, or choose <span class="ui">File ▸ Save as new workspace…</span>.</li>
+  <li>Type the path of a new file, such as <code>C:\cases\outage.logsy</code>, and press <kbd>Enter</kbd> or click <span class="ui">Create</span>. An existing file is never replaced.</li>
+  <li>Logsy says where it saved the workspace, and its name shows before the tabs. Later, press <kbd>Ctrl</kbd> + <kbd>S</kbd> to save your changes into it.</li>
+</ol>
+
+<figure class="shot">
+  <a href="images/save-workspace.png"><img src="images/save-workspace.png" alt="The New workspace path field above the tabs, with C:\Git\Logsy\docs\user-guide\samples\outage.logsy typed in, and Create and Cancel."></a>
+</figure>
+<figure class="shot">
+  <a href="images/workspace-saved.png"><img src="images/workspace-saved.png" alt="The workspace name Workspace · outage.logsy before the tabs, and the notice Workspace saved, which says the Metrics chart is not saved in a workspace."></a>
+  <figcaption>Charts are not kept in a workspace, and the notice says so.</figcaption>
+</figure>
+
+<h2 id="open-a-workspace">Open a workspace</h2>
+<ol class="steps">
+  <li>Press <kbd>Ctrl</kbd> + <kbd>I</kbd>, or choose <span class="ui">File ▸ Open workspace…</span>, and enter the path of the workspace file.</li>
+  <li>Logsy lists the files it would open, each with where it is: <span class="ui">Drive</span>, <span class="ui">Relative</span> or <span class="ui">NETWORK</span>. Read them before going on.</li>
+  <li>Click <span class="ui">Open sources</span>. Your open tabs are replaced by the workspace's, with its bookmarks and notes.</li>
+</ol>
+<figure class="shot">
+  <a href="images/open-workspace.png"><img src="images/open-workspace.png" alt="The Open workspace dialog listing three Drive paths in the samples folder, with Cancel and Open sources."></a>
+</figure>
+
+<div class="note warn"><strong>Only confirm paths you trust.</strong>Opening a file on another computer can make Windows send your credentials to it, and even a drive letter can be a network share. <span class="ui">Skip network sources</span> leaves those out. <span class="ui">Cancel</span> keeps your current tabs.</div>
+<p>A file that is missing or cannot be read keeps its tab, so you can try again when it is back.</p>
+
+</main>
+<script src="nav.js"></script>
+</body>
+</html>

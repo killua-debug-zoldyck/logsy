@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix a problem · Logsy user guide</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="icon" href="images/logsy-32.png">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
+<main id="content" tabindex="-1">
+<h1>Fix a problem</h1>
+<p class="lead">Find the message Logsy showed you, and what to do about it. Parts in angle brackets, such as <code>&lt;path&gt;</code>, stand for what Logsy fills in.</p>
+
+<h2 id="does-not-start">Logsy does not start</h2>
+<p>Logsy writes why to the console. Start <code>logsy.exe</code> from a terminal to read it.</p>
+<table>
+  <tr><th>Message</th><th>What to do</th></tr>
+  <tr><td><code>Logsy needs OpenGL 3.3 or newer to draw its window, and this system offers OpenGL &lt;version&gt; (&lt;driver&gt;).</code><br>or the same with "OpenGL ES", "an OpenGL version that Logsy cannot read", or "none could be started"</td><td>Install the current graphics driver from the maker of your graphics card. In a Remote Desktop session or a virtual machine without a graphics card, Windows offers only OpenGL 1.1: use a session that uses the remote machine's graphics card, or another machine.</td></tr>
+  <tr><td><code>no font for log text in &lt;folder&gt;. Restore one of these fonts in the Windows font settings:</code> and a list</td><td>Logsy draws log text only in a monospaced font: Consolas, Cascadia Mono, Lucida Console or Courier New. Restore one of them.</td></tr>
+  <tr><td><code>cannot find the Windows font folder: neither WINDIR nor SystemRoot holds a full path</code></td><td>Start Logsy from a normal Windows session, where these variables are set.</td></tr>
+</table>
+
+<h2 id="cannot-open">A file cannot be opened</h2>
+<table>
+  <tr><th>Message</th><th>What to do</th></tr>
+  <tr><td><code>cannot open &lt;path&gt;: another process holds the file without allowing others to read it; wait for it to release the file or close that program</code></td><td>A program opened the file for itself alone. Wait for it, or close it. Logsy itself never locks a file.</td></tr>
+  <tr><td><code>cannot open &lt;path&gt;: access is denied; check that your account may read the file</code></td><td>Your account may not read it. Ask for read access.</td></tr>
+  <tr><td><code>cannot open &lt;path&gt;: the file does not exist; it may have been deleted or rotated</code></td><td>Check the path, or open the folder to see what is there now.</td></tr>
+  <tr><td><code>cannot open &lt;path&gt;: this is a folder, not a file</code></td><td>Open it as a folder: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd>.</td></tr>
+</table>
+
+<h2 id="file-changes">A file changes or goes away</h2>
+<p>See <a href="follow-a-log.html">Follow a log as it grows</a>. After a rotation or truncation, search results, bookmarks and charts say they are of the old file: make them again for the new one.</p>
+
+<h2 id="long-line">A line is too long</h2>
+<ul>
+  <li>In the log, a line longer than the row shows "cut off". A copy (<kbd>Ctrl</kbd> + <kbd>C</kbd>) still holds the whole line, up to 16 MiB. <span class="ui">Wrap long lines</span> in the Reader settings shows more of it.</li>
+  <li>A search looks at the first 1 MiB of a line: <code>1 line is too long to search: only the start was searched.</code></li>
+  <li>A redacted evidence export stops at such a line, since a secret could hide in the part that was not searched: <code>line &lt;n&gt; of record &lt;m&gt; is longer than the &lt;max&gt; bytes that are searched, so its end could hold an unredacted secret: …</code> Remove that bookmark, or choose Raw only if its secrets may leave.</li>
+</ul>
+
+<h2 id="pattern-refused">A pattern is refused</h2>
+<table>
+  <tr><th>Message</th><th>What to do</th></tr>
+  <tr><td><code>the regular expression is not valid:</code> with the place marked, such as <code>error: unclosed group</code></td><td>Correct the pattern; the caret shows where.</td></tr>
+  <tr><td><code>the regular expression is too large to compile within the &lt;limit&gt;-byte limit</code></td><td>Simplify it. <code>\w</code> and <code>\d</code> are large; <code>[a-zA-Z0-9_]</code> and <code>[0-9]</code> are small.</td></tr>
+  <tr><td><code>the search pattern contains a line break</code></td><td>Patterns match within one line. Search for each line separately.</td></tr>
+  <tr><td><code>the search pattern is empty: enter text to find</code></td><td>Enter something to find.</td></tr>
+</table>
+
+<h2 id="time-zone">Events have no usable time</h2>
+<table>
+  <tr><th>Message</th><th>What to do</th></tr>
+  <tr><td><code>&lt;n&gt; events without a usable time: &lt;n&gt; that need a time zone or a year.</code></td><td>The profile reads times without an offset. <a href="set-up-a-source.html">Enter the file's time zone</a> in its setup drawer, or click UTC.</td></tr>
+  <tr><td><code>&lt;file&gt;: its times have no offset; enter a time zone such as UTC, Europe/Berlin or +05:30.</code></td><td>The same: the drawer keeps Apply off until a time zone is entered. In a chart, <span class="ui">Choose a time zone…</span> opens the file's drawer.</td></tr>
+  <tr><td><code>&lt;file&gt;: its times have no year; enter the year of its first time, such as 2025.</code></td><td>Enter the year in the drawer.</td></tr>
+  <tr><td><code>… &lt;n&gt; with a timestamp that cannot be read.</code></td><td>The profile does not fit the file. Open its setup drawer to see what each card makes of it, and <span class="ui">Open full preview</span> for details, or <a href="own-profile.html">make your own profile</a>.</td></tr>
+  <tr><td><code>`&lt;name&gt;` is not a known time zone: use an IANA name such as …</code></td><td>Type an IANA name such as <code>Europe/Berlin</code>, a Windows name, or an offset such as <code>+05:30</code>.</td></tr>
+</table>
+
+<h2 id="settings">Settings, fonts and lists</h2>
+<table>
+  <tr><th>Message</th><th>What to do</th></tr>
+  <tr><td><code>Logsy uses its default settings: &lt;reason&gt;. The file is kept aside when settings are saved.</code></td><td><code>%APPDATA%\Logsy\settings.toml</code> has a mistake, or was written by a newer Logsy; the reason names the key and its line. The next change in the Reader settings writes new settings and keeps the old file as <code>settings.toml.corrupt-&lt;n&gt;</code>.</td></tr>
+  <tr><td><code>The log font &lt;name&gt; is not installed or is not monospaced; log text is in Consolas.</code></td><td>Choose another font in the Reader settings.</td></tr>
+  <tr><td><code>Settings last for this session only: APPDATA does not name a folder.</code></td><td>Start Logsy from a normal Windows session.</td></tr>
+  <tr><td><code>The list of recent files starts empty: &lt;reason&gt;. The old file is kept aside when a new list is stored.</code></td><td>The old list is kept as <code>recent.toml.corrupt-&lt;n&gt;</code> in <code>%LOCALAPPDATA%\Logsy</code>; delete it when you no longer need it.</td></tr>
+  <tr><td><code>there are already &lt;n&gt; bookmarks, the most allowed: …</code></td><td>Remove bookmarks you no longer need, or raise the limit (below).</td></tr>
+  <tr><td>A message that starts with <code>could not save the settings file</code></td><td>It says why a change was not saved; Logsy tries again with the next change.</td></tr>
+</table>
+<h3>Keep more than 10,000 bookmarks</h3>
+<ol class="steps">
+  <li>Close Logsy.</li>
+  <li>Add these lines to <code>%APPDATA%\Logsy\settings.toml</code>, with any number from 1 to 1,000,000:
+<pre>[bookmarks]
+max_bookmarks = 50000</pre></li>
+  <li>Start Logsy again.</li>
+</ol>
+<h3 id="folder-files">Start Open folder at another number of files</h3>
+<p>The <span class="ui">most files</span> field of <span class="ui">Open folder</span> starts at the number of tabs that can be open, 200. To start it at another number:</p>
+<ol class="steps">
+  <li>Close Logsy.</li>
+  <li>Add these lines to <code>%APPDATA%\Logsy\settings.toml</code>, with any number from 1 to 1,000,000:
+<pre>[folders]
+max_files = 500</pre></li>
+  <li>Start Logsy again. You can still type another number each time you open a folder.</li>
+</ol>
+<h3 id="result-cap">Keep more than 1,000,000 matches</h3>
+<p>A search counts every match but lists the first 1,000,000. To list more, or fewer:</p>
+<ol class="steps">
+  <li>Close Logsy.</li>
+  <li>Add these lines to <code>%APPDATA%\Logsy\settings.toml</code>, with any number from 1 to 10,000,000. Each kept match takes about 48 bytes of memory:
+<pre>[search]
+result_cap = 2_000_000</pre></li>
+  <li>Start Logsy again.</li>
+</ol>
+<h3 id="reorder-window">Re-sort events that come more than five seconds late</h3>
+<p>An event up to five seconds earlier than the latest event before it in the same file is put at its time without a mark. One that is later still is marked out of order. To change how late an event may be:</p>
+<ol class="steps">
+  <li>Close Logsy.</li>
+  <li>Add these lines to <code>%APPDATA%\Logsy\settings.toml</code>, with a number of milliseconds from 0 to 86,400,000 (24 hours). With 0, every late event is marked:
+<pre>[timeline]
+reorder_window_ms = 30_000</pre></li>
+  <li>Start Logsy again.</li>
+</ol>
+<p>If <code>settings.toml</code> is new, put <code>schema_version = 2</code> as its first line. A number outside its range makes Logsy use all its default settings, and the message names the key and its line.</p>
+
+<h2 id="internal">Something failed inside Logsy</h2>
+<p>A message such as <code>Logsy failed while it read the file; the console has the details</code> means a fault in Logsy, not in your file. The console has a line such as <code>logsy: internal error in thread '&lt;name&gt;' at &lt;file&gt;:&lt;line&gt;:&lt;column&gt;</code>. It names the place in Logsy's code and never quotes your logs. Please report it with that line.</p>
+
+</main>
+<script src="nav.js"></script>
+</body>
+</html>

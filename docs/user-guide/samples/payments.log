@@ -1,0 +1,895 @@
+2026-12-24T10:00:02.502Z INFO [payments] order 1137: charged 367.76 EUR took=131ms
+2026-12-24T10:00:07.451Z INFO [payments] order 6039: charged 221.54 EUR took=111ms
+2026-12-24T10:00:10.197Z INFO [payments] order 1108: charged 63.88 EUR took=150ms
+2026-12-24T10:00:14.370Z INFO [payments] order 9125: charged 67.47 EUR took=102ms
+2026-12-24T10:00:19.000Z INFO [payments] order 7676: charged 345.25 EUR took=184ms
+2026-12-24T10:00:21.815Z INFO [payments] order 6599: charged 62.67 EUR took=142ms
+2026-12-24T10:00:24.129Z INFO [payments] order 4278: charged 17.84 EUR took=209ms
+2026-12-24T10:00:28.071Z INFO [payments] order 2096: charged 93.57 EUR took=147ms
+2026-12-24T10:00:30.315Z INFO [payments] order 3856: charged 153.98 EUR took=126ms
+2026-12-24T10:00:35.438Z INFO [payments] order 6313: charged 396.45 EUR took=167ms
+2026-12-24T10:00:40.183Z INFO [payments] order 8780: charged 360.64 EUR took=148ms
+2026-12-24T10:00:45.162Z INFO [payments] order 9176: charged 366.57 EUR took=134ms
+2026-12-24T10:00:47.994Z INFO [payments] order 8691: charged 8.06 EUR took=110ms
+2026-12-24T10:00:50.268Z INFO [payments] order 7187: charged 311.95 EUR took=105ms
+2026-12-24T10:00:54.322Z INFO [payments] order 8957: charged 238.1 EUR took=168ms
+2026-12-24T10:00:57.990Z INFO [payments] order 1351: charged 77.95 EUR took=92ms
+2026-12-24T10:01:02.993Z INFO [payments] order 8143: charged 347.05 EUR took=128ms
+2026-12-24T10:01:05.483Z INFO [payments] order 3531: charged 87.28 EUR took=98ms
+2026-12-24T10:01:10.771Z INFO [payments] order 4469: charged 341.11 EUR took=127ms
+2026-12-24T10:01:14.591Z INFO [payments] order 5137: charged 196.65 EUR took=139ms
+2026-12-24T10:01:19.821Z INFO [payments] order 1046: charged 84.86 EUR took=106ms
+2026-12-24T10:01:25.375Z INFO [payments] order 7340: charged 285.66 EUR took=174ms
+2026-12-24T10:01:30.582Z INFO [payments] order 8145: charged 381.3 EUR took=186ms
+2026-12-24T10:01:35.900Z INFO [payments] order 8105: charged 364.65 EUR took=95ms
+2026-12-24T10:01:38.157Z INFO [payments] order 1889: charged 351.44 EUR took=131ms
+2026-12-24T10:01:40.676Z INFO [payments] order 7315: charged 175.5 EUR took=231ms
+2026-12-24T10:01:46.512Z INFO [payments] order 4725: charged 43.61 EUR took=199ms
+2026-12-24T10:01:51.068Z INFO [payments] order 6335: charged 286.55 EUR took=142ms
+2026-12-24T10:01:56.345Z INFO [payments] order 2664: charged 21.62 EUR took=196ms
+2026-12-24T10:01:59.441Z INFO [payments] order 2792: charged 218.23 EUR took=204ms
+2026-12-24T10:02:02.579Z INFO [payments] order 7337: charged 370.59 EUR took=80ms
+2026-12-24T10:02:08.520Z INFO [payments] order 3886: charged 266.55 EUR took=121ms
+2026-12-24T10:02:10.859Z INFO [payments] order 7162: charged 197.05 EUR took=253ms
+2026-12-24T10:02:15.548Z INFO [payments] order 4476: charged 392.72 EUR took=169ms
+2026-12-24T10:02:18.213Z INFO [payments] order 7084: charged 351.25 EUR took=249ms
+2026-12-24T10:02:23.402Z INFO [payments] order 3680: charged 62.24 EUR took=82ms
+2026-12-24T10:02:27.238Z INFO [payments] order 8540: charged 317.91 EUR took=175ms
+2026-12-24T10:02:32.786Z INFO [payments] order 4375: charged 124.91 EUR took=257ms
+2026-12-24T10:02:36.024Z INFO [payments] order 2317: charged 174.24 EUR took=99ms
+2026-12-24T10:02:38.080Z INFO [payments] order 8357: charged 316.46 EUR took=120ms
+2026-12-24T10:02:43.884Z INFO [payments] order 7365: charged 18.94 EUR took=192ms
+2026-12-24T10:02:47.279Z INFO [payments] order 4408: charged 59.09 EUR took=128ms
+2026-12-24T10:02:52.296Z INFO [payments] order 4582: charged 101.26 EUR took=82ms
+2026-12-24T10:02:55.285Z INFO [payments] order 2166: charged 82.05 EUR took=163ms
+2026-12-24T10:02:58.855Z INFO [payments] order 4754: charged 91.06 EUR took=125ms
+2026-12-24T10:03:02.680Z INFO [payments] order 4571: charged 210.81 EUR took=177ms
+2026-12-24T10:03:06.591Z INFO [payments] order 8965: charged 323.7 EUR took=154ms
+2026-12-24T10:03:08.878Z INFO [payments] order 6859: charged 85.96 EUR took=155ms
+2026-12-24T10:03:14.263Z INFO [payments] order 7269: charged 224.02 EUR took=106ms
+2026-12-24T10:03:17.559Z INFO [payments] order 7237: charged 189.2 EUR took=131ms
+2026-12-24T10:03:19.831Z INFO [payments] order 7277: charged 196.21 EUR took=227ms
+2026-12-24T10:03:24.192Z INFO [payments] order 7238: charged 297.83 EUR took=101ms
+2026-12-24T10:03:27.227Z INFO [payments] order 9796: charged 61.48 EUR took=252ms
+2026-12-24T10:03:30.229Z INFO [payments] order 2568: charged 89.54 EUR took=116ms
+2026-12-24T10:03:33.636Z INFO [payments] order 1132: charged 233.83 EUR took=187ms
+2026-12-24T10:03:38.492Z INFO [payments] order 1606: charged 320.68 EUR took=222ms
+2026-12-24T10:03:40.728Z INFO [payments] order 6459: charged 359.66 EUR took=133ms
+2026-12-24T10:03:44.410Z INFO [payments] order 1095: charged 202.52 EUR took=101ms
+2026-12-24T10:03:49.409Z INFO [payments] order 1334: charged 377.08 EUR took=114ms
+2026-12-24T10:03:51.521Z INFO [payments] order 3998: charged 313.26 EUR took=190ms
+2026-12-24T10:03:54.806Z INFO [payments] order 5234: charged 218.86 EUR took=257ms
+2026-12-24T10:04:00.505Z INFO [payments] order 6290: charged 46.13 EUR took=96ms
+2026-12-24T10:04:05.360Z INFO [payments] order 4664: charged 117.92 EUR took=148ms
+2026-12-24T10:04:10.923Z INFO [payments] order 5977: charged 277.79 EUR took=105ms
+2026-12-24T10:04:16.341Z INFO [payments] order 1114: charged 270.25 EUR took=197ms
+2026-12-24T10:04:20.453Z INFO [payments] order 8354: charged 8.53 EUR took=216ms
+2026-12-24T10:04:22.649Z INFO [payments] order 2921: charged 342.02 EUR took=213ms
+2026-12-24T10:04:26.020Z INFO [payments] order 7586: charged 340.3 EUR took=247ms
+2026-12-24T10:04:29.924Z INFO [payments] order 1603: charged 21.45 EUR took=195ms
+2026-12-24T10:04:34.531Z INFO [payments] order 4853: charged 18.28 EUR took=102ms
+2026-12-24T10:04:36.749Z INFO [payments] order 3689: charged 213.81 EUR took=213ms
+2026-12-24T10:04:40.419Z INFO [payments] order 9271: charged 39.44 EUR took=254ms
+2026-12-24T10:04:45.664Z INFO [payments] order 9387: charged 213.07 EUR took=185ms
+2026-12-24T10:04:50.434Z INFO [payments] order 3971: charged 194.93 EUR took=232ms
+2026-12-24T10:04:52.718Z INFO [payments] order 5849: charged 114.76 EUR took=147ms
+2026-12-24T10:04:58.416Z INFO [payments] order 6367: charged 365.2 EUR took=173ms
+2026-12-24T10:05:02.427Z INFO [payments] order 7694: charged 192.29 EUR took=171ms
+2026-12-24T10:05:07.388Z INFO [payments] order 9008: charged 304.51 EUR took=219ms
+2026-12-24T10:05:09.842Z INFO [payments] order 3865: charged 319.91 EUR took=255ms
+2026-12-24T10:05:12.895Z INFO [payments] order 5980: charged 159.24 EUR took=201ms
+2026-12-24T10:05:16.044Z INFO [payments] order 3522: charged 76.48 EUR took=208ms
+2026-12-24T10:05:18.946Z INFO [payments] order 7762: charged 6.18 EUR took=116ms
+2026-12-24T10:05:22.813Z INFO [payments] order 2529: charged 370.9 EUR took=222ms
+2026-12-24T10:05:26.106Z INFO [payments] order 5543: charged 372.75 EUR took=106ms
+2026-12-24T10:05:28.541Z INFO [payments] order 7908: charged 55.38 EUR took=167ms
+2026-12-24T10:05:31.624Z INFO [payments] order 9969: charged 313.73 EUR took=212ms
+2026-12-24T10:05:36.302Z INFO [payments] order 2101: charged 336.81 EUR took=232ms
+2026-12-24T10:05:38.718Z INFO [payments] order 6528: charged 303.89 EUR took=255ms
+2026-12-24T10:05:41.102Z INFO [payments] order 1553: charged 93.68 EUR took=195ms
+2026-12-24T10:05:47.034Z INFO [payments] order 8329: charged 153.8 EUR took=82ms
+2026-12-24T10:05:50.726Z INFO [payments] order 4057: charged 373.1 EUR took=157ms
+2026-12-24T10:05:56.705Z INFO [payments] order 7711: charged 25.32 EUR took=156ms
+2026-12-24T10:06:00.940Z INFO [payments] order 8549: charged 8.44 EUR took=125ms
+2026-12-24T10:06:05.362Z INFO [payments] order 6911: charged 214.87 EUR took=158ms
+2026-12-24T10:06:08.101Z INFO [payments] order 7714: charged 200.49 EUR took=176ms
+2026-12-24T10:06:10.494Z INFO [payments] order 9142: charged 294.79 EUR took=260ms
+2026-12-24T10:06:15.156Z INFO [payments] order 3593: charged 356.56 EUR took=150ms
+2026-12-24T10:06:19.903Z INFO [payments] order 8998: charged 243.46 EUR took=238ms
+2026-12-24T10:06:23.478Z INFO [payments] order 9916: charged 337.23 EUR took=87ms
+2026-12-24T10:06:29.341Z INFO [payments] order 9464: charged 319.3 EUR took=200ms
+2026-12-24T10:06:33.484Z INFO [payments] order 1699: charged 75.32 EUR took=101ms
+2026-12-24T10:06:38.415Z INFO [payments] order 3137: charged 211.65 EUR took=170ms
+2026-12-24T10:06:43.179Z INFO [payments] order 8805: charged 162.97 EUR took=100ms
+2026-12-24T10:06:48.868Z INFO [payments] order 5466: charged 245.37 EUR took=234ms
+2026-12-24T10:06:54.651Z INFO [payments] order 1728: charged 10.17 EUR took=189ms
+2026-12-24T10:06:58.513Z INFO [payments] order 8758: charged 323.31 EUR took=88ms
+2026-12-24T10:07:02.970Z INFO [payments] order 5901: charged 223.7 EUR took=201ms
+2026-12-24T10:07:06.168Z INFO [payments] order 6218: charged 384.86 EUR took=101ms
+2026-12-24T10:07:09.468Z INFO [payments] order 9971: charged 281.39 EUR took=99ms
+2026-12-24T10:07:13.769Z INFO [payments] order 5571: charged 289.48 EUR took=228ms
+2026-12-24T10:07:15.999Z INFO [payments] order 2359: charged 286.89 EUR took=178ms
+2026-12-24T10:07:19.331Z INFO [payments] order 3562: charged 246.19 EUR took=253ms
+2026-12-24T10:07:23.133Z INFO [payments] order 9362: charged 305.86 EUR took=134ms
+2026-12-24T10:07:27.657Z INFO [payments] order 2148: charged 314.27 EUR took=139ms
+2026-12-24T10:07:30.763Z INFO [payments] order 6335: charged 315.07 EUR took=235ms
+2026-12-24T10:07:36.118Z INFO [payments] order 6536: charged 191.13 EUR took=186ms
+2026-12-24T10:07:40.679Z INFO [payments] order 3910: charged 320.52 EUR took=155ms
+2026-12-24T10:07:43.542Z INFO [payments] order 8874: charged 317.62 EUR took=198ms
+2026-12-24T10:07:46.028Z INFO [payments] order 7520: charged 331.15 EUR took=248ms
+2026-12-24T10:07:49.413Z INFO [payments] order 2618: charged 303.77 EUR took=218ms
+2026-12-24T10:07:52.797Z INFO [payments] order 7731: charged 258.49 EUR took=100ms
+2026-12-24T10:07:55.712Z INFO [payments] order 6674: charged 266.58 EUR took=195ms
+2026-12-24T10:08:00.286Z INFO [payments] order 3084: charged 36.86 EUR took=197ms
+2026-12-24T10:08:04.904Z INFO [payments] order 5859: charged 29.68 EUR took=95ms
+2026-12-24T10:08:07.207Z INFO [payments] order 6626: charged 164.07 EUR took=125ms
+2026-12-24T10:08:11.254Z INFO [payments] order 5151: charged 198.28 EUR took=177ms
+2026-12-24T10:08:15.582Z INFO [payments] order 9421: charged 89.61 EUR took=114ms
+2026-12-24T10:08:19.495Z INFO [payments] order 6448: charged 262.22 EUR took=259ms
+2026-12-24T10:08:22.827Z INFO [payments] order 9972: charged 15.85 EUR took=101ms
+2026-12-24T10:08:24.840Z INFO [payments] order 9982: charged 250.67 EUR took=172ms
+2026-12-24T10:08:30.786Z INFO [payments] order 8545: charged 273.6 EUR took=122ms
+2026-12-24T10:08:34.009Z INFO [payments] order 6091: charged 313.37 EUR took=142ms
+2026-12-24T10:08:38.147Z INFO [payments] order 6016: charged 185.58 EUR took=169ms
+2026-12-24T10:08:41.813Z INFO [payments] order 4962: charged 164.37 EUR took=254ms
+2026-12-24T10:08:45.311Z INFO [payments] order 2989: charged 310.0 EUR took=200ms
+2026-12-24T10:08:49.361Z INFO [payments] order 6270: charged 347.3 EUR took=108ms
+2026-12-24T10:08:53.989Z INFO [payments] order 6052: charged 9.47 EUR took=200ms
+2026-12-24T10:08:59.499Z INFO [payments] order 5908: charged 70.7 EUR took=120ms
+2026-12-24T10:09:04.185Z INFO [payments] order 7015: charged 202.99 EUR took=227ms
+2026-12-24T10:09:08.015Z INFO [payments] order 9308: charged 70.46 EUR took=210ms
+2026-12-24T10:09:13.853Z INFO [payments] order 7775: charged 390.01 EUR took=146ms
+2026-12-24T10:09:19.777Z INFO [payments] order 9731: charged 354.82 EUR took=257ms
+2026-12-24T10:09:25.570Z INFO [payments] order 9529: charged 78.09 EUR took=215ms
+2026-12-24T10:09:30.002Z INFO [payments] order 2684: charged 41.47 EUR took=196ms
+2026-12-24T10:09:33.527Z INFO [payments] order 7366: charged 64.63 EUR took=220ms
+2026-12-24T10:09:37.374Z INFO [payments] order 1871: charged 99.25 EUR took=112ms
+2026-12-24T10:09:42.210Z INFO [payments] order 5050: charged 183.94 EUR took=154ms
+2026-12-24T10:09:46.580Z INFO [payments] order 1265: charged 85.43 EUR took=167ms
+2026-12-24T10:09:50.676Z INFO [payments] order 6962: charged 233.24 EUR took=256ms
+2026-12-24T10:09:55.888Z INFO [payments] order 4176: charged 213.14 EUR took=162ms
+2026-12-24T10:10:01.796Z INFO [payments] order 8097: charged 49.79 EUR took=130ms
+2026-12-24T10:10:04.959Z INFO [payments] order 2797: charged 216.85 EUR took=238ms
+2026-12-24T10:10:08.891Z INFO [payments] order 3244: charged 116.66 EUR took=227ms
+2026-12-24T10:10:12.002Z INFO [payments] order 9968: charged 387.22 EUR took=148ms
+2026-12-24T10:10:17.001Z INFO [payments] order 4384: charged 398.01 EUR took=206ms
+2026-12-24T10:10:22.854Z INFO [payments] order 7826: charged 197.48 EUR took=201ms
+2026-12-24T10:10:25.535Z INFO [payments] order 7549: charged 222.64 EUR took=243ms
+2026-12-24T10:10:27.991Z INFO [payments] order 7269: charged 85.97 EUR took=110ms
+2026-12-24T10:10:32.321Z INFO [payments] order 4794: charged 281.33 EUR took=181ms
+2026-12-24T10:10:36.773Z INFO [payments] order 5785: charged 259.04 EUR took=151ms
+2026-12-24T10:10:39.555Z INFO [payments] order 7798: charged 344.9 EUR took=160ms
+2026-12-24T10:10:45.143Z INFO [payments] order 4258: charged 102.29 EUR took=157ms
+2026-12-24T10:10:50.204Z INFO [payments] order 1284: charged 336.05 EUR took=216ms
+2026-12-24T10:10:52.991Z INFO [payments] order 8533: charged 167.64 EUR took=197ms
+2026-12-24T10:10:56.657Z INFO [payments] order 3195: charged 320.17 EUR took=185ms
+2026-12-24T10:11:00.321Z INFO [payments] order 5160: charged 288.35 EUR took=162ms
+2026-12-24T10:11:04.008Z INFO [payments] order 4466: charged 75.98 EUR took=212ms
+2026-12-24T10:11:08.027Z INFO [payments] order 5458: charged 102.62 EUR took=146ms
+2026-12-24T10:11:12.844Z INFO [payments] order 6166: charged 216.25 EUR took=174ms
+2026-12-24T10:11:15.544Z INFO [payments] order 7113: charged 145.92 EUR took=146ms
+2026-12-24T10:11:19.436Z INFO [payments] order 8026: charged 76.89 EUR took=255ms
+2026-12-24T10:11:21.448Z INFO [payments] order 3372: charged 172.25 EUR took=132ms
+2026-12-24T10:11:26.522Z INFO [payments] order 6981: charged 292.56 EUR took=109ms
+2026-12-24T10:11:31.705Z INFO [payments] order 2061: charged 113.14 EUR took=90ms
+2026-12-24T10:11:34.772Z INFO [payments] order 5940: charged 375.05 EUR took=199ms
+2026-12-24T10:11:40.214Z INFO [payments] order 4498: charged 82.17 EUR took=116ms
+2026-12-24T10:11:45.122Z INFO [payments] order 7835: charged 94.58 EUR took=253ms
+2026-12-24T10:11:51.003Z INFO [payments] order 7324: charged 68.52 EUR took=179ms
+2026-12-24T10:11:54.493Z INFO [payments] order 9550: charged 66.03 EUR took=152ms
+2026-12-24T10:11:59.080Z INFO [payments] order 4915: charged 145.35 EUR took=252ms
+2026-12-24T10:12:04.481Z INFO [payments] order 7732: charged 142.05 EUR took=88ms
+2026-12-24T10:12:07.795Z INFO [payments] order 6522: charged 221.62 EUR took=200ms
+2026-12-24T10:12:12.865Z INFO [payments] order 8341: charged 307.73 EUR took=81ms
+2026-12-24T10:12:16.608Z INFO [payments] order 5123: charged 180.28 EUR took=241ms
+2026-12-24T10:12:22.228Z INFO [payments] order 6300: charged 53.01 EUR took=199ms
+2026-12-24T10:12:27.520Z INFO [payments] order 1880: charged 111.25 EUR took=153ms
+2026-12-24T10:12:30.085Z INFO [payments] order 4531: charged 357.05 EUR took=227ms
+2026-12-24T10:12:33.674Z INFO [payments] order 4992: charged 291.34 EUR took=206ms
+2026-12-24T10:12:39.139Z INFO [payments] order 2574: charged 174.18 EUR took=254ms
+2026-12-24T10:12:43.600Z INFO [payments] order 2543: charged 101.06 EUR took=133ms
+2026-12-24T10:12:47.757Z INFO [payments] order 8912: charged 359.96 EUR took=89ms
+2026-12-24T10:12:52.170Z INFO [payments] order 3568: charged 241.78 EUR took=169ms
+2026-12-24T10:12:54.297Z INFO [payments] order 4177: charged 182.53 EUR took=203ms
+2026-12-24T10:12:59.589Z INFO [payments] order 7304: charged 320.6 EUR took=213ms
+2026-12-24T10:13:02.277Z INFO [payments] order 8223: charged 119.56 EUR took=166ms
+2026-12-24T10:13:07.857Z INFO [payments] order 2842: charged 374.22 EUR took=209ms
+2026-12-24T10:13:13.556Z INFO [payments] order 5571: charged 136.35 EUR took=181ms
+2026-12-24T10:13:19.540Z INFO [payments] order 1469: charged 234.43 EUR took=144ms
+2026-12-24T10:13:25.030Z INFO [payments] order 1841: charged 152.03 EUR took=81ms
+2026-12-24T10:13:27.210Z INFO [payments] order 2149: charged 165.53 EUR took=194ms
+2026-12-24T10:13:29.892Z INFO [payments] order 1438: charged 161.78 EUR took=243ms
+2026-12-24T10:13:34.369Z INFO [payments] order 5248: charged 55.59 EUR took=197ms
+2026-12-24T10:13:37.087Z INFO [payments] order 2931: charged 251.0 EUR took=218ms
+2026-12-24T10:13:42.135Z INFO [payments] order 6983: charged 366.47 EUR took=231ms
+2026-12-24T10:13:45.782Z INFO [payments] order 4146: charged 119.05 EUR took=216ms
+2026-12-24T10:13:48.518Z INFO [payments] order 3723: charged 196.86 EUR took=214ms
+2026-12-24T10:13:51.907Z INFO [payments] order 2479: charged 110.2 EUR took=244ms
+2026-12-24T10:13:55.659Z INFO [payments] order 3738: charged 253.98 EUR took=137ms
+2026-12-24T10:14:00.370Z INFO [payments] order 2878: charged 155.9 EUR took=165ms
+2026-12-24T10:14:05.262Z INFO [payments] order 5885: charged 25.48 EUR took=166ms
+2026-12-24T10:14:07.587Z INFO [payments] order 5390: charged 245.75 EUR took=177ms
+2026-12-24T10:14:13.449Z INFO [payments] order 6329: charged 219.04 EUR took=96ms
+2026-12-24T10:14:19.212Z INFO [payments] order 2785: charged 299.02 EUR took=141ms
+2026-12-24T10:14:21.926Z INFO [payments] order 6777: charged 86.55 EUR took=191ms
+2026-12-24T10:14:27.393Z INFO [payments] order 7844: charged 256.03 EUR took=112ms
+2026-12-24T10:14:32.498Z INFO [payments] order 6730: charged 169.68 EUR took=237ms
+2026-12-24T10:14:35.502Z INFO [payments] order 4507: charged 280.33 EUR took=260ms
+2026-12-24T10:14:40.651Z INFO [payments] order 1198: charged 52.04 EUR took=89ms
+2026-12-24T10:14:44.051Z INFO [payments] order 5484: charged 177.63 EUR took=258ms
+2026-12-24T10:14:50.029Z INFO [payments] order 7935: charged 271.64 EUR took=125ms
+2026-12-24T10:14:52.709Z INFO [payments] order 4196: charged 81.72 EUR took=210ms
+2026-12-24T10:14:56.969Z INFO [payments] order 2234: charged 138.81 EUR took=199ms
+2026-12-24T10:15:01.633Z INFO [payments] order 3561: charged 229.17 EUR took=133ms
+2026-12-24T10:15:04.270Z INFO [payments] order 8052: charged 355.44 EUR took=236ms
+2026-12-24T10:15:09.543Z INFO [payments] order 4298: charged 239.84 EUR took=240ms
+2026-12-24T10:15:14.619Z INFO [payments] order 8093: charged 145.68 EUR took=238ms
+2026-12-24T10:15:17.901Z INFO [payments] order 8763: charged 43.81 EUR took=182ms
+2026-12-24T10:15:20.531Z INFO [payments] order 1653: charged 107.9 EUR took=257ms
+2026-12-24T10:15:24.259Z INFO [payments] order 6371: charged 274.74 EUR took=160ms
+2026-12-24T10:15:29.833Z INFO [payments] order 2676: charged 13.0 EUR took=220ms
+2026-12-24T10:15:32.064Z INFO [payments] order 7586: charged 355.99 EUR took=196ms
+2026-12-24T10:15:37.689Z INFO [payments] order 1431: charged 164.96 EUR took=137ms
+2026-12-24T10:15:40.750Z INFO [payments] order 8711: charged 336.9 EUR took=161ms
+2026-12-24T10:15:46.749Z INFO [payments] order 8315: charged 263.35 EUR took=89ms
+2026-12-24T10:15:52.706Z INFO [payments] order 7769: charged 61.03 EUR took=101ms
+2026-12-24T10:15:57.867Z INFO [payments] order 5524: charged 225.42 EUR took=126ms
+2026-12-24T10:16:00.275Z INFO [payments] order 3430: charged 360.43 EUR took=82ms
+2026-12-24T10:16:03.683Z INFO [payments] order 9252: charged 155.91 EUR took=134ms
+2026-12-24T10:16:06.234Z INFO [payments] order 9238: charged 221.36 EUR took=251ms
+2026-12-24T10:16:11.276Z INFO [payments] order 7634: charged 84.89 EUR took=200ms
+2026-12-24T10:16:16.830Z INFO [payments] order 2785: charged 335.51 EUR took=146ms
+2026-12-24T10:16:21.403Z INFO [payments] order 7953: charged 317.78 EUR took=164ms
+2026-12-24T10:16:26.969Z INFO [payments] order 6038: charged 349.41 EUR took=83ms
+2026-12-24T10:16:31.817Z INFO [payments] order 6744: charged 204.15 EUR took=148ms
+2026-12-24T10:16:34.235Z INFO [payments] order 5563: charged 43.56 EUR took=107ms
+2026-12-24T10:16:38.663Z INFO [payments] order 2744: charged 228.52 EUR took=148ms
+2026-12-24T10:16:43.963Z INFO [payments] order 4788: charged 399.46 EUR took=239ms
+2026-12-24T10:16:47.025Z INFO [payments] order 9896: charged 392.0 EUR took=194ms
+2026-12-24T10:16:52.805Z INFO [payments] order 5229: charged 92.17 EUR took=97ms
+2026-12-24T10:16:56.347Z INFO [payments] order 5388: charged 147.89 EUR took=207ms
+2026-12-24T10:17:01.526Z INFO [payments] order 5603: charged 305.39 EUR took=247ms
+2026-12-24T10:17:07.084Z INFO [payments] order 6449: charged 249.58 EUR took=214ms
+2026-12-24T10:17:10.951Z INFO [payments] order 6826: charged 254.61 EUR took=251ms
+2026-12-24T10:17:13.802Z INFO [payments] order 8780: charged 308.47 EUR took=187ms
+2026-12-24T10:17:19.177Z INFO [payments] order 1519: charged 135.91 EUR took=146ms
+2026-12-24T10:17:21.530Z INFO [payments] order 3115: charged 29.43 EUR took=165ms
+2026-12-24T10:17:24.503Z INFO [payments] order 5928: charged 272.92 EUR took=186ms
+2026-12-24T10:17:27.665Z INFO [payments] order 4865: charged 222.89 EUR took=196ms
+2026-12-24T10:17:31.839Z INFO [payments] order 1192: charged 102.58 EUR took=173ms
+2026-12-24T10:17:35.202Z INFO [payments] order 2029: charged 358.0 EUR took=136ms
+2026-12-24T10:17:40.369Z INFO [payments] order 4658: charged 230.05 EUR took=221ms
+2026-12-24T10:17:44.409Z INFO [payments] order 8350: charged 81.75 EUR took=109ms
+2026-12-24T10:17:48.247Z INFO [payments] order 8383: charged 389.65 EUR took=219ms
+2026-12-24T10:17:51.905Z INFO [payments] order 8602: charged 383.66 EUR took=188ms
+2026-12-24T10:17:57.380Z INFO [payments] order 4998: charged 385.5 EUR took=197ms
+2026-12-24T10:18:02.166Z INFO [payments] order 4367: charged 250.31 EUR took=211ms
+2026-12-24T10:18:02.799Z ERROR [payments] order 4263: gateway timeout after 5000ms card=**** **** **** 6322
+2026-12-24T10:18:03.722Z ERROR [payments] order 7225: gateway timeout after 5000ms card=**** **** **** 4736
+2026-12-24T10:18:04.364Z ERROR [payments] order 4617: gateway timeout after 5000ms card=**** **** **** 7823
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:05.068Z ERROR [payments] order 1970: gateway timeout after 5000ms card=**** **** **** 4803
+2026-12-24T10:18:05.930Z ERROR [payments] order 5309: gateway timeout after 5000ms card=**** **** **** 5230
+2026-12-24T10:18:06.902Z ERROR [payments] order 8508: gateway timeout after 5000ms card=**** **** **** 9644
+2026-12-24T10:18:07.328Z INFO [payments] order 1830: charged 367.78 EUR took=97ms
+2026-12-24T10:18:08.367Z ERROR [payments] order 2130: gateway timeout after 5000ms card=**** **** **** 6896
+2026-12-24T10:18:08.797Z ERROR [payments] order 7775: gateway timeout after 5000ms card=**** **** **** 4736
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:09.613Z INFO [payments] order 2262: charged 214.64 EUR took=217ms
+2026-12-24T10:18:10.262Z ERROR [payments] order 4438: gateway timeout after 5000ms card=**** **** **** 7682
+2026-12-24T10:18:11.177Z ERROR [payments] order 1177: gateway timeout after 5000ms card=**** **** **** 6959
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:11.636Z INFO [payments] order 3440: charged 179.45 EUR took=148ms
+2026-12-24T10:18:12.111Z INFO [payments] order 3809: charged 8.44 EUR took=163ms
+2026-12-24T10:18:12.522Z ERROR [payments] order 9136: gateway timeout after 5000ms card=**** **** **** 5307
+2026-12-24T10:18:13.639Z ERROR [payments] order 9942: gateway timeout after 5000ms card=**** **** **** 7260
+2026-12-24T10:18:14.445Z ERROR [payments] order 8084: gateway timeout after 5000ms card=**** **** **** 5228
+2026-12-24T10:18:15.145Z INFO [payments] order 2891: charged 44.52 EUR took=148ms
+2026-12-24T10:18:15.611Z INFO [payments] order 6659: charged 396.08 EUR took=168ms
+2026-12-24T10:18:16.249Z ERROR [payments] order 3657: gateway timeout after 5000ms card=**** **** **** 3151
+2026-12-24T10:18:16.944Z ERROR [payments] order 6207: gateway timeout after 5000ms card=**** **** **** 8264
+2026-12-24T10:18:18.117Z ERROR [payments] order 7882: gateway timeout after 5000ms card=**** **** **** 7556
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:18.864Z ERROR [payments] order 6654: gateway timeout after 5000ms card=**** **** **** 2403
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:19.763Z ERROR [payments] order 2971: gateway timeout after 5000ms card=**** **** **** 9124
+2026-12-24T10:18:20.765Z ERROR [payments] order 4408: gateway timeout after 5000ms card=**** **** **** 4175
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:21.933Z ERROR [payments] order 8108: gateway timeout after 5000ms card=**** **** **** 3695
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:22.865Z ERROR [payments] order 1063: gateway timeout after 5000ms card=**** **** **** 4166
+2026-12-24T10:18:23.894Z ERROR [payments] order 3012: gateway timeout after 5000ms card=**** **** **** 6051
+2026-12-24T10:18:24.501Z ERROR [payments] order 4982: gateway timeout after 5000ms card=**** **** **** 4429
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:25.232Z ERROR [payments] order 7905: gateway timeout after 5000ms card=**** **** **** 3619
+2026-12-24T10:18:25.679Z ERROR [payments] order 9091: gateway timeout after 5000ms card=**** **** **** 4110
+2026-12-24T10:18:26.224Z INFO [payments] order 2370: charged 43.88 EUR took=113ms
+2026-12-24T10:18:27.232Z ERROR [payments] order 8225: gateway timeout after 5000ms card=**** **** **** 4906
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:27.746Z INFO [payments] order 7693: charged 275.84 EUR took=122ms
+2026-12-24T10:18:28.208Z ERROR [payments] order 1576: gateway timeout after 5000ms card=**** **** **** 1879
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:29.140Z ERROR [payments] order 4804: gateway timeout after 5000ms card=**** **** **** 6994
+2026-12-24T10:18:29.964Z ERROR [payments] order 4094: gateway timeout after 5000ms card=**** **** **** 6114
+2026-12-24T10:18:30.966Z INFO [payments] order 8160: charged 283.93 EUR took=210ms
+2026-12-24T10:18:31.370Z ERROR [payments] order 4774: gateway timeout after 5000ms card=**** **** **** 1721
+2026-12-24T10:18:32.367Z ERROR [payments] order 1283: gateway timeout after 5000ms card=**** **** **** 5447
+2026-12-24T10:18:32.909Z INFO [payments] order 7929: charged 152.72 EUR took=129ms
+2026-12-24T10:18:33.817Z ERROR [payments] order 8225: gateway timeout after 5000ms card=**** **** **** 1904
+2026-12-24T10:18:34.474Z ERROR [payments] order 1870: gateway timeout after 5000ms card=**** **** **** 4788
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:34.925Z ERROR [payments] order 4726: gateway timeout after 5000ms card=**** **** **** 8540
+2026-12-24T10:18:35.985Z ERROR [payments] order 8155: gateway timeout after 5000ms card=**** **** **** 2082
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:37.078Z INFO [payments] order 4088: charged 281.8 EUR took=250ms
+2026-12-24T10:18:37.734Z INFO [payments] order 9585: charged 206.38 EUR took=217ms
+2026-12-24T10:18:38.289Z INFO [payments] order 7794: charged 226.45 EUR took=122ms
+2026-12-24T10:18:39.364Z ERROR [payments] order 7917: gateway timeout after 5000ms card=**** **** **** 6320
+2026-12-24T10:18:40.219Z ERROR [payments] order 8996: gateway timeout after 5000ms card=**** **** **** 5469
+2026-12-24T10:18:40.647Z ERROR [payments] order 6372: gateway timeout after 5000ms card=**** **** **** 2024
+2026-12-24T10:18:41.389Z ERROR [payments] order 9203: gateway timeout after 5000ms card=**** **** **** 5735
+2026-12-24T10:18:41.801Z ERROR [payments] order 4889: gateway timeout after 5000ms card=**** **** **** 3570
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:42.737Z ERROR [payments] order 5781: gateway timeout after 5000ms card=**** **** **** 4419
+2026-12-24T10:18:43.797Z ERROR [payments] order 2923: gateway timeout after 5000ms card=**** **** **** 6919
+2026-12-24T10:18:44.665Z ERROR [payments] order 1240: gateway timeout after 5000ms card=**** **** **** 1064
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:45.160Z ERROR [payments] order 5707: gateway timeout after 5000ms card=**** **** **** 3113
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:46.121Z ERROR [payments] order 3825: gateway timeout after 5000ms card=**** **** **** 8171
+2026-12-24T10:18:47.098Z ERROR [payments] order 4499: gateway timeout after 5000ms card=**** **** **** 9968
+2026-12-24T10:18:47.851Z ERROR [payments] order 2880: gateway timeout after 5000ms card=**** **** **** 4495
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:48.626Z ERROR [payments] order 7754: gateway timeout after 5000ms card=**** **** **** 2090
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:49.415Z ERROR [payments] order 5904: gateway timeout after 5000ms card=**** **** **** 7114
+2026-12-24T10:18:50.333Z ERROR [payments] order 6413: gateway timeout after 5000ms card=**** **** **** 5617
+2026-12-24T10:18:51.039Z ERROR [payments] order 9928: gateway timeout after 5000ms card=**** **** **** 2486
+2026-12-24T10:18:52.191Z ERROR [payments] order 2106: gateway timeout after 5000ms card=**** **** **** 5116
+2026-12-24T10:18:53.240Z ERROR [payments] order 6400: gateway timeout after 5000ms card=**** **** **** 4929
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:54.349Z ERROR [payments] order 9036: gateway timeout after 5000ms card=**** **** **** 3114
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:18:54.821Z ERROR [payments] order 4301: gateway timeout after 5000ms card=**** **** **** 5837
+2026-12-24T10:18:55.638Z ERROR [payments] order 3597: gateway timeout after 5000ms card=**** **** **** 3063
+2026-12-24T10:18:56.583Z ERROR [payments] order 3880: gateway timeout after 5000ms card=**** **** **** 2571
+2026-12-24T10:18:57.293Z ERROR [payments] order 5337: gateway timeout after 5000ms card=**** **** **** 8930
+2026-12-24T10:18:58.440Z ERROR [payments] order 6290: gateway timeout after 5000ms card=**** **** **** 2384
+2026-12-24T10:18:59.590Z ERROR [payments] order 2778: gateway timeout after 5000ms card=**** **** **** 9934
+2026-12-24T10:19:00.392Z ERROR [payments] order 2958: gateway timeout after 5000ms card=**** **** **** 5100
+2026-12-24T10:19:00.928Z ERROR [payments] order 8947: gateway timeout after 5000ms card=**** **** **** 2209
+2026-12-24T10:19:02.079Z INFO [payments] order 3504: charged 155.72 EUR took=204ms
+2026-12-24T10:19:02.553Z INFO [payments] order 8462: charged 66.45 EUR took=231ms
+2026-12-24T10:19:03.636Z ERROR [payments] order 3439: gateway timeout after 5000ms card=**** **** **** 8074
+2026-12-24T10:19:04.731Z ERROR [payments] order 2045: gateway timeout after 5000ms card=**** **** **** 8843
+2026-12-24T10:19:05.175Z ERROR [payments] order 8000: gateway timeout after 5000ms card=**** **** **** 9105
+2026-12-24T10:19:05.849Z ERROR [payments] order 9394: gateway timeout after 5000ms card=**** **** **** 6939
+2026-12-24T10:19:06.556Z ERROR [payments] order 9743: gateway timeout after 5000ms card=**** **** **** 5549
+2026-12-24T10:19:07.672Z ERROR [payments] order 1518: gateway timeout after 5000ms card=**** **** **** 2422
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:08.804Z INFO [payments] order 5210: charged 358.27 EUR took=178ms
+2026-12-24T10:19:10.000Z ERROR [payments] order 7174: gateway timeout after 5000ms card=**** **** **** 5949
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:10.999Z ERROR [payments] order 6773: gateway timeout after 5000ms card=**** **** **** 6456
+2026-12-24T10:19:11.765Z ERROR [payments] order 6169: gateway timeout after 5000ms card=**** **** **** 7921
+2026-12-24T10:19:12.774Z ERROR [payments] order 7325: gateway timeout after 5000ms card=**** **** **** 7393
+2026-12-24T10:19:13.414Z ERROR [payments] order 6544: gateway timeout after 5000ms card=**** **** **** 3497
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:14.118Z ERROR [payments] order 5991: gateway timeout after 5000ms card=**** **** **** 4560
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:15.212Z ERROR [payments] order 4897: gateway timeout after 5000ms card=**** **** **** 9665
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:15.723Z ERROR [payments] order 1670: gateway timeout after 5000ms card=**** **** **** 2879
+2026-12-24T10:19:16.272Z ERROR [payments] order 8862: gateway timeout after 5000ms card=**** **** **** 8506
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:16.992Z INFO [payments] order 4582: charged 144.5 EUR took=203ms
+2026-12-24T10:19:17.723Z INFO [payments] order 3554: charged 322.31 EUR took=175ms
+2026-12-24T10:19:18.671Z INFO [payments] order 8484: charged 366.25 EUR took=253ms
+2026-12-24T10:19:19.073Z ERROR [payments] order 2690: gateway timeout after 5000ms card=**** **** **** 7941
+2026-12-24T10:19:19.631Z ERROR [payments] order 6884: gateway timeout after 5000ms card=**** **** **** 1982
+2026-12-24T10:19:20.108Z ERROR [payments] order 8974: gateway timeout after 5000ms card=**** **** **** 9355
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:20.604Z INFO [payments] order 1395: charged 172.21 EUR took=176ms
+2026-12-24T10:19:21.702Z ERROR [payments] order 3389: gateway timeout after 5000ms card=**** **** **** 3762
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:22.746Z ERROR [payments] order 8085: gateway timeout after 5000ms card=**** **** **** 1010
+2026-12-24T10:19:23.456Z ERROR [payments] order 6609: gateway timeout after 5000ms card=**** **** **** 8168
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:24.172Z ERROR [payments] order 7888: gateway timeout after 5000ms card=**** **** **** 3149
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:25.221Z ERROR [payments] order 6410: gateway timeout after 5000ms card=**** **** **** 3172
+2026-12-24T10:19:25.735Z INFO [payments] order 2704: charged 176.51 EUR took=165ms
+2026-12-24T10:19:26.550Z ERROR [payments] order 2893: gateway timeout after 5000ms card=**** **** **** 8831
+2026-12-24T10:19:27.443Z ERROR [payments] order 4077: gateway timeout after 5000ms card=**** **** **** 4270
+2026-12-24T10:19:27.917Z INFO [payments] order 4744: charged 231.8 EUR took=154ms
+2026-12-24T10:19:29.053Z ERROR [payments] order 2533: gateway timeout after 5000ms card=**** **** **** 1095
+2026-12-24T10:19:29.543Z ERROR [payments] order 8109: gateway timeout after 5000ms card=**** **** **** 3605
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:30.455Z ERROR [payments] order 7382: gateway timeout after 5000ms card=**** **** **** 5194
+2026-12-24T10:19:31.152Z ERROR [payments] order 4023: gateway timeout after 5000ms card=**** **** **** 2050
+2026-12-24T10:19:31.911Z INFO [payments] order 8996: charged 180.99 EUR took=222ms
+2026-12-24T10:19:32.864Z ERROR [payments] order 1559: gateway timeout after 5000ms card=**** **** **** 3838
+2026-12-24T10:19:33.504Z ERROR [payments] order 6395: gateway timeout after 5000ms card=**** **** **** 7943
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:34.478Z INFO [payments] order 3549: charged 383.35 EUR took=209ms
+2026-12-24T10:19:35.226Z ERROR [payments] order 9636: gateway timeout after 5000ms card=**** **** **** 9753
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:36.350Z ERROR [payments] order 1951: gateway timeout after 5000ms card=**** **** **** 2234
+2026-12-24T10:19:36.795Z ERROR [payments] order 4100: gateway timeout after 5000ms card=**** **** **** 9300
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:37.286Z ERROR [payments] order 4986: gateway timeout after 5000ms card=**** **** **** 3425
+2026-12-24T10:19:38.064Z ERROR [payments] order 1540: gateway timeout after 5000ms card=**** **** **** 5092
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:39.206Z ERROR [payments] order 9833: gateway timeout after 5000ms card=**** **** **** 7819
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:40.354Z ERROR [payments] order 1290: gateway timeout after 5000ms card=**** **** **** 2036
+2026-12-24T10:19:41.356Z ERROR [payments] order 1746: gateway timeout after 5000ms card=**** **** **** 7416
+2026-12-24T10:19:41.871Z ERROR [payments] order 1931: gateway timeout after 5000ms card=**** **** **** 5682
+2026-12-24T10:19:42.271Z ERROR [payments] order 1414: gateway timeout after 5000ms card=**** **** **** 6078
+2026-12-24T10:19:43.355Z ERROR [payments] order 4755: gateway timeout after 5000ms card=**** **** **** 7340
+2026-12-24T10:19:44.174Z INFO [payments] order 6953: charged 382.4 EUR took=135ms
+2026-12-24T10:19:44.768Z ERROR [payments] order 2554: gateway timeout after 5000ms card=**** **** **** 7042
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:45.247Z INFO [payments] order 3851: charged 13.71 EUR took=108ms
+2026-12-24T10:19:46.167Z ERROR [payments] order 4053: gateway timeout after 5000ms card=**** **** **** 5368
+2026-12-24T10:19:46.733Z ERROR [payments] order 8406: gateway timeout after 5000ms card=**** **** **** 2632
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:47.256Z ERROR [payments] order 5647: gateway timeout after 5000ms card=**** **** **** 4521
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:47.683Z ERROR [payments] order 8151: gateway timeout after 5000ms card=**** **** **** 8695
+2026-12-24T10:19:48.568Z ERROR [payments] order 2814: gateway timeout after 5000ms card=**** **** **** 8742
+2026-12-24T10:19:49.654Z ERROR [payments] order 5385: gateway timeout after 5000ms card=**** **** **** 3003
+2026-12-24T10:19:50.478Z ERROR [payments] order 3989: gateway timeout after 5000ms card=**** **** **** 9035
+2026-12-24T10:19:51.024Z ERROR [payments] order 8880: gateway timeout after 5000ms card=**** **** **** 4058
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:51.856Z INFO [payments] order 1538: charged 11.34 EUR took=190ms
+2026-12-24T10:19:52.571Z ERROR [payments] order 1984: gateway timeout after 5000ms card=**** **** **** 3315
+2026-12-24T10:19:53.002Z INFO [payments] order 7387: charged 172.93 EUR took=209ms
+2026-12-24T10:19:53.899Z INFO [payments] order 7149: charged 243.21 EUR took=184ms
+2026-12-24T10:19:54.566Z INFO [payments] order 4712: charged 153.36 EUR took=233ms
+2026-12-24T10:19:55.510Z ERROR [payments] order 9822: gateway timeout after 5000ms card=**** **** **** 1797
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:56.536Z ERROR [payments] order 6649: gateway timeout after 5000ms card=**** **** **** 2195
+2026-12-24T10:19:57.405Z ERROR [payments] order 8766: gateway timeout after 5000ms card=**** **** **** 2973
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:57.988Z ERROR [payments] order 5167: gateway timeout after 5000ms card=**** **** **** 9672
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:19:58.991Z ERROR [payments] order 5272: gateway timeout after 5000ms card=**** **** **** 7867
+2026-12-24T10:20:00.158Z ERROR [payments] order 4184: gateway timeout after 5000ms card=**** **** **** 3480
+2026-12-24T10:20:01.165Z ERROR [payments] order 5908: gateway timeout after 5000ms card=**** **** **** 1564
+2026-12-24T10:20:01.933Z ERROR [payments] order 5890: gateway timeout after 5000ms card=**** **** **** 2748
+2026-12-24T10:20:02.980Z INFO [payments] order 3392: charged 185.64 EUR took=173ms
+2026-12-24T10:20:03.734Z INFO [payments] order 6852: charged 327.26 EUR took=161ms
+2026-12-24T10:20:04.194Z ERROR [payments] order 5184: gateway timeout after 5000ms card=**** **** **** 2369
+2026-12-24T10:20:04.597Z ERROR [payments] order 1820: gateway timeout after 5000ms card=**** **** **** 6331
+2026-12-24T10:20:05.210Z ERROR [payments] order 2453: gateway timeout after 5000ms card=**** **** **** 3683
+2026-12-24T10:20:06.333Z ERROR [payments] order 7463: gateway timeout after 5000ms card=**** **** **** 6113
+2026-12-24T10:20:07.270Z ERROR [payments] order 2062: gateway timeout after 5000ms card=**** **** **** 6189
+2026-12-24T10:20:08.136Z INFO [payments] order 1685: charged 365.75 EUR took=224ms
+2026-12-24T10:20:08.811Z ERROR [payments] order 5714: gateway timeout after 5000ms card=**** **** **** 1167
+2026-12-24T10:20:09.984Z ERROR [payments] order 1678: gateway timeout after 5000ms card=**** **** **** 5313
+2026-12-24T10:20:10.692Z ERROR [payments] order 2565: gateway timeout after 5000ms card=**** **** **** 8160
+2026-12-24T10:20:11.425Z ERROR [payments] order 8896: gateway timeout after 5000ms card=**** **** **** 5814
+2026-12-24T10:20:12.060Z ERROR [payments] order 4431: gateway timeout after 5000ms card=**** **** **** 2599
+2026-12-24T10:20:12.911Z ERROR [payments] order 6172: gateway timeout after 5000ms card=**** **** **** 1956
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:20:13.885Z ERROR [payments] order 6766: gateway timeout after 5000ms card=**** **** **** 8077
+2026-12-24T10:20:14.707Z ERROR [payments] order 6503: gateway timeout after 5000ms card=**** **** **** 3088
+2026-12-24T10:20:15.263Z ERROR [payments] order 2644: gateway timeout after 5000ms card=**** **** **** 8421
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:20:15.838Z INFO [payments] order 3597: charged 51.33 EUR took=131ms
+2026-12-24T10:20:16.436Z ERROR [payments] order 8553: gateway timeout after 5000ms card=**** **** **** 7361
+2026-12-24T10:20:17.309Z ERROR [payments] order 6134: gateway timeout after 5000ms card=**** **** **** 2937
+2026-12-24T10:20:17.800Z ERROR [payments] order 9028: gateway timeout after 5000ms card=**** **** **** 2153
+2026-12-24T10:20:18.410Z ERROR [payments] order 9240: gateway timeout after 5000ms card=**** **** **** 6639
+2026-12-24T10:20:19.261Z INFO [payments] order 1221: charged 69.4 EUR took=104ms
+2026-12-24T10:20:20.279Z ERROR [payments] order 9362: gateway timeout after 5000ms card=**** **** **** 5921
+2026-12-24T10:20:21.170Z ERROR [payments] order 3557: gateway timeout after 5000ms card=**** **** **** 4443
+2026-12-24T10:20:21.858Z ERROR [payments] order 5122: gateway timeout after 5000ms card=**** **** **** 1921
+2026-12-24T10:20:22.560Z ERROR [payments] order 1149: gateway timeout after 5000ms card=**** **** **** 5973
+2026-12-24T10:20:23.730Z INFO [payments] order 1505: charged 139.38 EUR took=193ms
+2026-12-24T10:20:24.336Z INFO [payments] order 1408: charged 196.9 EUR took=170ms
+2026-12-24T10:20:25.279Z ERROR [payments] order 2425: gateway timeout after 5000ms card=**** **** **** 3310
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:20:25.922Z ERROR [payments] order 2919: gateway timeout after 5000ms card=**** **** **** 9502
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:20:26.809Z ERROR [payments] order 5393: gateway timeout after 5000ms card=**** **** **** 3420
+2026-12-24T10:20:27.326Z ERROR [payments] order 3668: gateway timeout after 5000ms card=**** **** **** 2678
+2026-12-24T10:20:27.762Z ERROR [payments] order 2006: gateway timeout after 5000ms card=**** **** **** 1193
+2026-12-24T10:20:28.326Z INFO [payments] order 4341: charged 225.8 EUR took=241ms
+2026-12-24T10:20:29.290Z ERROR [payments] order 6406: gateway timeout after 5000ms card=**** **** **** 2370
+2026-12-24T10:20:29.717Z ERROR [payments] order 5812: gateway timeout after 5000ms card=**** **** **** 3346
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:20:30.799Z ERROR [payments] order 6214: gateway timeout after 5000ms card=**** **** **** 6053
+2026-12-24T10:20:31.336Z ERROR [payments] order 7947: gateway timeout after 5000ms card=**** **** **** 6986
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:20:32.303Z INFO [payments] order 2693: charged 224.15 EUR took=244ms
+2026-12-24T10:20:32.884Z ERROR [payments] order 1669: gateway timeout after 5000ms card=**** **** **** 3017
+2026-12-24T10:20:33.730Z ERROR [payments] order 1625: gateway timeout after 5000ms card=**** **** **** 6275
+2026-12-24T10:20:34.431Z ERROR [payments] order 9683: gateway timeout after 5000ms card=**** **** **** 5439
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:20:35.399Z ERROR [payments] order 3662: gateway timeout after 5000ms card=**** **** **** 3455
+2026-12-24T10:20:36.278Z ERROR [payments] order 9716: gateway timeout after 5000ms card=**** **** **** 3017
+2026-12-24T10:20:36.990Z ERROR [payments] order 9652: gateway timeout after 5000ms card=**** **** **** 4139
+2026-12-24T10:20:38.073Z ERROR [payments] order 6104: gateway timeout after 5000ms card=**** **** **** 9322
+2026-12-24T10:20:38.744Z INFO [payments] order 4539: charged 282.0 EUR took=196ms
+2026-12-24T10:20:39.586Z INFO [payments] order 3036: charged 156.21 EUR took=209ms
+2026-12-24T10:20:40.500Z ERROR [payments] order 5436: gateway timeout after 5000ms card=**** **** **** 1589
+2026-12-24T10:20:41.304Z ERROR [payments] order 8245: gateway timeout after 5000ms card=**** **** **** 1348
+2026-12-24T10:20:41.840Z ERROR [payments] order 1409: gateway timeout after 5000ms card=**** **** **** 4142
+2026-12-24T10:20:42.491Z ERROR [payments] order 1657: gateway timeout after 5000ms card=**** **** **** 5368
+2026-12-24T10:20:43.218Z ERROR [payments] order 3014: gateway timeout after 5000ms card=**** **** **** 9194
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:20:43.822Z ERROR [payments] order 2501: gateway timeout after 5000ms card=**** **** **** 6466
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:20:44.326Z ERROR [payments] order 1187: gateway timeout after 5000ms card=**** **** **** 2632
+2026-12-24T10:20:44.788Z ERROR [payments] order 1066: gateway timeout after 5000ms card=**** **** **** 8492
+2026-12-24T10:20:45.312Z ERROR [payments] order 3399: gateway timeout after 5000ms card=**** **** **** 1865
+2026-12-24T10:20:45.734Z ERROR [payments] order 8151: gateway timeout after 5000ms card=**** **** **** 1537
+2026-12-24T10:20:46.851Z INFO [payments] order 4112: charged 14.05 EUR took=91ms
+2026-12-24T10:20:47.348Z ERROR [payments] order 5876: gateway timeout after 5000ms card=**** **** **** 2924
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:20:48.503Z INFO [payments] order 2691: charged 171.6 EUR took=170ms
+2026-12-24T10:20:49.509Z INFO [payments] order 1338: charged 141.5 EUR took=83ms
+2026-12-24T10:20:50.573Z INFO [payments] order 6124: charged 252.1 EUR took=237ms
+2026-12-24T10:20:51.337Z INFO [payments] order 5283: charged 391.3 EUR took=242ms
+2026-12-24T10:20:51.903Z ERROR [payments] order 2438: gateway timeout after 5000ms card=**** **** **** 4552
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:20:53.007Z ERROR [payments] order 1740: gateway timeout after 5000ms card=**** **** **** 6131
+2026-12-24T10:20:53.765Z ERROR [payments] order 8888: gateway timeout after 5000ms card=**** **** **** 1272
+2026-12-24T10:20:54.567Z ERROR [payments] order 6920: gateway timeout after 5000ms card=**** **** **** 5693
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:20:55.636Z INFO [payments] order 9365: charged 220.98 EUR took=86ms
+2026-12-24T10:20:56.586Z ERROR [payments] order 7005: gateway timeout after 5000ms card=**** **** **** 9818
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:20:57.386Z ERROR [payments] order 9862: gateway timeout after 5000ms card=**** **** **** 6740
+2026-12-24T10:20:58.367Z ERROR [payments] order 3861: gateway timeout after 5000ms card=**** **** **** 3675
+2026-12-24T10:20:59.041Z ERROR [payments] order 2896: gateway timeout after 5000ms card=**** **** **** 5515
+2026-12-24T10:20:59.504Z INFO [payments] order 8996: charged 110.68 EUR took=234ms
+2026-12-24T10:20:59.950Z ERROR [payments] order 1737: gateway timeout after 5000ms card=**** **** **** 1926
+2026-12-24T10:21:00.748Z ERROR [payments] order 1346: gateway timeout after 5000ms card=**** **** **** 9402
+2026-12-24T10:21:01.594Z INFO [payments] order 5368: charged 357.38 EUR took=219ms
+2026-12-24T10:21:02.757Z ERROR [payments] order 4915: gateway timeout after 5000ms card=**** **** **** 4654
+2026-12-24T10:21:03.614Z INFO [payments] order 4631: charged 67.39 EUR took=193ms
+2026-12-24T10:21:04.387Z ERROR [payments] order 6095: gateway timeout after 5000ms card=**** **** **** 1810
+2026-12-24T10:21:05.379Z INFO [payments] order 1367: charged 75.44 EUR took=231ms
+2026-12-24T10:21:06.288Z ERROR [payments] order 5623: gateway timeout after 5000ms card=**** **** **** 1453
+2026-12-24T10:21:06.707Z ERROR [payments] order 9271: gateway timeout after 5000ms card=**** **** **** 4661
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:21:07.833Z ERROR [payments] order 2133: gateway timeout after 5000ms card=**** **** **** 4633
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:21:08.976Z ERROR [payments] order 3581: gateway timeout after 5000ms card=**** **** **** 6964
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:21:09.972Z ERROR [payments] order 2552: gateway timeout after 5000ms card=**** **** **** 8445
+2026-12-24T10:21:11.110Z ERROR [payments] order 8025: gateway timeout after 5000ms card=**** **** **** 2890
+2026-12-24T10:21:11.934Z INFO [payments] order 6168: charged 291.5 EUR took=128ms
+2026-12-24T10:21:12.429Z ERROR [payments] order 8577: gateway timeout after 5000ms card=**** **** **** 2193
+2026-12-24T10:21:13.573Z INFO [payments] order 6600: charged 30.86 EUR took=92ms
+2026-12-24T10:21:14.096Z ERROR [payments] order 3249: gateway timeout after 5000ms card=**** **** **** 7303
+2026-12-24T10:21:14.694Z INFO [payments] order 8556: charged 150.47 EUR took=180ms
+2026-12-24T10:21:15.094Z ERROR [payments] order 1391: gateway timeout after 5000ms card=**** **** **** 8021
+2026-12-24T10:21:15.836Z ERROR [payments] order 8785: gateway timeout after 5000ms card=**** **** **** 4223
+2026-12-24T10:21:16.998Z ERROR [payments] order 5724: gateway timeout after 5000ms card=**** **** **** 6559
+2026-12-24T10:21:17.701Z ERROR [payments] order 1938: gateway timeout after 5000ms card=**** **** **** 9232
+2026-12-24T10:21:18.229Z INFO [payments] order 4260: charged 180.37 EUR took=117ms
+2026-12-24T10:21:19.095Z INFO [payments] order 7711: charged 216.65 EUR took=166ms
+2026-12-24T10:21:20.291Z INFO [payments] order 9662: charged 283.57 EUR took=129ms
+2026-12-24T10:21:20.904Z INFO [payments] order 8185: charged 78.33 EUR took=208ms
+2026-12-24T10:21:22.080Z ERROR [payments] order 9806: gateway timeout after 5000ms card=**** **** **** 8165
+2026-12-24T10:21:22.864Z ERROR [payments] order 8133: gateway timeout after 5000ms card=**** **** **** 7409
+2026-12-24T10:21:23.269Z ERROR [payments] order 4129: gateway timeout after 5000ms card=**** **** **** 3763
+2026-12-24T10:21:24.179Z ERROR [payments] order 2754: gateway timeout after 5000ms card=**** **** **** 3004
+2026-12-24T10:21:24.766Z INFO [payments] order 4886: charged 369.76 EUR took=191ms
+2026-12-24T10:21:25.947Z ERROR [payments] order 2153: gateway timeout after 5000ms card=**** **** **** 5864
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:21:26.821Z ERROR [payments] order 3288: gateway timeout after 5000ms card=**** **** **** 7367
+2026-12-24T10:21:27.354Z INFO [payments] order 4447: charged 288.83 EUR took=144ms
+2026-12-24T10:21:27.907Z ERROR [payments] order 1883: gateway timeout after 5000ms card=**** **** **** 7267
+2026-12-24T10:21:28.412Z INFO [payments] order 9232: charged 308.9 EUR took=223ms
+2026-12-24T10:21:28.964Z INFO [payments] order 8875: charged 218.05 EUR took=184ms
+2026-12-24T10:21:29.932Z ERROR [payments] order 1406: gateway timeout after 5000ms card=**** **** **** 2027
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:21:30.842Z ERROR [payments] order 2879: gateway timeout after 5000ms card=**** **** **** 6543
+2026-12-24T10:21:31.861Z ERROR [payments] order 7594: gateway timeout after 5000ms card=**** **** **** 1500
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:21:32.802Z INFO [payments] order 7944: charged 262.71 EUR took=191ms
+2026-12-24T10:21:33.808Z INFO [payments] order 9769: charged 346.61 EUR took=244ms
+2026-12-24T10:21:34.250Z ERROR [payments] order 5764: gateway timeout after 5000ms card=**** **** **** 1532
+2026-12-24T10:21:34.718Z ERROR [payments] order 7399: gateway timeout after 5000ms card=**** **** **** 1046
+2026-12-24T10:21:35.527Z ERROR [payments] order 5493: gateway timeout after 5000ms card=**** **** **** 7082
+2026-12-24T10:21:36.727Z ERROR [payments] order 4596: gateway timeout after 5000ms card=**** **** **** 6315
+2026-12-24T10:21:37.228Z INFO [payments] order 8975: charged 26.61 EUR took=187ms
+2026-12-24T10:21:38.103Z ERROR [payments] order 7714: gateway timeout after 5000ms card=**** **** **** 6969
+2026-12-24T10:21:38.688Z ERROR [payments] order 5159: gateway timeout after 5000ms card=**** **** **** 8052
+2026-12-24T10:21:39.839Z INFO [payments] order 1482: charged 342.94 EUR took=175ms
+2026-12-24T10:21:40.352Z INFO [payments] order 9795: charged 109.26 EUR took=160ms
+2026-12-24T10:21:41.297Z ERROR [payments] order 8190: gateway timeout after 5000ms card=**** **** **** 3030
+2026-12-24T10:21:42.472Z ERROR [payments] order 8293: gateway timeout after 5000ms card=**** **** **** 8695
+2026-12-24T10:21:43.091Z ERROR [payments] order 2557: gateway timeout after 5000ms card=**** **** **** 6025
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:21:44.226Z ERROR [payments] order 9676: gateway timeout after 5000ms card=**** **** **** 9791
+2026-12-24T10:21:44.852Z ERROR [payments] order 5104: gateway timeout after 5000ms card=**** **** **** 1121
+2026-12-24T10:21:45.320Z INFO [payments] order 6421: charged 107.76 EUR took=162ms
+2026-12-24T10:21:46.492Z ERROR [payments] order 4446: gateway timeout after 5000ms card=**** **** **** 7678
+2026-12-24T10:21:47.011Z ERROR [payments] order 3683: gateway timeout after 5000ms card=**** **** **** 8485
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:21:47.605Z ERROR [payments] order 6618: gateway timeout after 5000ms card=**** **** **** 1777
+2026-12-24T10:21:48.536Z ERROR [payments] order 6856: gateway timeout after 5000ms card=**** **** **** 2134
+2026-12-24T10:21:49.540Z INFO [payments] order 7982: charged 10.31 EUR took=148ms
+2026-12-24T10:21:49.990Z ERROR [payments] order 4827: gateway timeout after 5000ms card=**** **** **** 8678
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:21:50.793Z ERROR [payments] order 3464: gateway timeout after 5000ms card=**** **** **** 7063
+2026-12-24T10:21:51.486Z ERROR [payments] order 3898: gateway timeout after 5000ms card=**** **** **** 8324
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:21:52.350Z ERROR [payments] order 9191: gateway timeout after 5000ms card=**** **** **** 7756
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:21:53.452Z ERROR [payments] order 5051: gateway timeout after 5000ms card=**** **** **** 7771
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:21:53.955Z INFO [payments] order 5150: charged 133.91 EUR took=203ms
+2026-12-24T10:21:54.468Z ERROR [payments] order 6128: gateway timeout after 5000ms card=**** **** **** 2965
+java.net.SocketTimeoutException: Read timed out
+    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)
+    at com.example.pay.PaymentService.pay(PaymentService.java:64)
+2026-12-24T10:21:55.593Z ERROR [payments] order 5385: gateway timeout after 5000ms card=**** **** **** 3460
+2026-12-24T10:21:56.097Z ERROR [payments] order 9265: gateway timeout after 5000ms card=**** **** **** 6522
+2026-12-24T10:21:56.813Z INFO [payments] order 3524: charged 203.44 EUR took=124ms
+2026-12-24T10:21:57.415Z ERROR [payments] order 4838: gateway timeout after 5000ms card=**** **** **** 8174
+2026-12-24T10:21:58.404Z ERROR [payments] order 5393: gateway timeout after 5000ms card=**** **** **** 6469
+2026-12-24T10:21:59.206Z ERROR [payments] order 9206: gateway timeout after 5000ms card=**** **** **** 7279
+2026-12-24T10:22:00.118Z INFO [payments] order 5380: charged 298.01 EUR took=122ms
+2026-12-24T10:22:02.282Z INFO [payments] order 5675: charged 90.22 EUR took=95ms
+2026-12-24T10:22:08.255Z INFO [payments] order 8189: charged 278.45 EUR took=182ms
+2026-12-24T10:22:13.504Z INFO [payments] order 3476: charged 173.98 EUR took=260ms
+2026-12-24T10:22:16.671Z INFO [payments] order 5582: charged 322.59 EUR took=216ms
+2026-12-24T10:22:20.645Z INFO [payments] order 2048: charged 256.2 EUR took=257ms
+2026-12-24T10:22:23.528Z INFO [payments] order 5279: charged 345.82 EUR took=231ms
+2026-12-24T10:22:29.138Z INFO [payments] order 7497: charged 221.13 EUR took=122ms
+2026-12-24T10:22:33.399Z INFO [payments] order 4531: charged 112.54 EUR took=166ms
+2026-12-24T10:22:36.454Z INFO [payments] order 4644: charged 198.22 EUR took=194ms
+2026-12-24T10:22:40.147Z INFO [payments] order 3357: charged 216.97 EUR took=94ms
+2026-12-24T10:22:42.840Z INFO [payments] order 8462: charged 88.45 EUR took=117ms
+2026-12-24T10:22:46.690Z INFO [payments] order 9026: charged 71.16 EUR took=238ms
+2026-12-24T10:22:49.518Z INFO [payments] order 7038: charged 370.03 EUR took=226ms
+2026-12-24T10:22:54.653Z INFO [payments] order 2867: charged 307.22 EUR took=151ms
+2026-12-24T10:22:59.649Z INFO [payments] order 4434: charged 184.88 EUR took=212ms
+2026-12-24T10:23:02.993Z INFO [payments] order 2261: charged 53.76 EUR took=143ms
+2026-12-24T10:23:06.832Z INFO [payments] order 5117: charged 171.38 EUR took=201ms
+2026-12-24T10:23:09.433Z INFO [payments] order 2734: charged 146.01 EUR took=147ms
+2026-12-24T10:23:13.301Z INFO [payments] order 3257: charged 46.81 EUR took=114ms
+2026-12-24T10:23:19.129Z INFO [payments] order 1430: charged 371.23 EUR took=237ms
+2026-12-24T10:23:21.302Z INFO [payments] order 2918: charged 286.58 EUR took=176ms
+2026-12-24T10:23:23.526Z INFO [payments] order 7646: charged 96.13 EUR took=117ms
+2026-12-24T10:23:28.822Z INFO [payments] order 7410: charged 11.06 EUR took=198ms
+2026-12-24T10:23:32.683Z INFO [payments] order 1175: charged 234.97 EUR took=106ms
+2026-12-24T10:23:35.726Z INFO [payments] order 8906: charged 199.22 EUR took=187ms
+2026-12-24T10:23:40.738Z INFO [payments] order 3403: charged 19.56 EUR took=214ms
+2026-12-24T10:23:45.501Z INFO [payments] order 2368: charged 268.25 EUR took=212ms
+2026-12-24T10:23:49.736Z INFO [payments] order 1486: charged 206.72 EUR took=124ms
+2026-12-24T10:23:53.175Z INFO [payments] order 7575: charged 316.81 EUR took=136ms
+2026-12-24T10:23:58.661Z INFO [payments] order 4380: charged 396.76 EUR took=226ms
+2026-12-24T10:24:02.838Z INFO [payments] order 6090: charged 211.58 EUR took=200ms
+2026-12-24T10:24:06.248Z INFO [payments] order 7370: charged 335.02 EUR took=240ms
+2026-12-24T10:24:10.357Z INFO [payments] order 5980: charged 372.23 EUR took=94ms
+2026-12-24T10:24:15.132Z INFO [payments] order 7636: charged 250.82 EUR took=108ms
+2026-12-24T10:24:17.236Z INFO [payments] order 1972: charged 51.05 EUR took=102ms
+2026-12-24T10:24:20.307Z INFO [payments] order 1461: charged 335.42 EUR took=85ms
+2026-12-24T10:24:25.417Z INFO [payments] order 8222: charged 107.64 EUR took=106ms
+2026-12-24T10:24:30.829Z INFO [payments] order 9845: charged 30.01 EUR took=197ms
+2026-12-24T10:24:33.160Z INFO [payments] order 1015: charged 350.78 EUR took=228ms
+2026-12-24T10:24:36.259Z INFO [payments] order 6160: charged 123.61 EUR took=201ms
+2026-12-24T10:24:38.276Z INFO [payments] order 1936: charged 294.03 EUR took=109ms
+2026-12-24T10:24:43.114Z INFO [payments] order 2518: charged 316.54 EUR took=99ms
+2026-12-24T10:24:45.451Z INFO [payments] order 3249: charged 225.19 EUR took=140ms
+2026-12-24T10:24:47.739Z INFO [payments] order 2266: charged 157.25 EUR took=171ms
+2026-12-24T10:24:50.358Z INFO [payments] order 3391: charged 382.12 EUR took=210ms
+2026-12-24T10:24:53.582Z INFO [payments] order 6153: charged 205.77 EUR took=249ms
+2026-12-24T10:24:58.278Z INFO [payments] order 1743: charged 139.94 EUR took=219ms
+2026-12-24T10:25:00.597Z INFO [payments] order 3791: charged 114.6 EUR took=210ms
+2026-12-24T10:25:04.303Z INFO [payments] order 7893: charged 32.58 EUR took=238ms
+2026-12-24T10:25:07.758Z INFO [payments] order 9126: charged 86.49 EUR took=149ms
+2026-12-24T10:25:12.833Z INFO [payments] order 7139: charged 233.58 EUR took=171ms
+2026-12-24T10:25:14.864Z INFO [payments] order 2907: charged 246.19 EUR took=111ms
+2026-12-24T10:25:20.718Z INFO [payments] order 3888: charged 215.45 EUR took=121ms
+2026-12-24T10:25:24.594Z INFO [payments] order 8593: charged 35.7 EUR took=176ms
+2026-12-24T10:25:29.121Z INFO [payments] order 3833: charged 383.97 EUR took=198ms
+2026-12-24T10:25:34.651Z INFO [payments] order 6073: charged 151.09 EUR took=138ms
+2026-12-24T10:25:36.865Z INFO [payments] order 4658: charged 307.95 EUR took=115ms
+2026-12-24T10:25:40.541Z INFO [payments] order 4308: charged 28.38 EUR took=218ms
+2026-12-24T10:25:43.403Z INFO [payments] order 8518: charged 47.6 EUR took=95ms
+2026-12-24T10:25:48.315Z INFO [payments] order 1627: charged 323.69 EUR took=256ms
+2026-12-24T10:25:51.883Z INFO [payments] order 4621: charged 160.53 EUR took=102ms
+2026-12-24T10:25:54.713Z INFO [payments] order 2954: charged 235.36 EUR took=213ms
+2026-12-24T10:25:59.915Z INFO [payments] order 9211: charged 212.6 EUR took=209ms
+2026-12-24T10:26:03.390Z INFO [payments] order 2473: charged 232.54 EUR took=158ms
+2026-12-24T10:26:05.700Z INFO [payments] order 4862: charged 101.74 EUR took=178ms
+2026-12-24T10:26:07.805Z INFO [payments] order 8989: charged 14.8 EUR took=97ms
+2026-12-24T10:26:12.850Z INFO [payments] order 9778: charged 276.05 EUR took=125ms
+2026-12-24T10:26:18.469Z INFO [payments] order 6125: charged 105.47 EUR took=97ms
+2026-12-24T10:26:21.592Z INFO [payments] order 4171: charged 175.82 EUR took=167ms
+2026-12-24T10:26:24.150Z INFO [payments] order 1500: charged 150.77 EUR took=219ms
+2026-12-24T10:26:28.500Z INFO [payments] order 1650: charged 157.12 EUR took=101ms
+2026-12-24T10:26:31.645Z INFO [payments] order 3922: charged 355.06 EUR took=215ms
+2026-12-24T10:26:33.901Z INFO [payments] order 9060: charged 364.78 EUR took=108ms
+2026-12-24T10:26:39.654Z INFO [payments] order 8889: charged 241.43 EUR took=99ms
+2026-12-24T10:26:43.613Z INFO [payments] order 2608: charged 38.73 EUR took=161ms
+2026-12-24T10:26:45.739Z INFO [payments] order 5721: charged 279.68 EUR took=89ms
+2026-12-24T10:26:49.376Z INFO [payments] order 7578: charged 220.01 EUR took=194ms
+2026-12-24T10:26:54.968Z INFO [payments] order 7461: charged 388.99 EUR took=247ms
+2026-12-24T10:27:00.728Z INFO [payments] order 5080: charged 221.48 EUR took=216ms
+2026-12-24T10:27:02.871Z INFO [payments] order 1889: charged 275.68 EUR took=128ms
+2026-12-24T10:27:05.982Z INFO [payments] order 9985: charged 20.06 EUR took=227ms
+2026-12-24T10:27:08.229Z INFO [payments] order 4929: charged 153.14 EUR took=184ms
+2026-12-24T10:27:13.817Z INFO [payments] order 2203: charged 67.9 EUR took=83ms
+2026-12-24T10:27:19.340Z INFO [payments] order 1183: charged 24.7 EUR took=241ms
+2026-12-24T10:27:21.486Z INFO [payments] order 8021: charged 385.07 EUR took=112ms
+2026-12-24T10:27:24.131Z INFO [payments] order 2436: charged 361.9 EUR took=103ms
+2026-12-24T10:27:27.274Z INFO [payments] order 7299: charged 180.9 EUR took=113ms
+2026-12-24T10:27:30.163Z INFO [payments] order 6384: charged 59.87 EUR took=221ms
+2026-12-24T10:27:35.443Z INFO [payments] order 2520: charged 389.81 EUR took=208ms
+2026-12-24T10:27:37.510Z INFO [payments] order 9367: charged 64.73 EUR took=163ms
+2026-12-24T10:27:42.858Z INFO [payments] order 2144: charged 145.85 EUR took=147ms
+2026-12-24T10:27:46.339Z INFO [payments] order 1376: charged 229.79 EUR took=193ms
+2026-12-24T10:27:48.993Z INFO [payments] order 3806: charged 306.31 EUR took=170ms
+2026-12-24T10:27:54.625Z INFO [payments] order 9537: charged 43.0 EUR took=208ms
+2026-12-24T10:28:00.538Z INFO [payments] order 6949: charged 254.72 EUR took=157ms
+2026-12-24T10:28:02.933Z INFO [payments] order 7024: charged 388.17 EUR took=218ms
+2026-12-24T10:28:05.814Z INFO [payments] order 2826: charged 347.89 EUR took=202ms
+2026-12-24T10:28:10.873Z INFO [payments] order 5548: charged 115.87 EUR took=106ms
+2026-12-24T10:28:15.608Z INFO [payments] order 7731: charged 393.35 EUR took=145ms
+2026-12-24T10:28:20.224Z INFO [payments] order 2979: charged 335.59 EUR took=96ms
+2026-12-24T10:28:26.047Z INFO [payments] order 3255: charged 338.42 EUR took=214ms
+2026-12-24T10:28:31.653Z INFO [payments] order 6869: charged 356.45 EUR took=82ms
+2026-12-24T10:28:36.835Z INFO [payments] order 9613: charged 46.39 EUR took=222ms
+2026-12-24T10:28:39.951Z INFO [payments] order 8220: charged 191.02 EUR took=110ms
+2026-12-24T10:28:43.907Z INFO [payments] order 3598: charged 366.59 EUR took=159ms
+2026-12-24T10:28:49.806Z INFO [payments] order 9700: charged 316.42 EUR took=239ms
+2026-12-24T10:28:55.247Z INFO [payments] order 4701: charged 122.56 EUR took=251ms
+2026-12-24T10:28:59.442Z INFO [payments] order 1413: charged 175.85 EUR took=204ms
+2026-12-24T10:29:04.453Z INFO [payments] order 5910: charged 380.59 EUR took=135ms
+2026-12-24T10:29:08.589Z INFO [payments] order 5602: charged 243.66 EUR took=242ms
+2026-12-24T10:29:12.692Z INFO [payments] order 7973: charged 89.77 EUR took=104ms
+2026-12-24T10:29:17.187Z INFO [payments] order 4956: charged 243.35 EUR took=151ms
+2026-12-24T10:29:22.479Z INFO [payments] order 1471: charged 172.31 EUR took=156ms
+2026-12-24T10:29:28.153Z INFO [payments] order 4467: charged 328.71 EUR took=127ms
+2026-12-24T10:29:31.964Z INFO [payments] order 3358: charged 25.31 EUR took=113ms
+2026-12-24T10:29:36.544Z INFO [payments] order 3875: charged 32.53 EUR took=195ms
+2026-12-24T10:29:39.073Z INFO [payments] order 7917: charged 94.36 EUR took=229ms
+2026-12-24T10:29:42.197Z INFO [payments] order 3292: charged 288.81 EUR took=176ms
+2026-12-24T10:29:45.987Z INFO [payments] order 1534: charged 335.19 EUR took=200ms
+2026-12-24T10:29:49.486Z INFO [payments] order 8506: charged 291.12 EUR took=91ms
+2026-12-24T10:29:55.089Z INFO [payments] order 5120: charged 133.27 EUR took=186ms
+2026-12-24T10:30:00.485Z INFO [payments] order 7154: charged 98.78 EUR took=247ms

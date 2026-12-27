@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Logsy works</title>
+<link rel="stylesheet" href="../user-guide/guide.css">
+<link rel="icon" href="../user-guide/images/logsy-32.png">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<nav class="tasks"><a href="index.html">How Logsy works</a></nav>
+<main id="content" tabindex="-1">
+<svg class="signal" aria-hidden="true" viewBox="0 0 280 88">
+  <g id="streams">
+    <path d="M0 4C88 4 92 44 166 44M0 12C88 12 95 44 166 44M0 20C88 20 98 44 166 44M0 28C92 28 113 44 166 44M0 36C92 36 123 44 166 44"/>
+  </g>
+  <use href="#streams" transform="translate(0 88) scale(1 -1)"/>
+  <path class="trace" d="M0 44H193L204 31 213 59 225 9 237 70 249 37 255 44H280"/>
+  <circle cx="166" cy="44" r="5"/>
+</svg>
+<h1>How Logsy works</h1>
+<p class="lead">Explore the engine, log formats, benchmarks and privacy.</p>
+
+<div class="cards topics">
+  <a href="architecture.html"><svg aria-hidden="true" viewBox="0 0 100 64"><path d="M12 41L50 58 88 41M12 30L50 47 88 30"/><path class="trace" d="M12 19L50 3 88 19 50 36Z"/></svg><strong>Architecture</strong><span>Ten crates, five layers. Follow a file from disk to screen.</span></a>
+  <a href="parser-profiles.html"><svg aria-hidden="true" viewBox="0 0 100 64"><path d="M24 10H13V55H24M76 10H87V55H76M32 20H54M32 44H68"/><path class="trace" d="M32 32H42M52 32H68"/></svg><strong>Parser profiles</strong><span>Teach Logsy a format with TOML. Look up every key and directive.</span></a>
+  <a href="performance.html"><svg aria-hidden="true" viewBox="0 0 100 64"><path d="M12 54H88M20 44V33M32 44V25M44 44V35M68 44V22M80 44V31"/><path class="trace" d="M56 44V9"/></svg><strong>Performance</strong><span>Compare search speed, memory and frame times with targets.</span></a>
+  <a href="security.html"><svg aria-hidden="true" viewBox="0 0 100 64"><path d="M50 5L78 15V30Q78 47 50 60Q22 47 22 30V15Z"/><path class="trace" d="M39 31L47 39 63 22"/></svg><strong>Security and privacy</strong><span>Read-only, offline, no telemetry. See what reaches disk.</span></a>
+</div>
+
+<p><a href="../user-guide/index.html">Browse step-by-step tasks in the user guide</a></p>
+</main>
+<script src="../user-guide/nav.js"></script>
+</body>
+</html>
