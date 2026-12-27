@@ -193,6 +193,7 @@ th { background: var(--sidebar); font-weight: 600; }
 td:first-child { font-weight: 600; }
 td code { white-space: pre-wrap; }
 tr:hover td { background: var(--hover); }
+@container (width >= 38rem) { .terms td:first-child { width: 11rem; overflow-wrap: normal; } }
 @container (width < 38rem) {
   .stackable, .stackable tbody, .stackable tr { display: block; }
   .stackable tr:has(th) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }

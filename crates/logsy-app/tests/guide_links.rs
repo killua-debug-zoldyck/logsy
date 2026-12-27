@@ -1,6 +1,7 @@
-//! The pages of the user guide hold together: every link and picture of a
-//! page names a file of the guide, every page is in the list of tasks that
-//! `nav.js` draws, and every task there is a page.
+//! The pages of the user guide and of the technical reference hold together:
+//! every link and picture of a page names a file of the docs, every page is in
+//! the list that `nav.js` draws for its section, and every entry there is a
+//! page.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -13,9 +14,18 @@ fn guide() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../docs/user-guide")
 }
 
+fn reference() -> PathBuf {
+    guide().join("../how-it-works")
+}
+
 /// The file names of the guide's pages.
 fn pages() -> Vec<String> {
-    let mut pages: Vec<String> = must(fs::read_dir(guide()))
+    pages_in(&guide())
+}
+
+/// The file names of the HTML pages in `folder`.
+fn pages_in(folder: &Path) -> Vec<String> {
+    let mut pages: Vec<String> = must(fs::read_dir(folder))
         .filter_map(Result::ok)
         .map(|entry| entry.file_name().to_string_lossy().into_owned())
         .filter(|name| name.ends_with(".html"))
@@ -65,15 +75,15 @@ fn every_link_and_picture_names_a_file_of_the_guide() {
     }
 }
 
-#[test]
-fn the_list_of_tasks_has_every_page_once() {
+/// The pages that `nav.js` lists in its array `name`, sorted, each once.
+fn listed(name: &str) -> Vec<String> {
     let nav = must(fs::read_to_string(guide().join("nav.js")));
     let start = nav
-        .find("const GUIDE_TASKS")
-        .unwrap_or_else(|| panic!("no GUIDE_TASKS"));
-    let tasks = &nav[start..];
-    let tasks = &tasks[..tasks.find("];").unwrap_or(tasks.len())];
-    let mut listed: Vec<String> = tasks
+        .find(&format!("const {name}"))
+        .unwrap_or_else(|| panic!("no {name}"));
+    let list = &nav[start..];
+    let list = &list[..list.find("];").unwrap_or(list.len())];
+    let mut listed: Vec<String> = list
         .split('"')
         .filter(|part| part.ends_with(".html"))
         .map(str::to_owned)
@@ -81,8 +91,43 @@ fn the_list_of_tasks_has_every_page_once() {
     listed.sort();
     let before = listed.len();
     listed.dedup();
-    assert_eq!(listed.len(), before, "a page is listed twice");
-    assert_eq!(listed, pages());
+    assert_eq!(listed.len(), before, "{name}: a page is listed twice");
+    listed
+}
+
+#[test]
+fn the_list_of_tasks_has_every_page_once() {
+    assert_eq!(listed("GUIDE_TASKS"), pages());
+}
+
+#[test]
+fn the_reference_list_has_every_page_once() {
+    assert_eq!(listed("REFERENCE"), pages_in(&reference()));
+}
+
+#[test]
+fn every_link_of_the_reference_names_a_file_of_the_docs() {
+    let pages = pages_in(&reference());
+    assert!(pages.len() > 4, "{pages:?}");
+    for page in &pages {
+        let text = must(fs::read_to_string(reference().join(page)));
+        let targets = values(&text, "href")
+            .into_iter()
+            .chain(values(&text, "src"));
+        for target in targets.filter(|target| !is_outside(target)) {
+            let file = target.split('#').next().unwrap_or(target);
+            if file.is_empty() {
+                continue;
+            }
+            assert!(
+                reference().join(Path::new(file)).is_file(),
+                "{page}: {target} is not a file of the docs"
+            );
+        }
+        for shared in ["guide.css", "nav.js"] {
+            assert!(text.contains(shared), "{page} does not use {shared}");
+        }
+    }
 }
 
 #[test]

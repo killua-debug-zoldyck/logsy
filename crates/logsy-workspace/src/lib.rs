@@ -45,24 +45,27 @@
 //!
 //! A [`SearchProfile`] (ADR 0013) is a reusable search: named include
 //! and exclude patterns with their options, in a versioned text format
-//! (`docs/search-profiles.md`). It is validated by compiling it exactly as a
-//! live query, exported to new files only, imported from a file and saved in
-//! a workspace, all without any network access.
+//! (`docs/how-it-works/file-formats.html`, "Search profiles"). It is
+//! validated by compiling it exactly as a live query, exported to new files
+//! only, imported from a file and saved in a workspace, all without any
+//! network access.
 //!
 //! # Highlight rules
 //!
-//! [`HighlightRules`] (`docs/highlight-rules.md`) are ordered patterns
-//! that make parts of a line stand out, each with a [`HighlightStyle`]: a
-//! semantic name with a cue other than colour, never a colour.
+//! [`HighlightRules`] (`docs/how-it-works/file-formats.html`, "Highlight
+//! rules") are ordered patterns that make parts of a line stand out, each
+//! with a [`HighlightStyle`]: a semantic name with a cue other than colour,
+//! never a colour.
 //! `logsy_search::Highlighter` finds the parts.
 //!
 //! # Chart configurations and parser profiles
 //!
 //! A [`ChartConfiguration`] (ADR 0014) is a metric definition with its
 //! aggregation settings, in a versioned text format
-//! (`docs/chart-configurations.md`). It restores to the identical definition
-//! or is refused; no setting is ever filled in. A [`SavedParserProfile`]
-//! keeps a parser profile as the text it was written in.
+//! (`docs/how-it-works/file-formats.html`, "Chart configurations"). It
+//! restores to the identical definition or is refused; no setting is ever
+//! filled in. A [`SavedParserProfile`] keeps a parser profile as the text it
+//! was written in.
 //!
 //! This crate depends on `logsy-model`, `logsy-io` (to read records through
 //! read-only readers), `logsy-index` (to redact line by line), `logsy-search`, `logsy-analytics` and `logsy-parser`

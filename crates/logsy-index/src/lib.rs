@@ -18,7 +18,7 @@
 //! # Lines
 //!
 //! A physical line ends with LF, CRLF or the end of the source (see
-//! `docs/glossary.md`); a lone CR is content. Line spans exclude the
+//! `docs/how-it-works/glossary.html`); a lone CR is content. Line spans exclude the
 //! terminator. Terminators are code units of the source's encoding, which
 //! the caller resolves with `logsy_io::detect_source_encoding` and passes to
 //! [`LineIndex::new`] and the [`LineScanner`] methods: in UTF-8 LF is the byte

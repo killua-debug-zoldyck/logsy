@@ -3,7 +3,7 @@
 //! This crate defines how Logsy identifies original evidence: which
 //! [source](SourceId), which [file generation](FileGeneration) of that source,
 //! and which [byte span](ByteSpan) within that generation. Together these form
-//! [`Provenance`]. Terms follow `docs/glossary.md`. A logical event (one log
+//! [`Provenance`]. Terms follow `docs/how-it-works/glossary.html`. A logical event (one log
 //! record, possibly several physical lines) is an [`EventRef`]: the
 //! provenance of its full byte span and its [`LineRange`].
 //!
