@@ -1,12 +1,13 @@
 use std::ops::Range;
 
-use eframe::egui::{Align2, FontId, Painter, Rect, Shape, Stroke, StrokeKind, pos2, vec2};
+use eframe::egui::{Align2, FontId, Painter, Rect, StrokeKind, pos2, vec2};
 
 use logsy_workspace::HighlightStyle;
 
 use super::highlight_look::draw_cue;
 use super::level_look::Emphasis;
 use super::row_layout::{RowLayout, selected_text, text_origin};
+use crate::ui::icons::paint_ribbon;
 use crate::ui::{Palette, sizes};
 use crate::{Row, Selection};
 
@@ -99,7 +100,8 @@ pub(super) fn draw_row(
         },
     );
     if *is_bookmarked {
-        draw_bookmark(painter, look, place.min.x, number_middle);
+        let row = place.height() / layout.row_count().max(1) as f32;
+        draw_bookmark(painter, look, place.min.x, number_middle, row);
     }
     let on_screen = |span: Rect| in_place(span.translate(origin.to_vec2()), place, &layout);
     let mut selected_spans = Vec::new();
@@ -201,29 +203,13 @@ fn in_place(span: Rect, place: Rect, layout: &RowLayout) -> Rect {
     Rect::from_x_y_ranges(span.x_range(), top..=bottom)
 }
 
-/// Draws the sign of a bookmark at the left of the line's number: a ribbon, so
-/// that its shape tells it and not its colour.
-fn draw_bookmark(painter: &Painter, look: &RowLook<'_>, place_left: f32, middle: f32) {
-    let [width, height] = sizes::BOOKMARK;
+/// Draws the sign of a bookmark in its own lane at the left of the line's
+/// number, no higher than a row of the log.
+fn draw_bookmark(painter: &Painter, look: &RowLook<'_>, place_left: f32, middle: f32, row: f32) {
+    let height = sizes::BOOKMARK[1].min(row);
     // Clear of the line that shows the focus.
-    let left = place_left + sizes::SPACE;
-    let top = middle - height / 2.0;
-    let (middle, right) = (left + width / 2.0, left + width);
-    let (notch, bottom) = (top + height - width / 2.0, top + height);
-    // Two convex halves; the notch would make a single one hollow.
-    for outer in [left, right] {
-        let half = vec![
-            pos2(outer, top),
-            pos2(middle, top),
-            pos2(middle, notch),
-            pos2(outer, bottom),
-        ];
-        painter.add(Shape::convex_polygon(
-            half,
-            look.palette.accent,
-            Stroke::NONE,
-        ));
-    }
+    let top_left = pos2(place_left + sizes::SPACE, middle - height / 2.0);
+    paint_ribbon(painter, top_left, height, look.palette.accent);
 }
 
 /// Draws the place of a line that is being read.

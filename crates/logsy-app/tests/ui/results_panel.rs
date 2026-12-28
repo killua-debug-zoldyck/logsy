@@ -147,5 +147,15 @@ fn an_empty_tab_says_what_it_lists() {
             .contains("The records behind part of a chart are listed here")
     );
     click_on(&mut window, "Matches", 0);
-    assert!(window.text().contains("Enter in the search field searches"));
+    let text = window.text();
+    for said in [
+        "Enter",
+        "Search the file that is shown",
+        "F3",
+        "Next match",
+        "Shift + F3",
+        "Previous match",
+    ] {
+        assert!(text.contains(said), "{said:?} is not in {text}");
+    }
 }

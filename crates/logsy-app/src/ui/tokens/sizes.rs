@@ -46,10 +46,14 @@ pub const LIST_STATE: f32 = 150.0;
 pub const WELCOME_LIST: f32 = 640.0;
 /// The most room above the welcome screen's column.
 pub const WELCOME_TOP: f32 = 96.0;
+/// The room between things that belong together, across and down.
+pub const GAP: f32 = 8.0;
+/// The room between groups of things, and around a part.
+pub const GROUP_GAP: f32 = 12.0;
 /// The room between the things in a dialog, across and down.
-pub const DIALOG_GAP: f32 = 8.0;
+pub const DIALOG_GAP: f32 = GAP;
 /// The room around each part of a dialog: its header, body and footer.
-pub const DIALOG_PAD: f32 = 12.0;
+pub const DIALOG_PAD: f32 = GROUP_GAP;
 /// The title of a dialog: Semibold, well above the 13 of its fields.
 pub const DIALOG_TITLE: f32 = 18.0;
 /// A window at least this high gives dialogs their roomy padding; a
@@ -67,8 +71,9 @@ pub const WORDMARK: f32 = 32.0;
 /// Least width of the buttons of the welcome screen, so that what is beside
 /// them starts at the same place.
 pub const WELCOME_BUTTON: f32 = 140.0;
-/// Size of the sign of a bookmark beside a line number.
-pub const BOOKMARK: [f32; 2] = [6.0, 11.0];
+/// Size of the sign of a bookmark beside a line number: as tall as a line
+/// of the default log text, so that it is seen at a glance.
+pub const BOOKMARK: [f32; 2] = [8.0, 14.0];
 /// Width of the field for what is searched.
 pub const SEARCH_FIELD: f32 = 300.0;
 /// Width of the field for a path.

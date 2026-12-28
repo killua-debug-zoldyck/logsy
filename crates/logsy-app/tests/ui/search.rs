@@ -11,7 +11,7 @@ use logsy_search::{ResultCap, SearchConfig};
 use crate::live::{append, wait_for};
 use crate::log_window::{Window, key, key_with, press, wheel};
 use crate::support::{must, rotate, texts};
-use crate::tabs::click_on;
+use crate::tabs::{click_named, click_on};
 
 const CTRL: Modifiers = Modifiers::CTRL;
 const SHIFT: Modifiers = Modifiers::SHIFT;
@@ -152,9 +152,9 @@ fn enter_and_f3_go_on_and_back() {
         assert_eq!(current(&window), Some(line));
         assert_says(&mut window, says);
     }
-    click_on(&mut window, "Next", 0);
+    click_named(&mut window, "Next match");
     assert_eq!(current(&window), Some(20));
-    click_on(&mut window, "Previous", 0);
+    click_named(&mut window, "Previous match");
     assert_eq!(current(&window), Some(10));
 }
 
@@ -475,10 +475,25 @@ fn a_running_search_shows_its_progress_and_stops() {
     let mut contents = b"a hit\n".to_vec();
     contents.extend(b"line\n".repeat(4_000_000));
     let mut window = window_with(limits, &contents);
+    window.ctx.enable_accesskit();
+    // Search and Stop take one slot, so that nothing beside it moves.
+    let slot = |window: &mut Window, name: &str| {
+        let tree = crate::accessible::Tree::of(&window.send(Vec::new()));
+        let buttons = tree.all(Role::Button);
+        let button = buttons
+            .iter()
+            .find(|node| crate::accessible::name(node) == name);
+        button
+            .and_then(|node| node.bounds())
+            .map(|bounds| bounds.x1 - bounds.x0)
+    };
+    let search_width = slot(&mut window, "Search");
     enter(&mut window, "hit");
     window.send(vec![key(Key::Enter)]);
     wait_for(&mut window, "1 match so far");
     wait_for(&mut window, "Searching, ");
+    assert!(search_width.is_some());
+    assert_eq!(slot(&mut window, "Stop"), search_width);
     let place = |window: &mut Window, text: &str| {
         let drawn = texts(&window.send(Vec::new()));
         let found = drawn.iter().find(|(_, drawn)| drawn == text);
