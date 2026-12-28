@@ -64,7 +64,9 @@ pub enum ExportOutcome {
 /// The folder must not exist: an export never overwrites a file or folder.
 /// It receives two new files:
 ///
-/// - the records, one after the other in selection order. For
+/// - the records in selection order, each after a line feed (in its
+///   source's encoding) that ends the one before, so that a reader sees one
+///   record per line or block. For
 ///   [`EvidenceContent::UnredactedRaw`] this is `records.raw`, each record's
 ///   bytes exactly as in its source (any encoding, terminators between its
 ///   lines included). For [`EvidenceContent::Redacted`] it is
@@ -156,6 +158,11 @@ impl Output {
         cancel: &CancellationToken,
     ) -> Result<bool, ExportError> {
         let source = find_source(sources, index, event)?;
+        let encoding = source.encoding.encoding;
+        if index > 0 {
+            // Outside every record's `export_span`, which stays byte-exact.
+            self.records.write(&encode(encoding, "\n"))?;
+        }
         let (start, redactions_before) = (self.records.len(), self.redactions);
         let completed = match content {
             EvidenceContent::UnredactedRaw => {
@@ -165,7 +172,6 @@ impl Output {
                 })?
             }
             EvidenceContent::Redacted(rules) => {
-                let encoding = source.encoding.encoding;
                 let end = redact_record(source, index, event, rules, cancel, &mut |piece| {
                     match piece {
                         Piece::Kept(bytes) => self.records.write(bytes)?,

@@ -42,6 +42,31 @@ fn a_utf_16_source_stays_utf_16_with_the_replacement_in_its_encoding() {
 }
 
 #[test]
+fn records_of_a_utf_16_source_are_ended_by_a_utf_16_line_feed() {
+    for big_endian in [false, true] {
+        let mut bytes = utf16("\u{feff}", big_endian);
+        bytes.extend(utf16("user=Zoë 🔑 ok\r\nuser=Zoë again\r\n", big_endian));
+        let source = Source::new(&bytes);
+        let rules = rules(vec![literal("Zoë", "[名]")]);
+        // The mark, then 14 code units, then the line break.
+        let (first_end, second_start) = (2 + 28, 2 + 28 + 4);
+
+        must(source.export(
+            &[
+                record(2, first_end, 1, 1),
+                record(second_start, bytes.len() - 4, 2, 1),
+            ],
+            &rules,
+        ));
+
+        assert_eq!(
+            source.exported("records.redacted"),
+            utf16("user=[名] 🔑 ok\nuser=[名] again", big_endian)
+        );
+    }
+}
+
+#[test]
 fn bytes_that_are_not_text_are_copied_exactly_around_a_redaction() {
     let source = Source::new(b"\xff\xfe\x00 pin=1234 \xc3(\xff\nrest\n");
     let end = 18;

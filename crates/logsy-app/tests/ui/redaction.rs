@@ -108,7 +108,7 @@ fn the_preview_lists_each_span_and_the_redacted_export_holds_no_secret() {
     let records = destination.join("records.redacted");
     assert_eq!(
         fs::read_to_string(&records).ok().as_deref(),
-        Some("user=alice password=[REDACTED]again [REDACTED] here")
+        Some("user=alice password=[REDACTED]\nagain [REDACTED] here")
     );
     for file in fs::read_dir(&destination).into_iter().flatten().flatten() {
         let bytes = fs::read(file.path()).unwrap_or_default();

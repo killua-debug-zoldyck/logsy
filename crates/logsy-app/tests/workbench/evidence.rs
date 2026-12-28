@@ -78,7 +78,7 @@ fn bookmarked_lines_are_exported_raw_byte_for_byte_in_list_order() {
     );
 
     let (destination, stage) = export(&mut bench, "evidence");
-    let expected = format!("{}{}", line_of(1).1, line_of(3).1);
+    let expected = format!("{}\n{}", line_of(1).1, line_of(3).1);
     assert_eq!(
         stage,
         EvidenceStage::Exported {
@@ -254,7 +254,7 @@ fn only_the_current_bookmarks_of_several_files_are_exported() {
         "{stage:?}"
     );
     let records = must(fs::read_to_string(destination.join("records.raw")));
-    assert_eq!(records, "second, a bit longerother two");
+    assert_eq!(records, "second, a bit longer\nother two");
 }
 
 #[test]

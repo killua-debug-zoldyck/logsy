@@ -35,7 +35,8 @@ fn records_are_copied_byte_for_byte_with_their_provenance() {
         },
     ];
     // The ERROR record with its stack trace (lines 2–3), then a span of
-    // the binary source, then the first record.
+    // the binary source, then the first record, each after a line feed
+    // that ends the one before it.
     let records = [
         event(1, 0, (23, 66), (2, 2)),
         event(7, 2, (4, 8), (1, 1)),
@@ -55,11 +56,11 @@ fn records_are_copied_byte_for_byte_with_their_provenance() {
     let ExportOutcome::Completed(summary) = outcome else {
         panic!("{outcome:?}");
     };
-    assert_eq!((summary.records, summary.bytes), (3, 43 + 4 + 21));
+    assert_eq!((summary.records, summary.bytes), (3, 43 + 1 + 4 + 1 + 21));
 
     let exported = must(std::fs::read(target.join("records.raw")), "read records");
     let mut expected = APP[23..66].to_vec();
-    expected.extend_from_slice(b"\xff\xfe\x00t");
+    expected.extend_from_slice(b"\n\xff\xfe\x00t\n");
     expected.extend_from_slice(&APP[0..21]);
     assert_eq!(exported, expected);
 
@@ -70,9 +71,9 @@ fn records_are_copied_byte_for_byte_with_their_provenance() {
         format!(
             "{{\"format\":\"logsy-evidence\",\"version\":2,\"redacted\":false,\"records_file\":\"records.raw\"}}\n\
              {{\"record\":0,\"source\":1,\"path\":{app_path},\"generation\":0,\"span\":{{\"start\":23,\"end\":66}},\"lines\":{{\"first\":2,\"count\":2}},\"export_span\":{{\"start\":0,\"end\":43}}}}\n\
-             {{\"record\":1,\"source\":7,\"path\":{raw_path},\"generation\":2,\"span\":{{\"start\":4,\"end\":8}},\"lines\":{{\"first\":1,\"count\":1}},\"export_span\":{{\"start\":43,\"end\":47}}}}\n\
-             {{\"record\":2,\"source\":1,\"path\":{app_path},\"generation\":0,\"span\":{{\"start\":0,\"end\":21}},\"lines\":{{\"first\":1,\"count\":1}},\"export_span\":{{\"start\":47,\"end\":68}}}}\n\
-             {{\"complete\":true,\"records\":3,\"bytes\":68}}\n"
+             {{\"record\":1,\"source\":7,\"path\":{raw_path},\"generation\":2,\"span\":{{\"start\":4,\"end\":8}},\"lines\":{{\"first\":1,\"count\":1}},\"export_span\":{{\"start\":44,\"end\":48}}}}\n\
+             {{\"record\":2,\"source\":1,\"path\":{app_path},\"generation\":0,\"span\":{{\"start\":0,\"end\":21}},\"lines\":{{\"first\":1,\"count\":1}},\"export_span\":{{\"start\":49,\"end\":70}}}}\n\
+             {{\"complete\":true,\"records\":3,\"bytes\":70}}\n"
         )
     );
 

@@ -155,7 +155,7 @@ fn the_preview_lists_the_spans_that_the_export_replaces_and_no_secret_is_written
     assert!(!destination.join("records.raw").exists());
     assert_eq!(
         must(fs::read_to_string(&records_file)),
-        "user=alice password=[REDACTED] ok[REDACTED] and x[REDACTED]y"
+        "user=alice password=[REDACTED] ok\n[REDACTED] and x[REDACTED]y"
     );
     for needle in [SECRET, "hunter", "ter2", "unter2"] {
         assert!(!is_in_any_file(&destination, needle.as_bytes()), "{needle}");

@@ -6,7 +6,7 @@ Investigation workspace for Logsy.
 
 `export_evidence` writes the selected records (`logsy_model::EventRef`s) of open sources (`EvidenceSource`: a read-only `logsy_io::PositionedReader`, its encoding, its `SourceId` and the `FileGeneration` it is open on) into a **new** folder. Whether they are redacted is a required argument (`EvidenceContent`):
 
-- `records.raw` (`UnredactedRaw`): each record's bytes, exactly as in its source, in selection order; or `records.redacted` (`Redacted`): the same with every match of the rules replaced;
+- `records.raw` (`UnredactedRaw`): each record's bytes, exactly as in its source, in selection order, with a line feed between records; or `records.redacted` (`Redacted`): the same with every match of the rules replaced;
 - `manifest.jsonl`: JSON Lines with a header, one line per record (source, path, generation, byte span, lines, and its `export_span` in `records.raw`) and a completion line written last, after the records are synced to disk.
 
 An existing destination is refused (`ExportError::DestinationExists`), and sources are only ever read. Records of another generation, of an unknown source, or no longer fully in their source stop the export with a typed `ExportError`; a stopped or cancelled export has no completion line and is never deleted. The format is recorded in [ADR 0009](../../docs/decisions.md).
