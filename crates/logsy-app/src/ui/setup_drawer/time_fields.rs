@@ -32,7 +32,7 @@ pub(super) fn draw_time_fields(
     let mut entered = false;
     let time = ui.vertical(|ui| {
     ui.separator();
-    ui.label(RichText::new("Time").strong());
+    ui.label(RichText::new("Time").heading());
     let mut field = |ui: &mut Ui, text: &mut String, id: &str, hint: &str| {
         let edit = TextEdit::singleline(text)
             .id(Id::unique((id, fields.title)))

@@ -16,7 +16,9 @@
 mod app_icon;
 mod bookmark_list;
 mod bookmark_messages;
+mod buttons;
 mod chart;
+mod check_marks;
 mod choice_row;
 mod closing;
 mod command_line;
@@ -98,7 +100,8 @@ pub use crate::command::Action;
 pub use command_line::{CommandLine, USAGE, UsageError};
 pub use commands::{COMMANDS, Command, Keys, Menu, shortcuts};
 pub use fonts::{
-    FontError, LoadedFonts, bold_log_family, installed_log_fonts, load_fonts, windows_font_folder,
+    FontError, LoadedFonts, bold_log_family, heading_family, installed_log_fonts, load_fonts,
+    windows_font_folder,
 };
 pub use frame_loop::FrameLoop;
 pub use log_view::{LOG_KEYS, LogAsked, LogKey, LogView};

@@ -5,6 +5,7 @@ use eframe::egui::{Slider, Ui};
 use super::dialog::{DialogFrame, show_framed};
 use super::focus_mark::{mark_focus, name_control};
 use super::{Palette, ReaderSettings, sizes};
+use crate::ui::check_marks::{check_box, radio};
 
 /// The name of the dialog, of its button and of its shortcut's action.
 pub(super) const READER_SETTINGS: &str = "Reader settings";
@@ -84,7 +85,7 @@ fn draw_choices(
         ui.label(fonts.current);
     }
     for (index, &font) in fonts.installed.iter().enumerate() {
-        let radio = ui.radio(font == fonts.current, font);
+        let radio = radio(ui, palette, font == fonts.current, font);
         name_control(ui, palette, &radio, format!("Log font {font}"));
         if takes_focus && index == 0 {
             radio.request_focus();
@@ -102,7 +103,7 @@ fn draw_choices(
         reader.set_line_gap(gap);
     }
     let mut wraps = reader.wraps();
-    let wrap = ui.checkbox(&mut wraps, "Wrap long lines");
+    let wrap = check_box(ui, palette, &mut wraps, "Wrap long lines");
     name_control(ui, palette, &wrap, "Wrap long lines".to_owned());
     if wrap.changed() {
         reader.set_wraps(wraps);

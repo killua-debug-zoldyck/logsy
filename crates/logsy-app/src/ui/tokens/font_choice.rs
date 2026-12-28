@@ -43,6 +43,8 @@ pub(in crate::ui) const LOG_FONTS: [LogFont; 4] = [
 
 /// The interface font, chosen over a bundled Inter in ADR 0001.
 pub(in crate::ui) const INTERFACE_FONT: FontFile = font("Segoe UI", "segoeui.ttf");
+/// The face of panel and dialog headings (DESIGN.md "Typography").
+pub(in crate::ui) const HEADING_FONT: FontFile = font("Segoe UI Semibold", "seguisb.ttf");
 
 /// Fonts for Chinese and Japanese characters, in the order they are asked.
 pub(in crate::ui) const CHINESE_AND_JAPANESE: [FontFile; 2] = [

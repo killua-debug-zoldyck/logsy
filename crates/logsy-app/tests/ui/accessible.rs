@@ -322,7 +322,7 @@ fn the_scroll_bar_says_where_it_is() {
     assert_eq!(at(&mut window), Some(100.0));
 }
 
-fn luminance(color: Color32) -> f32 {
+pub fn luminance(color: Color32) -> f32 {
     let channel = |value: u8| (f32::from(value) / 255.0).powf(2.2);
     0.2126 * channel(color.r()) + 0.7152 * channel(color.g()) + 0.0722 * channel(color.b())
 }

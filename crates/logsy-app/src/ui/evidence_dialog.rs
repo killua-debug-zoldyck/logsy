@@ -16,6 +16,7 @@ use super::path_field::{PathField, PathPurpose};
 use super::redaction_preview_view::{PreviewAsked, draw_preview};
 use super::redaction_rule_row::draw_redaction_rule;
 use super::{Palette, sizes};
+use crate::ui::check_marks::radio;
 use crate::{EvidenceChoice, EvidenceStage, RedactionDraft, RedactionStage, Workbench};
 
 /// The dialog's name, which screen readers say, and its heading.
@@ -161,7 +162,7 @@ impl EvidenceDialog {
             .show(ui, |ui| {
                 ui.label("What leaves Logsy:");
                 for (kind, text) in [(Kind::Raw, RAW), (Kind::Redacted, REDACTED)] {
-                    let option = ui.radio(self.choice == Some(kind), text);
+                    let option = radio(ui, palette, self.choice == Some(kind), text);
                     follow_focus(ui, &option, palette);
                     if option.clicked() {
                         self.choice = Some(kind);

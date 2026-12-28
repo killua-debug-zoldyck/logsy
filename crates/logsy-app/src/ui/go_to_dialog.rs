@@ -5,6 +5,8 @@ use super::entered::is_entered;
 use super::focus_mark::{follow_focus, mark_focus};
 use super::number_text::whole_number;
 use super::{Palette, sizes};
+use crate::ui::buttons::add_primary;
+use crate::ui::check_marks::radio_value;
 use crate::{GoTo, Workbench};
 
 /// Asks for a line or a byte offset, and stays open until the view is there.
@@ -57,7 +59,7 @@ impl GoToDialog {
             frame,
             |ui| self.draw_field(ui, palette),
             |ui, asked| {
-                let go = ui.button("Go");
+                let go = add_primary(ui, palette, true, "Go");
                 mark_focus(ui, &go, palette);
                 let cancel = ui.button("Cancel");
                 mark_focus(ui, &cancel, palette);
@@ -82,8 +84,8 @@ impl GoToDialog {
 
     fn draw_field(&mut self, ui: &mut Ui, palette: &Palette) -> Asked {
         ui.horizontal(|ui| {
-            ui.radio_value(&mut self.by_offset, false, "Line");
-            ui.radio_value(&mut self.by_offset, true, "Byte offset");
+            radio_value(ui, palette, &mut self.by_offset, false, "Line");
+            radio_value(ui, palette, &mut self.by_offset, true, "Byte offset");
         });
         let hint = if self.by_offset {
             "Byte offset, from 0"

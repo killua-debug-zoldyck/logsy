@@ -1,9 +1,10 @@
 use std::path::PathBuf;
 
-use eframe::egui::{Button, Id, Key, TextEdit, Ui};
+use eframe::egui::{Id, Key, TextEdit, Ui};
 
 use super::focus_mark::follow_focus;
 use super::{Palette, sizes};
+use crate::ui::buttons::add_primary;
 
 /// What a path field is for, in words.
 pub(super) struct PathPurpose {
@@ -58,7 +59,7 @@ impl PathField {
             response.request_focus();
         }
         let entered = response.lost_focus() && ui.input(|input| input.key_pressed(Key::Enter));
-        let button = ui.add_enabled(enabled, Button::new(self.purpose.button));
+        let button = add_primary(ui, palette, enabled, self.purpose.button);
         follow_focus(ui, &button, palette);
         if !enabled || !(entered || button.clicked()) {
             return None;

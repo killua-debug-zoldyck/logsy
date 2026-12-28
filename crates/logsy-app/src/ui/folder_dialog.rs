@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use eframe::egui::{Checkbox, Id, TextEdit, Ui};
+use eframe::egui::{Id, TextEdit, Ui};
 use logsy_platform::{FileMask, WalkError, WalkOptions};
 
 use super::dialog::{DialogFrame, say_check, show_framed};
@@ -9,6 +9,8 @@ use super::focus_mark::{follow_focus, mark_focus};
 use super::number_text::{grouped, whole_number};
 use super::{Palette, sizes};
 use crate::Session;
+use crate::ui::buttons::add_primary;
+use crate::ui::check_marks::check_box;
 
 /// What stands between two masks. A space or a comma can be part of a name.
 const BETWEEN_MASKS: char = ';';
@@ -87,7 +89,7 @@ impl FolderDialog {
             frame,
             |ui| self.draw_fields(ui, palette, session),
             |ui, asked| {
-                let open = ui.button("Open files");
+                let open = add_primary(ui, palette, true, "Open files");
                 mark_focus(ui, &open, palette);
                 let cancel = ui.button("Cancel");
                 mark_focus(ui, &cancel, palette);
@@ -157,10 +159,12 @@ impl FolderDialog {
         if std::mem::take(&mut self.takes_focus) {
             path.request_focus();
         }
-        let subfolders = ui.add(Checkbox::new(
+        let subfolders = check_box(
+            ui,
+            palette,
             &mut self.with_subfolders,
             "Also files in subfolders",
-        ));
+        );
         follow_focus(ui, &subfolders, palette);
         let (open, most) = (session.tabs().len(), session.tab_limit().get());
         ui.weak(format!(

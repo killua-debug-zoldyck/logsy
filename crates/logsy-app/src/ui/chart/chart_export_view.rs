@@ -1,11 +1,12 @@
 //! Exporting a chart from under it: a folder, whether a picture goes
 //! with the numbers, the button, and how far the export is.
 
-use eframe::egui::{Button, Checkbox, Rect, Ui};
+use eframe::egui::{Button, Rect, Ui};
 
 use super::chart_export_text::export_status;
 use super::chart_picture::PictureTaker;
 use crate::ui::Palette;
+use crate::ui::check_marks::check_box;
 use crate::ui::focus_mark::follow_focus;
 use crate::ui::path_field::{PathField, PathPurpose};
 use crate::{ChartExportStage, ChartStamp, ExportedChart, Workbench};
@@ -59,7 +60,7 @@ impl ChartExportView {
         let mut cancel = false;
         ui.horizontal_wrapped(|ui| {
             asked = self.path.draw(ui, palette, false, !busy);
-            let picture = ui.add(Checkbox::new(&mut self.with_picture, "With a picture"));
+            let picture = check_box(ui, palette, &mut self.with_picture, "With a picture");
             follow_focus(ui, &picture, palette);
             if busy {
                 let stop = ui.add(Button::new("Cancel the export"));

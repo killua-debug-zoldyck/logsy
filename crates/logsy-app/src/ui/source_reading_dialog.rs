@@ -13,6 +13,7 @@ use super::focus_mark::follow_focus;
 use super::source_reading_row::{TableRow, safe};
 use super::{Palette, sizes};
 use crate::source_reading::ReadingDraft;
+use crate::ui::buttons::add_primary;
 use crate::{Suggested, Workbench};
 
 /// The dialog. What is entered is dropped unless it is applied.
@@ -158,7 +159,7 @@ impl SourceReadingDialog {
             let uses = ui.add_enabled(alone > 0, Button::new(text));
             follow_focus(ui, &uses, palette);
             asked.uses_suggestions = uses.clicked();
-            let apply = ui.button("Apply");
+            let apply = add_primary(ui, palette, true, "Apply");
             follow_focus(ui, &apply, palette);
             asked.applies |= apply.clicked();
             let cancel = ui.button("Cancel");

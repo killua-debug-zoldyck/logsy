@@ -534,3 +534,33 @@ fn apply_with_no_card_chosen_does_not_make_the_file_text_only() {
     assert_eq!(chosen.len(), 1, "{chosen:?}");
     assert!(chosen[0].starts_with(UTC), "{chosen:?}");
 }
+
+/// Apply, the one action that finishes the drawer, is the primary button:
+/// filled with the accent (UI polish P3). Cancel and Close are not.
+#[test]
+fn apply_is_the_one_primary_button_of_the_drawer() {
+    use eframe::egui::Shape;
+    let (mut window, _) = drawer(20, "Z");
+    let output = window.settle();
+    let fill_behind = |label: &str| {
+        let text = crate::support::texts(&output)
+            .into_iter()
+            .find(|(_, text)| text == label)
+            .unwrap_or_else(|| panic!("no {label}"))
+            .0;
+        output
+            .shapes
+            .iter()
+            .rev()
+            .find_map(|clipped| match &clipped.shape {
+                Shape::Rect(shape) if shape.rect.contains_rect(text) && shape.fill.a() > 0 => {
+                    Some(shape.fill)
+                }
+                _ => None,
+            })
+    };
+    let accent = logsy_app::ui::NEUTRAL_VIOLET.accent;
+    assert_eq!(fill_behind("Apply"), Some(accent));
+    assert_ne!(fill_behind("Cancel"), Some(accent));
+    assert_ne!(fill_behind("Close"), Some(accent));
+}

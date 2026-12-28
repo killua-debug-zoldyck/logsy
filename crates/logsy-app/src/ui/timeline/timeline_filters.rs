@@ -4,12 +4,13 @@
 use std::collections::BTreeSet;
 
 use eframe::egui::accesskit::Live;
-use eframe::egui::{Checkbox, Id, TextEdit, Ui};
+use eframe::egui::{Id, TextEdit, Ui};
 use logsy_model::SourceId;
 use logsy_parser::{Severity, SeverityFilter};
 use logsy_search::CaseSensitivity;
 
 use crate::time_range_input;
+use crate::ui::check_marks::check_box;
 use crate::ui::entered::is_entered;
 use crate::ui::focus_mark::follow_focus;
 use crate::ui::source_boxes::{applied_sources, chosen_sources, draw_source_boxes};
@@ -140,7 +141,7 @@ impl FilterForm {
             let names = Severity::ALL.map(Severity::name);
             let names = names.into_iter().chain(["no level"]);
             for (shown, name) in self.levels.iter_mut().zip(names) {
-                let response = ui.add(Checkbox::new(shown, name));
+                let response = check_box(ui, palette, shown, name);
                 follow_focus(ui, &response, palette);
             }
         });
@@ -187,14 +188,14 @@ impl FilterForm {
                 sizes::SEARCH_FIELD,
             );
             let mut is_exact = self.text.case == CaseSensitivity::Sensitive;
-            let case = ui.add(Checkbox::new(&mut is_exact, "Match case"));
+            let case = check_box(ui, palette, &mut is_exact, "Match case");
             follow_focus(ui, &case, palette);
             self.text.case = if is_exact {
                 CaseSensitivity::Sensitive
             } else {
                 CaseSensitivity::Insensitive
             };
-            let regex = ui.add(Checkbox::new(&mut self.text.is_regex, "Regex"));
+            let regex = check_box(ui, palette, &mut self.text.is_regex, "Regex");
             follow_focus(ui, &regex, palette);
             let apply = ui.button("Apply filters");
             follow_focus(ui, &apply, palette);

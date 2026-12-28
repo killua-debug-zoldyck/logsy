@@ -8,6 +8,7 @@ use super::entered::is_entered;
 use super::focus_mark::follow_focus;
 use super::highlight_rule_row::draw_rule;
 use super::{Palette, sizes};
+use crate::ui::buttons::add_primary;
 use crate::{HighlightDraft, Workbench};
 
 /// The dialog's name, which screen readers say.
@@ -73,7 +74,7 @@ impl HighlightDialog {
             frame,
             |ui| self.draw_content(ui, palette, is_applying),
             |ui, asked| {
-                asked.applies |= ui.button("Apply").clicked();
+                asked.applies |= add_primary(ui, palette, true, "Apply").clicked();
                 if has_rules {
                     asked.turns_off = ui.button("Turn off").clicked();
                 }

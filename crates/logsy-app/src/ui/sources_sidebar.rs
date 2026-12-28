@@ -72,7 +72,7 @@ impl SourcesSidebar {
             .min_size(sizes::SIDEBAR_MIN)
             .max_size(width / 3.0)
             .show(ui, |ui| {
-                ui.label(RichText::new("Sources").size(sizes::HEADING).strong());
+                ui.label(RichText::new("Sources").heading());
                 ScrollArea::vertical()
                     .id_salt("sources sidebar")
                     .auto_shrink([false, true])

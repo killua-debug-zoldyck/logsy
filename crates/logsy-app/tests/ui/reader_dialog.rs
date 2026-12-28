@@ -175,3 +175,37 @@ fn kept_preferences_apply_when_the_window_starts() {
     assert_eq!(window.main.log().font_size(), sizes::LOG_TEXT_MAX);
     assert_eq!(window.main.log().reader().line_gap(), 0.0);
 }
+
+/// An unchecked box can be seen: its edge is at least 3:1 against the
+/// dialog, as WCAG asks of the shape of a control (UI polish P34). egui's
+/// own box is the fill of an idle control with no edge.
+#[test]
+fn an_unchecked_box_has_an_edge_that_can_be_seen() {
+    use crate::accessible::luminance;
+    use eframe::egui::Shape;
+    use logsy_app::ui::NEUTRAL_VIOLET;
+    let mut window = with_dialog();
+    let output = window.settle();
+    let label = crate::support::texts(&output)
+        .into_iter()
+        .find(|(_, text)| text == "Wrap long lines")
+        .expect("the wrap checkbox")
+        .0;
+    let edge = output
+        .shapes
+        .iter()
+        .find_map(|clipped| match &clipped.shape {
+            Shape::Rect(shape)
+                if shape.rect.max.x <= label.min.x
+                    && shape.rect.center().y.round() == label.center().y.round()
+                    && shape.stroke.width > 0.0 =>
+            {
+                Some(shape.stroke.color)
+            }
+            _ => None,
+        })
+        .expect("the box beside the label has an edge");
+    let (a, b) = (luminance(edge), luminance(NEUTRAL_VIOLET.surface));
+    let ratio = (a.max(b) + 0.05) / (a.min(b) + 0.05);
+    assert!(ratio >= 3.0, "edge {edge:?} is {ratio}:1");
+}

@@ -10,6 +10,7 @@ use eframe::egui::{Button, ComboBox, Id, Response, TextEdit, Ui};
 use logsy_analytics::{MetricSourceSpec, MetricSpec};
 use logsy_model::SourceId;
 
+use crate::ui::buttons::add_primary;
 use crate::ui::chart::safe;
 use crate::ui::entered::is_entered;
 use crate::ui::focus_mark::{follow_focus, mark_focus};
@@ -162,7 +163,7 @@ impl MetricsForm {
                 "Before (UTC)",
                 "Chart before this time, in UTC: YYYY-MM-DD HH:MM",
             );
-            let chart = ui.button("Chart");
+            let chart = add_primary(ui, palette, true, "Chart");
             follow_focus(ui, &chart, palette);
             applies |= chart.clicked();
             let this = ui.add_enabled(in_view.is_some(), Button::new("Chart this range"));

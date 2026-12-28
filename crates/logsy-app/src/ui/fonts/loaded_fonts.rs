@@ -2,15 +2,23 @@ use std::path::Path;
 use std::sync::Arc;
 
 use eframe::egui::epaint::text::FontProvider;
-use eframe::egui::{Context, FontData, FontDefinitions, FontFamily};
+use eframe::egui::{Context, FontData, FontDefinitions, FontFamily, FontId, TextStyle};
 
 use super::{FontError, fallback_font, font_file};
-use crate::ui::tokens::font_choice::{INTERFACE_FONT, LOG_FONTS, LogFont};
+use crate::ui::sizes;
+use crate::ui::tokens::font_choice::{HEADING_FONT, INTERFACE_FONT, LOG_FONTS, LogFont};
 
 /// The family of bold log text. It exists only if the log font has a bold
 /// face ([`LoadedFonts::definitions`]).
 pub fn bold_log_family() -> FontFamily {
     FontFamily::Name("bold log text".into())
+}
+
+/// The family of headings: Segoe UI Semibold where Windows has it, then the
+/// interface fonts. It exists once Logsy's fonts are installed; egui's own
+/// fonts, as in tests, have only the plain interface font for headings.
+pub fn heading_family() -> FontFamily {
+    FontFamily::Name("heading".into())
 }
 
 /// The fonts that Logsy draws with, ready to be installed.
@@ -95,6 +103,15 @@ pub fn load_fonts(folder: &Path, chosen: Option<&str>) -> Result<LoadedFonts, Fo
         .families
         .insert(FontFamily::Monospace, chain.clone());
     chain.reverse();
+    let mut heading_chain = chain.clone();
+    if let Ok(bytes) = font_file::read(&folder.join(HEADING_FONT.file)) {
+        let name = HEADING_FONT.name;
+        definitions
+            .font_data
+            .insert(name.to_owned(), Arc::new(FontData::from_owned(bytes)));
+        heading_chain.insert(0, name.to_owned());
+    }
+    definitions.families.insert(heading_family(), heading_chain);
     definitions.families.insert(FontFamily::Proportional, chain);
 
     Ok(LoadedFonts {
@@ -149,5 +166,11 @@ impl LoadedFonts {
     pub fn install(self, ctx: &Context) {
         ctx.set_fonts(self.definitions);
         ctx.set_font_providers(self.fallback);
+        let heading = FontId::new(sizes::HEADING, heading_family());
+        ctx.all_styles_mut(|style| {
+            style
+                .text_styles
+                .insert(TextStyle::Heading, heading.clone());
+        });
     }
 }

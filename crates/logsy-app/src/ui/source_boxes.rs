@@ -3,11 +3,12 @@
 
 use std::collections::BTreeSet;
 
-use eframe::egui::{Checkbox, ScrollArea, Ui};
+use eframe::egui::{ScrollArea, Ui};
 use logsy_model::SourceId;
 
 use super::focus_mark::{follow_focus, follow_inside};
 use super::{Palette, sizes};
+use crate::ui::check_marks::check_box;
 use crate::{DisplayText, Workbench};
 
 /// Whether `source` is chosen by `chosen`, where `None` chooses all.
@@ -41,7 +42,7 @@ pub(super) fn draw_source_boxes(
                 for (source, title) in sources {
                     let was = is_chosen(chosen, *source);
                     let mut is_on = was != toggled.contains(source);
-                    let response = ui.add(Checkbox::new(&mut is_on, title.as_str()));
+                    let response = check_box(ui, palette, &mut is_on, title.as_str());
                     at_source = follow_focus(ui, &response, palette).or(at_source);
                     if is_on == was {
                         toggled.remove(source);

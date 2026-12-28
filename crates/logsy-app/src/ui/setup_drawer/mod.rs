@@ -31,6 +31,7 @@ use super::focus_mark::follow_focus;
 use super::preview::PreviewView;
 use super::{Palette, sizes};
 use crate::source_reading::{DraftProfile, ReadingDraft};
+use crate::ui::buttons::add_primary;
 use crate::{
     DisplayText, PreviewFrom, PreviewStage, ProfileCount, ReadingChoice, Suggested, Workbench,
     YourProfile,
@@ -407,7 +408,7 @@ impl Open {
                 };
                 asked.applies |= draw_time_fields(ui, palette, &fields, &mut self.draft);
                 ui.separator();
-                ui.label(RichText::new("Your file, as this profile reads it").strong());
+                ui.label(RichText::new("Your file, as this profile reads it").heading());
                 self.draw_sample_buttons(ui, palette, workbench);
                 self.is_utf8 = workbench
                     .session()
@@ -422,7 +423,7 @@ impl Open {
         let reason = self.problem.clone().or(wrong).or(lacks);
         ui.horizontal_wrapped(|ui| {
             let can_apply = reason.is_none();
-            let apply = ui.add_enabled(can_apply, Button::new("Apply"));
+            let apply = add_primary(ui, palette, can_apply, "Apply");
             let mut name = format!("Apply how {} is read", self.title);
             if let Some(reason) = &reason {
                 name = format!("{name}. {reason}");

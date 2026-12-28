@@ -15,6 +15,7 @@ use super::field_table::draw_field_table;
 use super::profile_form_view::{FieldAsked, FormFault, draw_form};
 use super::sample_view::SampleView;
 use crate::profile_editing::{EditorView, FormPart, ProfileEditor};
+use crate::ui::buttons::add_primary;
 use crate::ui::choice_row::draw_choice;
 use crate::ui::dialog::show_dialog;
 use crate::ui::focus_mark::follow_focus;
@@ -108,7 +109,7 @@ impl EditPane {
                 }
                 self.draw_profile(ui, palette, fault.as_ref());
                 ui.separator();
-                ui.label(RichText::new("Your file, as this profile reads it").strong());
+                ui.label(RichText::new("Your file, as this profile reads it").heading());
                 sample.draw(ui, palette, workbench, is_utf8);
                 if let Some(PreviewStage::Ready(report)) =
                     workbench.preview_state().map(|preview| &preview.stage)
@@ -234,7 +235,11 @@ impl EditPane {
             let entered = response.lost_focus() && ui.input(|input| input.key_pressed(Key::Enter));
             let can = reason.is_none() && !saving;
             for (text, applies) in [("Save as…", false), ("Save and apply", true)] {
-                let button = ui.add_enabled(can, Button::new(text));
+                let button = if applies {
+                    add_primary(ui, palette, can, text)
+                } else {
+                    ui.add_enabled(can, Button::new(text))
+                };
                 let mut name = format!("{text} a new profile file");
                 if let Some(reason) = reason {
                     name = format!("{name}. {reason}");

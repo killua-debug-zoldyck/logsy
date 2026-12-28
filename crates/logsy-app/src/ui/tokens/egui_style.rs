@@ -11,7 +11,19 @@ use super::{Palette, sizes};
 ///
 /// Logsy is dark only: egui's style for a light Windows is the same one.
 pub fn apply_tokens(ctx: &Context, palette: &Palette) {
-    let style = style(palette);
+    let mut style = style(palette);
+    // Headings keep the face that installing Logsy's fonts gave them: a
+    // family that egui's own fonts do not have.
+    if let Some(heading) = ctx
+        .style_of(Theme::Dark)
+        .text_styles
+        .get(&TextStyle::Heading)
+        && matches!(heading.family, FontFamily::Name(_))
+    {
+        style
+            .text_styles
+            .insert(TextStyle::Heading, heading.clone());
+    }
     ctx.set_theme(Theme::Dark);
     ctx.set_style_of(Theme::Dark, style.clone());
     ctx.set_style_of(Theme::Light, style);

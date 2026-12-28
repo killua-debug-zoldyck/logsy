@@ -1,6 +1,7 @@
 use eframe::egui::{Key, Label, TextEdit, Ui};
 
 use super::{Action, Palette, sizes};
+use crate::ui::buttons::add_primary;
 use crate::ui::dialog::{DialogFrame, show_framed};
 use crate::ui::focus_mark::mark_focus;
 use crate::{DisplayText, Workbench};
@@ -177,7 +178,8 @@ impl WorkspaceBar {
             }
             mark_focus(ui, &field, palette);
             let entered = field.lost_focus() && ui.input(|input| input.key_pressed(Key::Enter));
-            let submit = ui.button(if new { "Create" } else { "Review paths" });
+            let text = if new { "Create" } else { "Review paths" };
+            let submit = add_primary(ui, palette, true, text);
             mark_focus(ui, &submit, palette);
             let cancel = ui.button("Cancel");
             mark_focus(ui, &cancel, palette);

@@ -99,7 +99,7 @@ impl MainView {
         }
         ui.label("Drop files or folders anywhere in this window: each file opens in its own tab.");
         ui.add_space(2.0 * sizes::SPACE);
-        ui.label(RichText::new("Next").strong());
+        ui.label(RichText::new("Next").heading());
         for action in NEXT {
             let Some(command) = command_of(action) else {
                 continue;
