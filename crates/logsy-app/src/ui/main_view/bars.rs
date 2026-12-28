@@ -84,8 +84,12 @@ impl MainView {
                 self.tools_width = 0.0;
                 return;
             };
+            // Space between the tabs and the tools, and a line between what
+            // acts on the shown log (Follow) and what acts on all logs.
+            ui.add_space(3.0 * sizes::SPACE);
             let tools = ui.horizontal(|ui| {
                 self.live.draw_follow(ui, &palette, &mut view);
+                ui.separator();
                 let highlights = ui.button("Highlights");
                 mark_focus(ui, &highlights, &palette);
                 let highlights = highlights.on_hover_text("Highlight rules, for all logs");

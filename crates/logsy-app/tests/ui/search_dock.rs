@@ -174,7 +174,7 @@ fn the_cross_in_the_field_clears_its_text() {
     assert!(!clears(&mut window), "nothing to clear");
     enter(&mut window, "line 4");
     assert!(clears(&mut window));
-    click_on(&mut window, "✕", 0);
+    crate::tabs::click_named(&mut window, "Clear the search text");
     assert_eq!(field_text(&mut window), "");
     assert!(!clears(&mut window));
 }

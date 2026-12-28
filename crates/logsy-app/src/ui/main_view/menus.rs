@@ -5,9 +5,23 @@ use eframe::egui::Ui;
 
 use super::MainView;
 use super::workspace::is_busy;
-use crate::command::{CommandState, unavailable};
+use crate::command::{Action, CommandState, unavailable};
 use crate::ui::commands::{COMMANDS, Menu};
 use crate::ui::menu_bar::{MenuItem, show_menu_bar};
+
+/// The commands that begin a group of their menu, with a line above them
+/// (UI polish P47): open, workspace, tabs, exit; tabs, panels, how logs
+/// look; how sources are read, analyses; moving between bookmarks, their
+/// list and export.
+const GROUP_STARTS: [Action; 7] = [
+    Action::OpenWorkspace,
+    Action::CloseTab,
+    Action::Exit,
+    Action::SourcesSidebar,
+    Action::Highlights,
+    Action::Timeline,
+    Action::Bookmarks,
+];
 
 impl MainView {
     /// Draws the menu bar. A command chosen in it is acted on in the next
@@ -20,13 +34,22 @@ impl MainView {
             // Only for a menu that is open.
             let state = self.command_state();
             let menu = Menu::ALL[index];
-            for command in COMMANDS.iter().filter(|command| command.menu == menu) {
+            for (place, command) in COMMANDS
+                .iter()
+                .filter(|command| command.menu == menu)
+                .enumerate()
+            {
+                if place > 0 && GROUP_STARTS.contains(&command.action) {
+                    ui.separator();
+                }
                 let keys = command.keys.shortcut();
                 let keys = keys.map(|keys| ui.ctx().format_shortcut(&keys));
                 let item = MenuItem {
                     label: command.label,
                     shortcut: keys.as_deref(),
                     unavailable: unavailable(command.action, &state),
+                    checked: (command.action == Action::SourcesSidebar)
+                        .then(|| !self.sidebar.is_closed()),
                 };
                 if item.show(ui, &palette) {
                     chosen = Some(command.action);

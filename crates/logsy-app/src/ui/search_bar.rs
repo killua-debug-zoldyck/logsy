@@ -4,10 +4,11 @@ use eframe::egui::{
     Button, Event, Frame, Id, Key, Label, Modifiers, Panel, RichText, TextEdit, TextWrapMode, Ui,
 };
 
-use super::focus_mark::{mark_focus, name_control};
+use super::focus_mark::mark_focus;
 use super::search_switches::draw_switches;
 use super::search_text::{SearchText, search_text};
 use super::{Palette, sizes};
+use crate::ui::icons::cross_button;
 use crate::{SearchInput, SearchStage, Step, Workbench};
 
 /// The bar in which the user says what to search for, and goes from match to
@@ -162,9 +163,7 @@ impl SearchBar {
         }
         let mut has_focus = response.has_focus();
         if !self.input.text.is_empty() {
-            let clear = ui.add(Button::new("✕").small().frame(false));
-            name_control(ui, palette, &clear, "Clear the search text".to_owned());
-            let clear = clear.on_hover_text("Clear the search text");
+            let clear = cross_button(ui, palette, "Clear the search text");
             has_focus |= clear.has_focus();
             if clear.clicked() {
                 self.input.text.clear();

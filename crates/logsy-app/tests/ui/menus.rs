@@ -374,3 +374,45 @@ fn in_the_smallest_window_the_row_of_tabs_keeps_the_logs_controls() {
     let Some(log) = log else { panic!("no log") };
     assert!(log.y1 - log.y0 >= f64::from(sizes::LOG_TEXT), "{log:?}");
 }
+
+/// Each menu is in groups with a line between them (UI polish P47), and
+/// Sources sidebar says whether it is on, to screen readers too.
+#[test]
+fn menus_are_grouped_and_sources_sidebar_is_checked_while_shown() {
+    let mut window = ready();
+    click_on(&mut window, "File", 0);
+    let shown = texts(&window.settle());
+    let top = |label: &str| {
+        shown
+            .iter()
+            .find(|(_, text)| text == label)
+            .unwrap_or_else(|| panic!("no {label}"))
+            .0
+            .min
+            .y
+    };
+    let in_group = top("Open folder…") - top("Open file…");
+    let across = top("Close tab") - top("Save as new workspace…");
+    assert!(
+        across > in_group,
+        "{across} after a group, {in_group} within"
+    );
+    window.act(vec![key(Key::Escape)]);
+    let checked = |window: &mut Window| {
+        click_on(window, "View", 0);
+        let output = window.settle();
+        let tree = Tree::of(&output);
+        let item = tree
+            .all(Role::MenuItemCheckBox)
+            .into_iter()
+            .find(|node| name(node) == "Sources sidebar")
+            .map(|node| node.toggled());
+        window.act(vec![key(Key::Escape)]);
+        item
+    };
+    use eframe::egui::accesskit::Toggled;
+    // The test window starts with the sidebar closed (`log_window.rs`).
+    assert_eq!(checked(&mut window), Some(Some(Toggled::False)));
+    window.act(vec![key_with(Key::E, Modifiers::CTRL | Modifiers::SHIFT)]);
+    assert_eq!(checked(&mut window), Some(Some(Toggled::True)));
+}

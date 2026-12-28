@@ -43,7 +43,11 @@ pub const LIST_NAME: f32 = 220.0;
 /// Width of the state of a file in a list.
 pub const LIST_STATE: f32 = 150.0;
 /// Most width of the welcome screen, and of its recent files.
-pub const WELCOME_LIST: f32 = 800.0;
+pub const WELCOME_LIST: f32 = 640.0;
+/// The most room above the welcome screen's column.
+pub const WELCOME_TOP: f32 = 96.0;
+/// The `logsy.` wordmark on the welcome screen.
+pub const WORDMARK: f32 = 32.0;
 /// Least width of the buttons of the welcome screen, so that what is beside
 /// them starts at the same place.
 pub const WELCOME_BUTTON: f32 = 140.0;

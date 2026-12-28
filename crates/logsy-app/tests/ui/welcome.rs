@@ -45,11 +45,21 @@ fn the_welcome_says_what_to_try_next() {
         "Ctrl+F2",
         "Ctrl+T",
         "Ctrl+E",
-        "how each file is read",
         "Keyboard shortcuts",
     ] {
         says(&mut window, expected);
     }
+    // How files are set up is said in the setup drawer, where it applies
+    // (UI polish P9), not before any file is open.
+    assert!(!window.text().contains("how each file is read"));
+}
+
+/// The wordmark and the tagline head the welcome screen (owner decision D8).
+#[test]
+fn the_welcome_shows_the_wordmark_and_the_tagline() {
+    let mut window = Window::new();
+    says(&mut window, "logsy.");
+    says(&mut window, "Less noise. More signal.");
 }
 
 #[test]

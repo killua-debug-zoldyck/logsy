@@ -33,6 +33,11 @@ struct Entry {
 }
 
 impl SourcesSidebar {
+    /// Whether the user closed it for the session.
+    pub(super) fn is_closed(&self) -> bool {
+        self.is_closed
+    }
+
     /// Opens it if it is closed, and closes it if it is open.
     pub(super) fn toggle(&mut self) {
         self.is_closed = !self.is_closed;

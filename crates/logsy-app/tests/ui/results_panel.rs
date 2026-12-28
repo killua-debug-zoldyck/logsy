@@ -72,7 +72,7 @@ fn recent_files_are_a_tab_while_asked_for() {
     assert!(!tabs(&mut window).contains(&"Recent files".to_owned()));
     // Its cross closes it as well.
     window.act(vec![key_with(Key::R, CTRL)]);
-    click_on(&mut window, "x", 1);
+    crate::tabs::click_named(&mut window, "Close Recent files");
     assert!(!tabs(&mut window).contains(&"Recent files".to_owned()));
 }
 

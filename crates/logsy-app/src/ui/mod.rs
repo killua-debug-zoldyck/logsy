@@ -42,6 +42,7 @@ mod frequency;
 mod go_to_dialog;
 mod highlight_dialog;
 mod highlight_rule_row;
+mod icons;
 mod keys_dialog;
 mod lay_out_text;
 mod list_panel;
