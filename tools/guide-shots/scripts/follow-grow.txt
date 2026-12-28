@@ -1,0 +1,6 @@
+300 size 1280 760
+2800 move 700 400
+3000 picture {work}\out\f1-following.bmp
+3300 wheel 3
+7000 picture {work}\out\f2-paused.bmp
+7500 close

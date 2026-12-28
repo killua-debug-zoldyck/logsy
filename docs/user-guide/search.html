@@ -5,37 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Search a log · Logsy user guide</title>
 <link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="task.css">
 <link rel="icon" href="images/logsy-32.png">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
-<main id="content" tabindex="-1">
-<h1>Search a log</h1>
-<p class="lead">Find a word or a pattern in the log that is shown, see every match in a list, and step from one to the next.</p>
+<main id="content" class="task" tabindex="-1">
+<header class="chapter">
+  <div>
+    <h1>Search a log</h1>
+    <p class="lead">Find a word or a pattern in the log that is shown, see every match in a list, and step from one to the next.</p>
+    <p class="cue"><span><kbd>Ctrl</kbd> + <kbd>F</kbd></span> Focus the search field</p>
+  </div>
+  <img src="images/chapters.svg#search" alt="A magnifying glass over a line matching gateway timeout.">
+</header>
 
-<ol class="steps">
-  <li>Show the tab of the log to search, then press <kbd>Ctrl</kbd> + <kbd>F</kbd>. The search field below the log gets the keyboard.</li>
-  <li>Type what to find, for example <code>gateway timeout</code>.</li>
-  <li>Choose how the text is read with the three switches beside the field (see below). Point at one to see its name.</li>
-  <li>Press <kbd>Enter</kbd>. Logsy goes to the first match from the top of the view, marks every match in the log, and fills the <span class="ui">Matches</span> list as it searches. Beside the field it says which match you are on, such as "Match 1 of 231".</li>
-  <li>Press <kbd>Enter</kbd> or <kbd>F3</kbd> for the next match, <kbd>Shift</kbd> + <kbd>Enter</kbd> or <kbd>Shift</kbd> + <kbd>F3</kbd> for the one before. Or click a match in the list.</li>
+<h2 id="find-the-gateway-timeouts">Find the gateway timeouts</h2>
+<p>With <code>payments.log</code> from the <a href="index.html#try-it-with-the-sample-logs">sample logs</a> open:</p>
+<ol class="steps path">
+  <li>
+    <p>Press <kbd>Ctrl</kbd> + <kbd>F</kbd>. The search field below the log gets the keyboard. Type <code>gateway timeout</code>.</p>
+    <figure class="shot"><a href="images/search-typed.png"><img src="images/search-typed.png" alt="The search field below the log, ringed, with gateway timeout typed in."></a></figure>
+  </li>
+  <li>
+    <p>Press <kbd>Enter</kbd>. Logsy goes to the first match from the top of the view, marks every match in the log and lists them under <span class="ui">Matches</span>. Beside the field it says which one you are on: “Match 1 of 231”, at line 267.</p>
+    <figure class="shot"><a href="images/search-found.png"><img src="images/search-found.png" alt="Match 1 of 231 beside the field, marked 2, Previous and Next, marked 3, and the Matches list below, each line with gateway timeout marked."></a></figure>
+  </li>
+  <li>
+    <p>Press <kbd>Enter</kbd> or <kbd>F3</kbd> for the next match, <kbd>Shift</kbd> + <kbd>Enter</kbd> or <kbd>Shift</kbd> + <kbd>F3</kbd> for the one before, or click <span class="ui">Next</span> and <span class="ui">Previous</span>. Click a line in the list to go straight to it.</p>
+  </li>
 </ol>
 
-<figure class="shot">
-  <a href="images/search.png"><img src="images/search.png" alt="The search bar below the log with gateway timeout typed in, the switches, Search, Previous and Next, the count Match 1 of 231, and the Matches list below with each matching line."></a>
-  <figcaption>Searching payments.log. Matches are marked in the log above and listed below.</figcaption>
-</figure>
-
-<p><kbd>Down</kbd> in the field moves into the list of matches. <span class="ui">Stop</span> ends a search that is still running and keeps what it found. <kbd>Escape</kbd> ends the search; what you typed stays.</p>
-
 <h2 id="choose-how-the-text-is-read">Choose how the text is read</h2>
-<table>
-  <tr><th>Switch</th><th>Shows as</th><th>What it does</th></tr>
-  <tr><td>Match case</td><td><code>Aa</code></td><td>On when Logsy starts: letters match only in the same case.</td></tr>
-  <tr><td>Whole word</td><td><code>ab|</code></td><td>For text only: a match counts only if it does not run on into a word, so <code>error</code> does not find <code>errors</code>.</td></tr>
-  <tr><td>Regex</td><td><code>.*</code></td><td>The field is a regular expression. Off, every character means itself.</td></tr>
-</table>
+<p>Three switches beside the field. Point at one to see its name.</p>
+<dl class="rows">
+  <dt><code>Aa</code> Match case</dt>
+  <dd>On when Logsy starts: letters match only in the same case.</dd>
+  <dt><code>ab|</code> Whole word</dt>
+  <dd>For text only: a match counts only if it does not run on into a word, so <code>error</code> does not find <code>errors</code>.</dd>
+  <dt><code>.*</code> Regex</dt>
+  <dd>The field is a regular expression. Off, every character means itself.</dd>
+</dl>
+
+<h2 id="while-it-searches">While it searches</h2>
+<dl class="rows">
+  <dt>Into the list</dt>
+  <dd><kbd>Down</kbd> in the field moves into the list of matches.</dd>
+  <dt>Stop</dt>
+  <dd><span class="ui">Stop</span> ends a search that is still running and keeps what it found.</dd>
+  <dt>End the search</dt>
+  <dd><kbd>Escape</kbd>. What you typed stays.</dd>
+</dl>
 
 <h2 id="examples-that-work">Examples that work</h2>
 <p>Each of these was run through Logsy's own search; a test reads this table, so it stays true.</p>
@@ -59,12 +80,18 @@
 <p>Regular expressions follow the syntax of the Rust <code>regex</code> crate: no look-around and no backreferences, and always fast. <code>(?i)</code> at the start ignores case whatever Match case says. The same patterns work in highlight rules, redaction rules, the timeline's text filter, the Events chart's query and metrics.</p>
 
 <h2 id="what-a-search-cannot-do">What a search cannot do</h2>
-<ul>
-  <li><strong>Match across lines.</strong> Every pattern runs on one line at a time. A pattern with a line break, such as <code>\n</code>, is refused.</li>
-  <li><strong>Search all of a giant line.</strong> Only the first 1 MiB of a line is searched, and the search says how many lines that was.</li>
-  <li><strong>Search several files at once.</strong> A search looks in the tab that is shown. To search the same in another tab, show it and click <span class="ui">Search this file</span>.</li>
-</ul>
-<p>A pattern that is not valid shows the reason under the field, with a caret under the place, for example "error: unclosed group" for <code>(QZ</code>. Every match is counted; the list keeps the first 1,000,000 (<a href="troubleshooting.html#result-cap">keep more</a>).</p>
+<dl class="rows">
+  <dt>Match across lines</dt>
+  <dd>Every pattern runs on one line at a time. A pattern with a line break, such as <code>\n</code>, is refused.</dd>
+  <dt>All of a giant line</dt>
+  <dd>Only the first 1 MiB of a line is searched, and the search says how many lines that was.</dd>
+  <dt>Several files at once</dt>
+  <dd>A search looks in the tab that is shown. To search the same in another tab, show it and click <span class="ui">Search this file</span>.</dd>
+  <dt>A pattern that is not valid</dt>
+  <dd>The reason shows under the field, with a caret under the place, for example “error: unclosed group” for <code>(QZ</code>.</dd>
+  <dt>Very many matches</dt>
+  <dd>Every match is counted; the list keeps the first 1,000,000 (<a href="troubleshooting.html#result-cap">keep more</a>).</dd>
+</dl>
 
 </main>
 <script src="nav.js"></script>

@@ -5,45 +5,55 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Work with the keyboard · Logsy user guide</title>
 <link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="task.css">
 <link rel="icon" href="images/logsy-32.png">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
-<main id="content" tabindex="-1">
-<h1>Work with the keyboard</h1>
-<p class="lead">Everything in Logsy can be reached without a mouse. These keys do the most.</p>
+<main id="content" class="task" tabindex="-1">
+<header class="chapter">
+  <div>
+    <h1>Work with the keyboard</h1>
+    <p class="lead">Everything in Logsy can be reached without a mouse. These keys do the most.</p>
+    <p class="cue"><span><kbd>F10</kbd></span> Focus the menu bar</p>
+  </div>
+  <img src="images/chapters.svg#keyboard" alt="The F10 key above a keyboard.">
+</header>
 
 <h2 id="reach-every-command">Reach every command</h2>
-<ol class="steps">
-  <li>Press <kbd>F10</kbd>. The keyboard goes to the menu bar.</li>
-  <li><kbd>Left</kbd> and <kbd>Right</kbd> move between the menus; <kbd>Down</kbd> or <kbd>Enter</kbd> opens one.</li>
-  <li><kbd>Up</kbd> and <kbd>Down</kbd> move between its commands, each shown with its keys. <kbd>Enter</kbd> runs one; <kbd>Escape</kbd> or <kbd>F10</kbd> goes back to where you were.</li>
+<ol class="steps path">
+  <li>
+    <p>Press <kbd>F10</kbd>. The keyboard goes to the menu bar, starting at <span class="ui">File</span>.</p>
+    <figure class="shot"><a href="images/keyboard-menubar.png"><img src="images/keyboard-menubar.png" alt="The menu bar with File ringed, marked 1."></a></figure>
+  </li>
+  <li>
+    <p><kbd>Left</kbd> and <kbd>Right</kbd> move between the menus; <kbd>Down</kbd> or <kbd>Enter</kbd> opens one.</p>
+    <figure class="shot"><a href="images/keyboard-menu.png"><img src="images/keyboard-menu.png" alt="The Bookmarks menu open, marked 2, its commands with their keys, marked 3, and Export evidence… dimmed, ringed."></a></figure>
+  </li>
+  <li>
+    <p><kbd>Up</kbd> and <kbd>Down</kbd> move between its commands, each shown with its keys. <kbd>Enter</kbd> runs one; <kbd>Escape</kbd> or <kbd>F10</kbd> goes back to where you were.</p>
+  </li>
 </ol>
-<figure class="shot">
-  <a href="images/help-menu.png"><img src="images/help-menu.png" alt="The Help menu open, with User guide… F1 and Keyboard shortcuts."></a>
-  <figcaption>Help ▸ Keyboard shortcuts lists the keys of every command. <kbd>F1</kbd> opens this guide.</figcaption>
-</figure>
-<p>A command that cannot run now is dimmed; point at it, or listen with a screen reader, to hear why.</p>
+<p>A command that cannot run now is dimmed, as <span class="ui">Export evidence…</span> is with no bookmarks; point at it, or listen with a screen reader, to hear why. <span class="ui">Help ▸ Keyboard shortcuts</span> lists the keys of every command, and <kbd>F1</kbd> opens this guide.</p>
 
 <h2 id="the-keys-to-know">The keys to know</h2>
-<table>
-  <tr><th>Keys</th><th>Do</th></tr>
-  <tr><td><kbd>Ctrl</kbd> + <kbd>O</kbd></td><td>Open a file or a folder</td></tr>
-  <tr><td><kbd>Ctrl</kbd> + <kbd>F</kbd></td><td>Go to the search field</td></tr>
-  <tr><td><kbd>F3</kbd>, <kbd>Shift</kbd> + <kbd>F3</kbd></td><td>Go to the next match, the one before</td></tr>
-  <tr><td><kbd>Ctrl</kbd> + <kbd>G</kbd></td><td>Go to a line or a byte offset</td></tr>
-  <tr><td><kbd>Ctrl</kbd> + <kbd>F2</kbd></td><td>Set or remove a bookmark</td></tr>
-  <tr><td><kbd>F2</kbd>, <kbd>Shift</kbd> + <kbd>F2</kbd></td><td>Go to the next bookmark, the one before</td></tr>
-  <tr><td><kbd>Ctrl</kbd> + <kbd>B</kbd></td><td>Show the list of bookmarks</td></tr>
-  <tr><td><kbd>Ctrl</kbd> + <kbd>T</kbd></td><td>Show the timeline</td></tr>
-  <tr><td><kbd>Ctrl</kbd> + <kbd>E</kbd></td><td>Show the Events chart</td></tr>
-  <tr><td><kbd>Ctrl</kbd> + <kbd>L</kbd></td><td>Show the Metrics chart</td></tr>
-  <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>Save the workspace</td></tr>
-  <tr><td><kbd>Ctrl</kbd> + <kbd>Tab</kbd></td><td>Show the next tab</td></tr>
-  <tr><td><kbd>Ctrl</kbd> + <kbd>W</kbd></td><td>Close the tab</td></tr>
-  <tr><td><kbd>F1</kbd></td><td>Open this guide</td></tr>
-</table>
+<dl class="rows">
+  <dt><kbd>Ctrl</kbd> + <kbd>O</kbd></dt><dd>Open a file or a folder.</dd>
+  <dt><kbd>Ctrl</kbd> + <kbd>F</kbd></dt><dd>Go to the search field.</dd>
+  <dt><kbd>F3</kbd>, <kbd>Shift</kbd> + <kbd>F3</kbd></dt><dd>Go to the next match, the one before.</dd>
+  <dt><kbd>Ctrl</kbd> + <kbd>G</kbd></dt><dd>Go to a line or a byte offset.</dd>
+  <dt><kbd>Ctrl</kbd> + <kbd>F2</kbd></dt><dd>Set or remove a bookmark.</dd>
+  <dt><kbd>F2</kbd>, <kbd>Shift</kbd> + <kbd>F2</kbd></dt><dd>Go to the next bookmark, the one before.</dd>
+  <dt><kbd>Ctrl</kbd> + <kbd>B</kbd></dt><dd>Show the list of bookmarks.</dd>
+  <dt><kbd>Ctrl</kbd> + <kbd>T</kbd></dt><dd>Show the timeline.</dd>
+  <dt><kbd>Ctrl</kbd> + <kbd>E</kbd></dt><dd>Show the Events chart.</dd>
+  <dt><kbd>Ctrl</kbd> + <kbd>L</kbd></dt><dd>Show the Metrics chart.</dd>
+  <dt><kbd>Ctrl</kbd> + <kbd>S</kbd></dt><dd>Save the workspace.</dd>
+  <dt><kbd>Ctrl</kbd> + <kbd>Tab</kbd></dt><dd>Show the next tab.</dd>
+  <dt><kbd>Ctrl</kbd> + <kbd>W</kbd></dt><dd>Close the tab.</dd>
+  <dt><kbd>F1</kbd></dt><dd>Open this guide.</dd>
+</dl>
 <p>Every key is in the table below, and under <span class="ui">Help ▸ Keyboard shortcuts</span>.</p>
 
 <h2 id="every-key">Every key</h2>

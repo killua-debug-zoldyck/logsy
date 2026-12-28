@@ -1,0 +1,61 @@
+300 size 1280 760
+1500 key G ctrl
+1900 text 267
+2200 key Enter
+3000 key F2 ctrl
+3400 picture {work}\out\b1-marked.bmp
+3700 key G ctrl
+4100 text 270
+4400 key Enter
+5000 key F2 ctrl
+5600 key B ctrl
+6400 picture {work}\out\b2-list.bmp
+6700 move 500 598
+6800 press
+6850 release
+7300 move 162 574
+7400 press
+7450 release
+8000 text First gateway timeout. Payments fail from here until 10:22.
+8600 picture {work}\out\b3-note.bmp
+8900 move 157 574
+8950 press
+9000 release
+9600 picture {work}\out\b4-noted.bmp
+9900 move 66 574
+10000 press
+10050 release
+10800 picture {work}\out\b5-export.bmp
+11000 move 418 388
+11100 press
+11150 release
+11800 picture {work}\out\b6-redacted.bmp
+11900 move 668 328
+11950 press
+12000 release
+12200 text order \d+
+12400 move 759 328
+12450 press
+12500 release
+12700 move 474 415
+12750 press
+12800 release
+13000 move 440 474
+13050 press
+13100 release
+14000 picture {work}\out\b7-preview.bmp
+14100 move 590 545
+14150 press
+14200 release
+14400 text {work}\out\evidence
+14600 move 800 545
+14650 press
+14700 release
+15400 picture {work}\out\b8-exported.bmp
+15600 key Escape
+16200 key S ctrl shift
+16800 text {work}\out\outage.logsy
+17400 picture {work}\out\w1-path.bmp
+17600 key Enter
+18600 picture {work}\out\w2-saved.bmp
+18900 close

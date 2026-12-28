@@ -5,72 +5,98 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fix a problem · Logsy user guide</title>
 <link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="task.css">
 <link rel="icon" href="images/logsy-32.png">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
-<main id="content" tabindex="-1">
-<h1>Fix a problem</h1>
-<p class="lead">Find the message Logsy showed you, and what to do about it. Parts in angle brackets, such as <code>&lt;path&gt;</code>, stand for what Logsy fills in.</p>
+<main id="content" class="task" tabindex="-1">
+<header class="chapter">
+  <div>
+    <h1>Fix a problem</h1>
+    <p class="lead">Find the message Logsy showed you, and what to do about it. Parts in angle brackets, such as <code>&lt;path&gt;</code>, stand for what Logsy fills in.</p>
+  </div>
+  <img src="images/chapters.svg#troubleshooting" alt="A warning beside a log entry.">
+</header>
 
 <h2 id="does-not-start">Logsy does not start</h2>
 <p>Logsy writes why to the console. Start <code>logsy.exe</code> from a terminal to read it.</p>
-<table>
-  <tr><th>Message</th><th>What to do</th></tr>
-  <tr><td><code>Logsy needs OpenGL 3.3 or newer to draw its window, and this system offers OpenGL &lt;version&gt; (&lt;driver&gt;).</code><br>or the same with "OpenGL ES", "an OpenGL version that Logsy cannot read", or "none could be started"</td><td>Install the current graphics driver from the maker of your graphics card. In a Remote Desktop session or a virtual machine without a graphics card, Windows offers only OpenGL 1.1: use a session that uses the remote machine's graphics card, or another machine.</td></tr>
-  <tr><td><code>no font for log text in &lt;folder&gt;. Restore one of these fonts in the Windows font settings:</code> and a list</td><td>Logsy draws log text only in a monospaced font: Consolas, Cascadia Mono, Lucida Console or Courier New. Restore one of them.</td></tr>
-  <tr><td><code>cannot find the Windows font folder: neither WINDIR nor SystemRoot holds a full path</code></td><td>Start Logsy from a normal Windows session, where these variables are set.</td></tr>
-</table>
+<dl class="rows messages">
+  <dt><code>Logsy needs OpenGL 3.3 or newer to draw its window, and this system offers OpenGL &lt;version&gt; (&lt;driver&gt;).</code><br>or the same with "OpenGL ES", "an OpenGL version that Logsy cannot read", or "none could be started"</dt>
+  <dd>Install the current graphics driver from the maker of your graphics card. In a Remote Desktop session or a virtual machine without a graphics card, Windows offers only OpenGL 1.1: use a session that uses the remote machine's graphics card, or another machine.</dd>
+  <dt><code>no font for log text in &lt;folder&gt;. Restore one of these fonts in the Windows font settings:</code> and a list</dt>
+  <dd>Logsy draws log text only in a monospaced font: Consolas, Cascadia Mono, Lucida Console or Courier New. Restore one of them.</dd>
+  <dt><code>cannot find the Windows font folder: neither WINDIR nor SystemRoot holds a full path</code></dt>
+  <dd>Start Logsy from a normal Windows session, where these variables are set.</dd>
+</dl>
 
 <h2 id="cannot-open">A file cannot be opened</h2>
-<table>
-  <tr><th>Message</th><th>What to do</th></tr>
-  <tr><td><code>cannot open &lt;path&gt;: another process holds the file without allowing others to read it; wait for it to release the file or close that program</code></td><td>A program opened the file for itself alone. Wait for it, or close it. Logsy itself never locks a file.</td></tr>
-  <tr><td><code>cannot open &lt;path&gt;: access is denied; check that your account may read the file</code></td><td>Your account may not read it. Ask for read access.</td></tr>
-  <tr><td><code>cannot open &lt;path&gt;: the file does not exist; it may have been deleted or rotated</code></td><td>Check the path, or open the folder to see what is there now.</td></tr>
-  <tr><td><code>cannot open &lt;path&gt;: this is a folder, not a file</code></td><td>Open it as a folder: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd>.</td></tr>
-</table>
+<dl class="rows messages">
+  <dt><code>cannot open &lt;path&gt;: another process holds the file without allowing others to read it; wait for it to release the file or close that program</code></dt>
+  <dd>A program opened the file for itself alone. Wait for it, or close it. Logsy itself never locks a file.</dd>
+  <dt><code>cannot open &lt;path&gt;: access is denied; check that your account may read the file</code></dt>
+  <dd>Your account may not read it. Ask for read access.</dd>
+  <dt><code>cannot open &lt;path&gt;: the file does not exist; it may have been deleted or rotated</code></dt>
+  <dd>Check the path, or open the folder to see what is there now.</dd>
+  <dt><code>cannot open &lt;path&gt;: this is a folder, not a file</code></dt>
+  <dd>Open it as a folder: <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd>.</dd>
+</dl>
 
 <h2 id="file-changes">A file changes or goes away</h2>
 <p>See <a href="follow-a-log.html">Follow a log as it grows</a>. After a rotation or truncation, search results, bookmarks and charts say they are of the old file: make them again for the new one.</p>
 
 <h2 id="long-line">A line is too long</h2>
-<ul>
-  <li>In the log, a line longer than the row shows "cut off". A copy (<kbd>Ctrl</kbd> + <kbd>C</kbd>) still holds the whole line, up to 16 MiB. <span class="ui">Wrap long lines</span> in the Reader settings shows more of it.</li>
-  <li>A search looks at the first 1 MiB of a line: <code>1 line is too long to search: only the start was searched.</code></li>
-  <li>A redacted evidence export stops at such a line, since a secret could hide in the part that was not searched: <code>line &lt;n&gt; of record &lt;m&gt; is longer than the &lt;max&gt; bytes that are searched, so its end could hold an unredacted secret: …</code> Remove that bookmark, or choose Raw only if its secrets may leave.</li>
-</ul>
+<dl class="rows">
+  <dt>In the log</dt>
+  <dd>A line longer than the row shows "cut off". A copy (<kbd>Ctrl</kbd> + <kbd>C</kbd>) still holds the whole line, up to 16 MiB. <span class="ui">Wrap long lines</span> in the Reader settings shows more of it.</dd>
+  <dt>In a search</dt>
+  <dd>A search looks at the first 1 MiB of a line: <code>1 line is too long to search: only the start was searched.</code></dd>
+  <dt>In a redacted export</dt>
+  <dd>The export stops at such a line, since a secret could hide in the part that was not searched: <code>line &lt;n&gt; of record &lt;m&gt; is longer than the &lt;max&gt; bytes that are searched, so its end could hold an unredacted secret: …</code> Remove that bookmark, or choose Raw only if its secrets may leave.</dd>
+</dl>
 
 <h2 id="pattern-refused">A pattern is refused</h2>
-<table>
-  <tr><th>Message</th><th>What to do</th></tr>
-  <tr><td><code>the regular expression is not valid:</code> with the place marked, such as <code>error: unclosed group</code></td><td>Correct the pattern; the caret shows where.</td></tr>
-  <tr><td><code>the regular expression is too large to compile within the &lt;limit&gt;-byte limit</code></td><td>Simplify it. <code>\w</code> and <code>\d</code> are large; <code>[a-zA-Z0-9_]</code> and <code>[0-9]</code> are small.</td></tr>
-  <tr><td><code>the search pattern contains a line break</code></td><td>Patterns match within one line. Search for each line separately.</td></tr>
-  <tr><td><code>the search pattern is empty: enter text to find</code></td><td>Enter something to find.</td></tr>
-</table>
+<dl class="rows messages">
+  <dt><code>the regular expression is not valid:</code> with the place marked, such as <code>error: unclosed group</code></dt>
+  <dd>Correct the pattern; the caret shows where.</dd>
+  <dt><code>the regular expression is too large to compile within the &lt;limit&gt;-byte limit</code></dt>
+  <dd>Simplify it. <code>\w</code> and <code>\d</code> are large; <code>[a-zA-Z0-9_]</code> and <code>[0-9]</code> are small.</dd>
+  <dt><code>the search pattern contains a line break</code></dt>
+  <dd>Patterns match within one line. Search for each line separately.</dd>
+  <dt><code>the search pattern is empty: enter text to find</code></dt>
+  <dd>Enter something to find.</dd>
+</dl>
 
 <h2 id="time-zone">Events have no usable time</h2>
-<table>
-  <tr><th>Message</th><th>What to do</th></tr>
-  <tr><td><code>&lt;n&gt; events without a usable time: &lt;n&gt; that need a time zone or a year.</code></td><td>The profile reads times without an offset. <a href="set-up-a-source.html">Enter the file's time zone</a> in its setup drawer, or click UTC.</td></tr>
-  <tr><td><code>&lt;file&gt;: its times have no offset; enter a time zone such as UTC, Europe/Berlin or +05:30.</code></td><td>The same: the drawer keeps Apply off until a time zone is entered. In a chart, <span class="ui">Choose a time zone…</span> opens the file's drawer.</td></tr>
-  <tr><td><code>&lt;file&gt;: its times have no year; enter the year of its first time, such as 2025.</code></td><td>Enter the year in the drawer.</td></tr>
-  <tr><td><code>… &lt;n&gt; with a timestamp that cannot be read.</code></td><td>The profile does not fit the file. Open its setup drawer to see what each card makes of it, and <span class="ui">Open full preview</span> for details, or <a href="own-profile.html">make your own profile</a>.</td></tr>
-  <tr><td><code>`&lt;name&gt;` is not a known time zone: use an IANA name such as …</code></td><td>Type an IANA name such as <code>Europe/Berlin</code>, a Windows name, or an offset such as <code>+05:30</code>.</td></tr>
-</table>
+<dl class="rows messages">
+  <dt><code>&lt;n&gt; events without a usable time: &lt;n&gt; that need a time zone or a year.</code></dt>
+  <dd>The profile reads times without an offset. <a href="set-up-a-source.html">Enter the file's time zone</a> in its setup drawer, or click UTC.</dd>
+  <dt><code>&lt;file&gt;: its times have no offset; enter a time zone such as UTC, Europe/Berlin or +05:30.</code></dt>
+  <dd>The same: the drawer keeps Apply off until a time zone is entered. In a chart, <span class="ui">Choose a time zone…</span> opens the file's drawer.</dd>
+  <dt><code>&lt;file&gt;: its times have no year; enter the year of its first time, such as 2025.</code></dt>
+  <dd>Enter the year in the drawer.</dd>
+  <dt><code>… &lt;n&gt; with a timestamp that cannot be read.</code></dt>
+  <dd>The profile does not fit the file. Open its setup drawer to see what each card makes of it, and <span class="ui">Open full preview</span> for details, or <a href="own-profile.html">make your own profile</a>.</dd>
+  <dt><code>`&lt;name&gt;` is not a known time zone: use an IANA name such as …</code></dt>
+  <dd>Type an IANA name such as <code>Europe/Berlin</code>, a Windows name, or an offset such as <code>+05:30</code>.</dd>
+</dl>
 
 <h2 id="settings">Settings, fonts and lists</h2>
-<table>
-  <tr><th>Message</th><th>What to do</th></tr>
-  <tr><td><code>Logsy uses its default settings: &lt;reason&gt;. The file is kept aside when settings are saved.</code></td><td><code>%APPDATA%\Logsy\settings.toml</code> has a mistake, or was written by a newer Logsy; the reason names the key and its line. The next change in the Reader settings writes new settings and keeps the old file as <code>settings.toml.corrupt-&lt;n&gt;</code>.</td></tr>
-  <tr><td><code>The log font &lt;name&gt; is not installed or is not monospaced; log text is in Consolas.</code></td><td>Choose another font in the Reader settings.</td></tr>
-  <tr><td><code>Settings last for this session only: APPDATA does not name a folder.</code></td><td>Start Logsy from a normal Windows session.</td></tr>
-  <tr><td><code>The list of recent files starts empty: &lt;reason&gt;. The old file is kept aside when a new list is stored.</code></td><td>The old list is kept as <code>recent.toml.corrupt-&lt;n&gt;</code> in <code>%LOCALAPPDATA%\Logsy</code>; delete it when you no longer need it.</td></tr>
-  <tr><td><code>there are already &lt;n&gt; bookmarks, the most allowed: …</code></td><td>Remove bookmarks you no longer need, or raise the limit (below).</td></tr>
-  <tr><td>A message that starts with <code>could not save the settings file</code></td><td>It says why a change was not saved; Logsy tries again with the next change.</td></tr>
-</table>
+<dl class="rows messages">
+  <dt><code>Logsy uses its default settings: &lt;reason&gt;. The file is kept aside when settings are saved.</code></dt>
+  <dd><code>%APPDATA%\Logsy\settings.toml</code> has a mistake, or was written by a newer Logsy; the reason names the key and its line. The next change in the Reader settings writes new settings and keeps the old file as <code>settings.toml.corrupt-&lt;n&gt;</code>.</dd>
+  <dt><code>The log font &lt;name&gt; is not installed or is not monospaced; log text is in Consolas.</code></dt>
+  <dd>Choose another font in the Reader settings.</dd>
+  <dt><code>Settings last for this session only: APPDATA does not name a folder.</code></dt>
+  <dd>Start Logsy from a normal Windows session.</dd>
+  <dt><code>The list of recent files starts empty: &lt;reason&gt;. The old file is kept aside when a new list is stored.</code></dt>
+  <dd>The old list is kept as <code>recent.toml.corrupt-&lt;n&gt;</code> in <code>%LOCALAPPDATA%\Logsy</code>; delete it when you no longer need it.</dd>
+  <dt><code>there are already &lt;n&gt; bookmarks, the most allowed: …</code></dt>
+  <dd>Remove bookmarks you no longer need, or raise the limit (below).</dd>
+  <dt>A message that starts with <code>could not save the settings file</code></dt>
+  <dd>It says why a change was not saved; Logsy tries again with the next change.</dd>
+</dl>
 <h3>Keep more than 10,000 bookmarks</h3>
 <ol class="steps">
   <li>Close Logsy.</li>

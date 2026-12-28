@@ -1,0 +1,228 @@
+/* Technical reference. Colour only where it means something: the accent for
+   focus and the chosen item, severities, and Logsy's highlight tints. */
+main {
+  --critical-tint: #98273c;
+  --important-tint: #702a00;
+  --notice-tint: #37556c;
+  --positive-tint: #0c5229;
+}
+main [hidden] { display: none; }
+main > h2, .comparison h2 { font-size: clamp(1.4rem, 2cqi, 1.8rem); }
+main > h2:target, .comparison h2:target { color: var(--accent); }
+.overview .lead { max-width: 44ch; }
+.entry-links, .target-filters, .term-search {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.entry-links { margin-top: 20px; gap: 24px; }
+.entry-links a { font-weight: 600; text-underline-offset: 4px; }
+.target-filters button, .term-search button, .copy-example {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 14px;
+  text-decoration: none;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+}
+.target-filters [aria-pressed=true] {
+  background: var(--accent);
+  color: var(--background);
+  border-color: transparent;
+}
+main button:hover { border-color: var(--accent); }
+.races, .parts, .stats {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* File positions and measured results. */
+.index-size {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.index-size strong { grid-column: 1 / -1; }
+.index-size div { padding: 14px; background: var(--background); border-radius: var(--radius); }
+.index-size b, .seek-result strong {
+  display: block;
+  font: 600 clamp(1.15rem, 2cqi, 1.7rem) var(--mono);
+  color: var(--accent);
+}
+.index-size div:last-child b, .seek-result div:last-child strong { color: var(--text); }
+.index-size span, .seek-result, .ticks { color: var(--secondary); font-size: .875rem; }
+.seek { padding: 18px 0; }
+.seek label { font-weight: 600; }
+.seek output { float: right; font: bold 1.2rem var(--mono); color: var(--accent); }
+.seek input { display: block; width: 100%; margin: 18px 0 0; accent-color: var(--accent); cursor: pointer; }
+.ticks { display: grid; grid-template-columns: repeat(4, 1fr); font-family: var(--mono); }
+.ticks span:not(:first-child) { transform: translateX(-2ch); }
+.seek-result { display: flex; align-items: center; justify-content: space-evenly; margin-top: 24px; text-align: center; }
+.seek-result span { font-size: 1.75rem; color: var(--muted); }
+.parts li {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+/* Key figures and promises read as a plain row, not as tiles. */
+.stats > div, .safeguards > div { padding: 4px 0; }
+.stats { margin: 16px 0; }
+.stats strong, .safeguards strong { color: var(--text); margin-bottom: 8px; }
+.races { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 20px; }
+.races figure { margin: 0; }
+.races figcaption { color: var(--text); font-size: 1rem; font-weight: 600; margin: 0 0 14px; }
+.races figure div { display: grid; grid-template-columns: 10ch 1fr 6ch; gap: 10px; font: .875rem/2.3 var(--mono); align-items: center; }
+.races strong { display: block; margin-top: 10px; font-size: 1.1rem; color: var(--text); }
+.races div:first-of-type meter::-webkit-meter-optimum-value { background: var(--secondary); }
+.races div:first-of-type meter::-moz-meter-bar { background: var(--secondary); }
+
+/* Capture numbers connect each substring to its parser rule. */
+.annotated { padding: clamp(16px, 2cqi, 28px); }
+.annotated .line { background: var(--background); border-radius: var(--radius); padding: 16px; text-align: center; font-size: clamp(.9rem, 1.25cqi, 1.15rem); }
+.cap { border-bottom: 2px solid var(--capture); padding: 4px 3px; }
+.cap sup { color: var(--capture); font-weight: 700; margin-left: 3px; font-size: 13px; }
+.cap.selected { background: color-mix(in srgb, var(--capture) 20%, var(--background)); }
+/* Four captures need four marks: the information and error colours of the
+   timestamp's and level's own roles, the accent, and primary text. */
+.c1 { --capture: var(--information); }
+.c2 { --capture: var(--error); }
+.c3 { --capture: var(--accent); }
+.c4 { --capture: var(--text); }
+.parts { counter-reset: capture; list-style: none; max-width: none; margin: 18px 0; }
+.parts li {
+  position: relative;
+  counter-increment: capture;
+  background: var(--background);
+  color: var(--secondary);
+  font-size: .9rem;
+}
+.parts li:has(button) { cursor: pointer; }
+.parts li::before {
+  content: counter(capture);
+  display: inline-block;
+  width: 22px;
+  text-align: center;
+  border-radius: 50%;
+  margin-right: 8px;
+  background: var(--capture);
+  color: var(--background);
+  font-weight: 700;
+}
+.parts li:has([aria-pressed=true]), .parts li:has(button):hover { border-color: var(--capture); }
+.parts li button, .parts li strong {
+  color: var(--capture);
+  background: none;
+  border: 0;
+  padding: 0;
+  font-weight: 600;
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+.parts li button::after { content: ""; position: absolute; inset: 0; }
+
+.capture-rule { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
+.capture-rule span { font-size: .85rem; color: var(--secondary); }
+.capture-rule code { background: none; }
+
+/* TOML snippets keep selectable text and its original spacing. */
+.snippet h3 { display: inline-block; }
+.copy-example { float: right; padding: 5px 10px; font-size: .82rem; }
+.snippet pre, #shop-profile pre { clear: both; }
+#shop-profile .copy-example { margin: 0 16px 8px; }
+
+pre code span:nth-of-type(odd) { color: var(--information); }
+pre code span:nth-of-type(even) { color: var(--text); }
+pre code b { color: var(--accent); font-weight: 600; }
+.precedence, .redaction, .records, .term-search {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 22px 0;
+}
+.precedence legend { font-weight: 600; padding-inline: 6px; }
+.precedence input { accent-color: var(--accent); }
+.precedence label { margin-right: 20px; cursor: pointer; }
+.letters { display: flex; gap: 6px; margin: 18px 0; }
+.letters span {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  background: var(--hover);
+  color: var(--text);
+  border-radius: 6px;
+  font: bold 1.4rem var(--mono);
+}
+#short:checked ~ .letters span:is(:nth-child(3), :nth-child(4)) {
+  background: var(--selection);
+  text-decoration: underline var(--accent);
+  text-underline-offset: 6px;
+}
+#short:checked ~ .long-wins, #long:checked ~ .short-wins { display: none; }
+.precedence p, .term-search, .redaction figcaption { margin-bottom: 0; }
+/* As in the log view: the style's tint, and its underline in primary text. */
+.styles tr:nth-child(1) code { background: var(--critical-tint); text-decoration: double underline; }
+.styles tr:nth-child(2) code { background: var(--important-tint); text-decoration: underline; }
+.styles tr:nth-child(3) code { background: var(--notice-tint); text-decoration: dotted underline; }
+.styles tr:nth-child(4) code { background: var(--positive-tint); text-decoration: dashed underline; }
+.styles tr:nth-child(5) code { font-style: italic; color: var(--secondary); }
+.styles tr:nth-child(-n+4) code { color: var(--text); }
+.styles code { text-underline-offset: 4px; }
+.redaction { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; }
+.redaction span { color: var(--accent); font-size: 1.5rem; }
+.redaction div code { display: block; margin-top: 10px; padding: 14px; background: var(--background); }
+.redaction figcaption { grid-column: 1 / -1; margin: 0; }
+.redaction mark { background: var(--critical-tint); color: var(--text); }
+.redaction div:last-of-type mark { background: var(--positive-tint); color: var(--text); }
+
+/* Glossary lookup and an illustrated record boundary. */
+.term-search { gap: 16px; }
+.term-search label { font-weight: 600; }
+.term-search input { flex: 1; min-width: 12rem; background: var(--background); border: 1px solid var(--muted); border-radius: 6px; padding: 10px 14px; }
+.term-search output { color: var(--secondary); }
+.term-search button:disabled { color: var(--muted); cursor: default; }
+.records { display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px; align-items: center; }
+.raw-log { counter-reset: line; }
+.raw-log code {
+  display: block;
+  white-space: pre-wrap;
+  padding: 6px 12px;
+  border-radius: 0;
+  border-left: 3px solid var(--accent);
+  background: var(--hover);
+}
+.raw-log code::before { counter-increment: line; content: counter(line, decimal-leading-zero); margin-right: 18px; color: var(--secondary); }
+.raw-log code:last-child { margin-top: 8px; background: var(--background); border-color: var(--muted); }
+.records figcaption { font-size: 1rem; margin: 0; }
+.records strong { display: block; color: var(--text); font-size: 1.15rem; margin-bottom: 6px; }
+.terms td:first-child { color: var(--accent); }
+.terms tr:target { background: var(--selection); }
+
+@container (width >= 42rem) {
+  td:first-child code { white-space: nowrap; }
+}
+@container (width < 66rem) {
+  .races { grid-template-columns: 1fr; }
+  .parts { grid-template-columns: 1fr 1fr; }
+}
+@container (width < 52rem) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .records, .redaction { grid-template-columns: 1fr; }
+  .redaction span { transform: rotate(90deg); justify-self: center; }
+}
+@container (width < 33rem) {
+  .parts, .stats { grid-template-columns: 1fr; }
+}
+@media (forced-colors: active) {
+  .parts li:has([aria-pressed=true]), .target-filters [aria-pressed=true] { outline: 2px solid Highlight; }
+}

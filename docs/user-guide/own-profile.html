@@ -5,36 +5,78 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Read a log format of your own · Logsy user guide</title>
 <link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="task.css">
 <link rel="icon" href="images/logsy-32.png">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
-<main id="content" tabindex="-1">
-<h1>Read a log format of your own</h1>
-<p class="lead">Every company writes its logs its own way. When no built-in card fits, load a profile, copy one, or write one against your own file.</p>
+<main id="content" class="task" tabindex="-1">
+<header class="chapter">
+  <div>
+    <h1>Read a log format of your own</h1>
+    <p class="lead">Every company writes its logs its own way. When no built-in card fits, load a profile, copy one, or write one against your own file.</p>
+    <p class="cue">Sources sidebar ▸ Setup drawer</p>
+  </div>
+  <img src="images/chapters.svg#own-profile" alt="Editing the fields of a custom profile.">
+</header>
 
-<p>A profile is a small TOML file that says where the time, the level and other fields of each line are. Every key and directive is in <a href="../how-it-works/parser-profiles.html#reference">Parser profiles</a>. You work with profiles in the <a href="set-up-a-source.html">setup drawer</a> of a file.</p>
+<p>A profile is a small TOML file that says where the time, the level and other fields of each line are. Every key and directive is in <a href="../how-it-works/parser-profiles.html#reference">Parser profiles</a>.</p>
 
-<h2 id="load-a-profile-someone-gave-you">Load a profile someone gave you</h2>
-<ol class="steps">
-  <li>Open the file's setup drawer from the sources sidebar.</li>
-  <li>Click <span class="ui">Load a profile file…</span> above the cards and type or paste its path. Quotes from Explorer's "Copy as path" are taken off.</li>
-  <li>Click <span class="ui">Load</span>, or press <kbd>Enter</kbd>. The profile joins <span class="ui">Your profiles</span> and is chosen, so the sample reads with it. <span class="ui">Load and apply</span> applies it at once.</li>
+<h2 id="start-from-a-built-in-profile">Read the response time of shop-api.log</h2>
+<p>Each line of <code>shop-api.log</code> in the <a href="index.html#try-it-with-the-sample-logs">sample logs</a> ends with how long the request took, such as <code>took=904ms</code>. The built-in profile reads the time and the level but not that. Add it as a field:</p>
+<ol class="steps path">
+  <li>
+    <p>Open the file's <a href="set-up-a-source.html">setup drawer</a> from the Sources sidebar. Click <span class="ui">Copy</span> beside the card that comes closest, here <span class="ui">Generic ISO 8601 text</span>. The profile editor opens on a copy, in place of the log; the built-in stays as it is. Name it, for example <code>Shop API</code>.</p>
+    <figure class="shot"><a href="images/profile-copy.png"><img src="images/profile-copy.png" alt="The card Generic ISO 8601 text · Suggested with Copy beside it, ringed."></a></figure>
+  </li>
+  <li>
+    <p>Click <span class="ui">Add a field</span>. Give it a name, <code>took</code>, and a pattern with a group of that name: <code>took=(?&lt;took&gt;\d+)ms</code>. Choose <span class="ui">integer</span> and the unit <span class="ui">ms</span>.</p>
+    <figure class="shot"><a href="images/profile-field.png"><img src="images/profile-field.png" alt="Add a field, marked 2, the field's Name took and Pattern took=(?&lt;took&gt;\d+)ms, marked 3, and its type integer with the unit ms, marked 4."></a></figure>
+  </li>
+  <li>
+    <p>Watch the sample below the form, <span class="ui">Your file, as this profile reads it</span>: each change reads the file's first records again, with the time, the level and the new field underlined. A mistake is shown at its field, with what to fix.</p>
+  </li>
+  <li>
+    <p>Type the path of a new file and click <span class="ui">Save and apply</span>, or <span class="ui">Save as…</span> to save without applying. An existing file is never replaced.</p>
+    <figure class="shot"><a href="images/profile-save.png"><img src="images/profile-save.png" alt="The sample with took underlined in each line, and the path of shop-api.toml typed in, marked 5, beside Save and apply."></a></figure>
+  </li>
+  <li>
+    <p>The sidebar now names your profile, and <a href="metrics-chart.html">the Metrics chart</a> can chart <code>took</code> with <span class="ui">From a field</span>.</p>
+    <figure class="shot"><a href="images/profile-applied.png"><img src="images/profile-applied.png" alt="The Sources sidebar with shop-api.log read by Shop API."></a></figure>
+  </li>
 </ol>
-<p>A file that is not a valid profile is refused with the line, column and setting to correct, and nothing else changes.</p>
+<p>The file it saved:</p>
+<pre class="snippet-file"><code>schema_version = 1
+name = "Shop API"
 
-<h2 id="start-from-a-built-in-profile">Start from a built-in profile</h2>
-<ol class="steps">
-  <li>In the setup drawer, click <span class="ui">Copy</span> beside the card that comes closest. The profile editor opens on "Copy of" that profile, in place of the log; the built-in stays as it is.</li>
-  <li>Change what differs. In the <span class="ui">Form</span>: the name, the time's pattern and format, the time zone when the times have none, the level's pattern, the fields (<span class="ui">Add a field</span>, each with a name, pattern, type and unit), and whether lines without a time join the line above. Or edit the TOML itself in <span class="ui">Text</span>.</li>
-  <li>Watch the sample: each change reads the file's first records again, with the time, the level and every field underlined, and a table of each field's first value. A mistake is shown at its field, with what to fix.</li>
-  <li>Click <span class="ui">Save as…</span> and type the path of a new file, or <span class="ui">Save and apply</span> to save it and read the file with it.</li>
-</ol>
-<p>When no built-in profile reads a time at the start of the file, the drawer says so and offers <span class="ui">Make a profile for this file…</span>, which opens the editor with the file's first lines as the sample.</p>
+[timestamp]
+pattern = "^(?&lt;timestamp&gt;\\d{4}-\\d{2}-\\d{2}T\\S+)"
+format = "%Y-%m-%dT%H:%M:%S.%f%z"
 
-<div class="note"><strong>Kept in their files.</strong>Your profiles last for the session. Save them to a file to use them again, or save a <a href="workspaces.html">workspace</a>, which keeps the profile of each file it holds. An existing file is never replaced.</div>
-<p>A numeric field of your profile can be charted in the <a href="metrics-chart.html">Metrics chart</a> with <span class="ui">From a field</span>.</p>
+[severity]
+pattern = "^\\S+ (?&lt;severity&gt;[A-Za-z]+)"
+
+[[fields]]
+name = "took"
+pattern = "took=(?&lt;took&gt;\\d+)ms"
+type = "integer"
+unit = "ms"
+
+[multiline]
+strategy = "timestamp_boundary"</code></pre>
+
+<h2 id="load-a-profile-someone-gave-you">Other ways to get a profile</h2>
+<dl class="rows">
+  <dt>A file someone gave you</dt>
+  <dd>Click <span class="ui">Load a profile file…</span> at the top of the setup drawer and type or paste its path; quotes from Explorer's "Copy as path" are taken off. <span class="ui">Load</span>, or <kbd>Enter</kbd>, adds it to <span class="ui">Your profiles</span> and chooses it; <span class="ui">Load and apply</span> applies it at once. A file that is not a valid profile is refused with the line, column and setting to correct.</dd>
+  <dt>A file no profile reads</dt>
+  <dd>When no built-in profile reads a time at the start of the file, the drawer says so and offers <span class="ui">Make a profile for this file…</span>, which opens the editor with the file's first lines as the sample.</dd>
+  <dt>The TOML itself</dt>
+  <dd><span class="ui">Show: Text</span> at the top of the editor shows the profile as TOML to edit directly; <span class="ui">Form</span> goes back.</dd>
+  <dt>Keep them</dt>
+  <dd>Your profiles last for the session. Save them to a file to use them again, or save a <a href="workspaces.html">workspace</a>, which keeps the profile of each file it holds.</dd>
+</dl>
 
 </main>
 <script src="nav.js"></script>

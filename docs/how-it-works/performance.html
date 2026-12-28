@@ -7,13 +7,20 @@
 <link rel="stylesheet" href="../user-guide/guide.css">
 <link rel="stylesheet" href="diagrams.css">
 <link rel="icon" href="../user-guide/images/logsy-32.png">
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../user-guide/task.css">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">How Logsy works</a></nav>
-<main id="content" tabindex="-1">
-<h1>Performance</h1>
-<p class="lead">Search speed, memory and frame times on one Windows 11 PC. These measurements are indicative, not guarantees.</p>
+<main id="content" class="task" tabindex="-1">
+<header class="chapter">
+  <div>
+    <h1>Performance</h1>
+    <p class="lead">Search speed, memory and frame times on one Windows 11 PC. These measurements are indicative, not guarantees.</p>
+  </div>
+  <img src="../user-guide/images/chapters.svg#performance" alt="A speed gauge reading 0.21 seconds.">
+</header>
 
 <h2 id="headline">On a 1 GiB log</h2>
 <div class="stats">
@@ -100,34 +107,27 @@
 <p>A search for one letter, with a match on almost every line, is the worst case: about 160 MiB at every size, still bounded. Files larger than free memory are read partly from the disk. At 30 GiB on this machine, most of the file came from the disk, at about 900 MiB/s.</p>
 
 <h2 id="threads">One thread versus all cores</h2>
-<figure class="diagram">
-<svg height="308" role="img" aria-labelledby="par-title par-desc">
-  <title id="par-title">Search time on a 10 GiB log, one thread against 16</title>
-  <desc id="par-desc">10 GiB search on one thread versus 16. Literal INFO 12.0 s versus 2.1 s. Rare text 13.9 s versus 2.2 s. Regex ProcessingTime=\d{4}ms 15.0 s versus 3.4 s.</desc>
-  <text class="label" x="0" y="14">10 GiB LOG</text>
-  <text class="name" x="0" y="46">Literal <tspan class="mono">INFO</tspan></text>
-  <text class="desc" x="0" y="71">1 thread</text>
-  <rect class="bar" x="28%" y="61" width="36.0%" height="10" rx="5"/>
-  <text class="end value" x="100%" y="71">12.0 s</text>
-  <text class="desc" x="0" y="96">16 threads</text>
-  <rect class="key" x="28%" y="86" width="6.3%" height="10" rx="5"/>
-  <text class="end value" x="100%" y="96">2.1 s</text>
-  <text class="name" x="0" y="148">Literal, rare text</text>
-  <text class="desc" x="0" y="173">1 thread</text>
-  <rect class="bar" x="28%" y="163" width="41.7%" height="10" rx="5"/>
-  <text class="end value" x="100%" y="173">13.9 s</text>
-  <text class="desc" x="0" y="198">16 threads</text>
-  <rect class="key" x="28%" y="188" width="6.6%" height="10" rx="5"/>
-  <text class="end value" x="100%" y="198">2.2 s</text>
-  <text class="name" x="0" y="250">Regex <tspan class="mono">ProcessingTime=\d{4}ms</tspan></text>
-  <text class="desc" x="0" y="275">1 thread</text>
-  <rect class="bar" x="28%" y="265" width="45.0%" height="10" rx="5"/>
-  <text class="end value" x="100%" y="275">15.0 s</text>
-  <text class="desc" x="0" y="300">16 threads</text>
-  <rect class="key" x="28%" y="290" width="10.2%" height="10" rx="5"/>
-  <text class="end value" x="100%" y="300">3.4 s</text>
-</svg>
-</figure>
+<p>Time to search a 10 GiB log. Shorter bars mean faster searches.</p>
+<div class="races">
+  <figure>
+    <figcaption>Literal <code>INFO</code></figcaption>
+    <div>1 thread <meter max="15" value="12.0" aria-label="One thread, seconds"></meter> 12.0 s</div>
+    <div>16 threads <meter max="15" value="2.1" aria-label="Sixteen threads, seconds"></meter> 2.1 s</div>
+    <strong>5.7× faster</strong>
+  </figure>
+  <figure>
+    <figcaption>Literal, rare text</figcaption>
+    <div>1 thread <meter max="15" value="13.9" aria-label="One thread, seconds"></meter> 13.9 s</div>
+    <div>16 threads <meter max="15" value="2.2" aria-label="Sixteen threads, seconds"></meter> 2.2 s</div>
+    <strong>6.3× faster</strong>
+  </figure>
+  <figure>
+    <figcaption>Regex <code>ProcessingTime=\d{4}ms</code></figcaption>
+    <div>1 thread <meter max="15" value="15.0" aria-label="One thread, seconds"></meter> 15.0 s</div>
+    <div>16 threads <meter max="15" value="3.4" aria-label="Sixteen threads, seconds"></meter> 3.4 s</div>
+    <strong>4.4× faster</strong>
+  </figure>
+</div>
 <p>On this 8-core machine, all cores make a search four to seven times faster. Each segment reads through its own file handle, because Windows serializes reads made through one handle. Network shares and spinning disks haven't been measured this way.</p>
 
 <h2 id="window">The window</h2>
@@ -140,7 +140,7 @@
 <p>Logsy draws only when something visible changes, at most once per refresh of the monitor. With nothing happening, it draws nothing. A search typed while another runs replaces it by the next picture, within 100 ms, and the old one stops.</p>
 
 <h2 id="targets">Targets</h2>
-<table>
+<table class="targets">
   <thead><tr><th>Target</th><th>Measured</th><th>Status</th></tr></thead>
   <tbody>
     <tr><td>Start in under 500 ms</td><td>419 ms with a 1 GiB file, 465 ms without</td><td><span class="status met">Met</span></td></tr>
@@ -166,19 +166,20 @@
 <p>At the default, going to any line is far below one 16.7 ms frame, and the index of a 10 GiB log stays under 1 MiB.</p>
 
 <h2 id="method">Repeat the measurements</h2>
-<table>
-  <thead><tr><th>What</th><th>How</th></tr></thead>
-  <tbody>
-    <tr><td>Engine: open, index, search</td><td><code>benchmarks/scenarios/run-engine-baseline.ps1</code>, or <code>logsy-bench search</code> on one file</td></tr>
-    <tr><td>Window: start, idle, scroll, follow, keys</td><td><code>benchmarks/scenarios/run-ui-baseline.ps1</code>, which drives the release window</td></tr>
-    <tr><td>Test logs</td><td><code>log-gen file --size 1G</code>: synthetic, reproducible from a seed, never committed</td></tr>
-  </tbody>
-</table>
+<dl class="rows">
+  <dt>Engine: open, index, search</dt>
+  <dd><code>benchmarks/scenarios/run-engine-baseline.ps1</code>, or <code>logsy-bench search</code> on one file</dd>
+  <dt>Window: start, idle, scroll, follow, keys</dt>
+  <dd><code>benchmarks/scenarios/run-ui-baseline.ps1</code>, which drives the release window</dd>
+  <dt>Test logs</dt>
+  <dd><code>log-gen file --size 1G</code>: synthetic, reproducible from a seed, never committed</dd>
+</dl>
 <p>The window bench needs a display, so CI can't run it. It runs by hand before a UI toolkit upgrade, and its result goes with the pull request.</p>
 
 <h3>Not measured yet</h3>
 <p>Comparisons with BareTail, BareGrep, klogg and Chipmunk. Cold start after a reboot. UTF-16 files. Network shares and spinning disks. Files larger than 30 GiB. A window moving between monitors with different refresh rates.</p>
 </main>
 <script src="../user-guide/nav.js"></script>
+<script src="reference.js"></script>
 </body>
 </html>

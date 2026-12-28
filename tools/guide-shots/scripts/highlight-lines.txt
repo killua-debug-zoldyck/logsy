@@ -1,0 +1,21 @@
+300 size 1280 760
+1500 key G ctrl
+1900 text 265
+2200 key Enter
+3000 move 225 51
+3100 press
+3150 release
+3800 text SocketTimeoutException
+4200 move 897 359
+4300 press
+4350 release
+4800 move 900 391
+4900 press
+4950 release
+5500 picture {work}\out\h1-rule.bmp
+5800 move 937 480
+5900 press
+5950 release
+6800 move 700 600
+7000 picture {work}\out\h2-applied.bmp
+7300 close

@@ -1,0 +1,61 @@
+300 size 1280 760
+2200 move 50 112
+2250 press
+2300 release
+3100 move 1020 393
+3150 press
+3200 release
+3700 move 873 622
+3750 press
+3800 release
+4800 move 50 190
+4850 press
+4900 release
+5700 move 1020 393
+5750 press
+5800 release
+6300 move 873 622
+6350 press
+6400 release
+7400 move 50 268
+7450 press
+7500 release
+8300 move 1020 393
+8350 press
+8400 release
+8900 move 873 622
+8950 press
+9000 release
+10000 picture {work}\out\t0-ready.bmp
+10300 key T ctrl
+12500 picture {work}\out\t1-timeline.bmp
+12700 move 300 170
+12750 press
+12800 release
+13000 move 355 170
+13050 press
+13100 release
+13300 move 419 170
+13350 press
+13400 release
+13600 move 655 170
+13650 press
+13700 release
+13900 move 312 198
+13950 press
+14000 release
+14200 text 2026-12-24 10:18
+14600 move 1065 198
+14650 press
+14700 release
+16100 picture {work}\out\t2-filtered.bmp
+16400 move 900 113
+16450 press
+16500 release
+16800 key Down
+17000 key Down
+17200 key Down
+17800 picture {work}\out\t3-marked.bmp
+18000 key M ctrl
+19000 picture {work}\out\t4-moment.bmp
+19300 close

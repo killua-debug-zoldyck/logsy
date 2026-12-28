@@ -5,69 +5,134 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Logsy user guide</title>
 <link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="start.css">
 <link rel="icon" href="images/logsy-32.png">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
-<main id="content" tabindex="-1">
-<svg class="signal" aria-hidden="true" viewBox="0 0 280 88">
-  <g id="streams">
-    <path d="M0 4C88 4 92 44 166 44M0 12C88 12 95 44 166 44M0 20C88 20 98 44 166 44M0 28C92 28 113 44 166 44M0 36C92 36 123 44 166 44"/>
-  </g>
-  <use href="#streams" transform="translate(0 88) scale(1 -1)"/>
-  <path class="trace" d="M0 44H193L204 31 213 59 225 9 237 70 249 37 255 44H280"/>
-  <circle cx="166" cy="44" r="5"/>
-</svg>
-<h1>What do you want to do?</h1>
-<p class="lead">Each page walks you through one task, step by step, with pictures of the window and the thing to click marked on them.</p>
+<main id="content" class="start" tabindex="-1">
+<header class="intro">
+  <div>
+    <h1>Logsy user guide</h1>
+    <p class="lead">Learn to read logs, trace errors across files, and chart what happened, one task at a time.</p>
+    <div class="actions">
+      <a href="open-logs.html">Get started <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12 13 19"/></svg></a>
+      <button popovertarget="tour"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9H22M9 9V20"/></svg>Window tour</button>
+    </div>
+  </div>
+  <label class="banner-art" title="Pause or resume the illustration">
+    <input type="checkbox" aria-label="Pause banner animation">
+    <svg class="log-explorer" viewBox="0 0 520 300" fill="none" role="img" aria-label="A search in payments.log stops on the gateway timeout error, and the Events chart marks the same minute." stroke-linejoin="round" stroke-linecap="round">
+      <rect class="frame" x="10" y="10" width="500" height="280" rx="8"/>
+      <path class="rule" d="M10 40H510M10 232H510"/>
+      <text class="name" x="28" y="30">payments.log</text>
+      <rect class="match" x="20" y="52" width="480" height="24" rx="3"/>
+      <g class="log">
+        <text x="32" y="69">10:17:51</text><text class="info" x="120" y="69">INFO</text>
+        <text x="32" y="95">10:17:57</text><text class="info" x="120" y="95">INFO</text>
+        <text x="32" y="121">10:18:02</text><text class="info" x="120" y="121">INFO</text>
+        <text x="32" y="147">10:18:02</text><text class="error" x="120" y="147">ERROR</text><text class="found" x="184" y="147">gateway timeout</text>
+        <text x="32" y="173">10:18:03</text><text class="error" x="120" y="173">ERROR</text>
+        <text x="32" y="199">10:18:04</text><text class="error" x="120" y="199">ERROR</text>
+        <path class="message" d="M184 64h190M184 90h170M184 116h160M318 142h120M184 168h110m14 0h130M184 194h110m14 0h130"/>
+        <path class="message" d="M32 216h64m24 0h40m24 0h150"/>
+      </g>
+      <g class="chart">
+        <path class="rule" d="M32 278H488"/>
+        <path class="bars" d="M40 278v-8h28v8M80 278v-12h28v12M120 278v-6h28v6M200 278v-10h28v10M240 278v-14h28v14M280 278v-8h28v8M320 278v-5h28v5M360 278v-9h28v9M400 278v-6h28v6M440 278v-11h28v11"/>
+        <path class="spike" d="M160 278v-34h28v34"/>
+      </g>
+    </svg>
+  </label>
+</header>
+<aside id="tour" popover aria-label="Tour the Logsy window">
+  <button popovertarget="tour" popovertargetaction="hide">Close ×</button>
+  <strong>Tour the Logsy window</strong>
+  <figure class="shot">
+    <a href="images/window.png"><img src="images/window.png" alt="The Logsy window with three logs open, sources on the left, highlighted lines in the middle and search results below."></a>
+    <figcaption><b>1</b> Menu bar &nbsp; <b>2</b> File tabs &nbsp; <b>3</b> Sources sidebar &nbsp; <b>4</b> Log &nbsp; <b>5</b> Search bar, matches, bookmarks and chart records</figcaption>
+  </figure>
+</aside>
 
-<details class="fold">
-<summary>Tour the Logsy window</summary>
-<figure class="shot">
-  <a href="images/window.png"><img src="images/window.png" alt="The Logsy window with three logs open: the menu bar, the tabs, the sources sidebar on the left, the log with highlighted lines in the middle, and the search bar and lists below."></a>
-  <figcaption>The window: <b>1</b> the menu bar, where every command is, <b>2</b> a tab for each file, <b>3</b> the sources sidebar, <b>4</b> the log, <b>5</b> the search bar and the lists of matches, bookmarks and chart records.</figcaption>
-</figure>
-</details>
-
-<h2 id="read-logs">Read logs</h2>
-<div class="cards">
-  <a href="open-logs.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M13 3H6Q5 3 5 4V20Q5 21 6 21H18Q19 21 19 20V9L13 3V9H19M8 15H15M12 12L15 15 12 18"/> </svg><strong>Open a log</strong><span>A file, a whole folder, or several at once, each in its own tab.</span></a>
-  <a href="follow-a-log.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3.75 5.25H11.25M3.75 9.75H9.75M15.75 5.25V15.75M11.25 11.25L15.75 15.75 20.25 11.25M3.75 19.5H20.25"/> </svg><strong>Follow a log as it grows</strong><span>Watch new lines arrive, pause to read, and catch up.</span></a>
+<section class="investigation" aria-labelledby="try-it-with-the-sample-logs">
+<h2 id="try-it-with-the-sample-logs">Find out what went wrong at 10:18</h2>
+<p class="part-lead">A shop’s payment gateway stopped answering for four minutes. Its three services each kept a log. Follow the six steps with the sample logs; each one names the chapter that covers it in full.</p>
+<div class="downloads">
+  <a href="samples/payments.log" download>payments.log</a>
+  <a href="samples/shop-api.log" download>shop-api.log</a>
+  <a href="samples/worker.log" download>worker.log</a>
 </div>
 
-<h2 id="find-things">Find things</h2>
-<div class="cards">
-  <a href="search.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15.5 15.5L21 21M17 10.5A6.5 6.5 0 1 1 4 10.5 6.5 6.5 0 1 1 17 10.5Z"/> </svg><strong>Search a log</strong><span>Find a word or a pattern and step from match to match.</span></a>
-  <a href="highlight-lines.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 14L13 5 18 9 11 18ZM6 14L4 19 11 18M13 5L15 3 20 7 18 9M4 21H20"/> </svg><strong>Highlight important lines</strong><span>Make the lines you care about stand out in every log.</span></a>
-</div>
+<ol class="trail">
+  <li>
+    <h3>Open the three logs together</h3>
+    <p>Each file opens in its own tab, from its first line. A log that is still being written can be followed as it grows.</p>
+    <p class="see"><a href="open-logs.html">Open a log</a> <a href="follow-a-log.html">Follow a log</a></p>
+  </li>
+  <li>
+    <h3>Check how each file is read</h3>
+    <p>The Sources sidebar names the profile that reads each file’s times and levels. A format Logsy doesn’t know needs a profile of your own.</p>
+    <p class="see"><a href="set-up-a-source.html">Read times and levels</a> <a href="own-profile.html">Read a log format of your own</a></p>
+  </li>
+  <li>
+    <h3>Search payments.log for the failure</h3>
+    <p>Search for <code>gateway timeout</code>. The first match is line 267:</p>
+    <pre class="excerpt"><code>10:18:02.799 <b>ERROR</b> [payments] order 4263: <mark>gateway timeout</mark> after 5000ms</code></pre>
+    <p>Highlight rules make lines like it stand out while you scroll.</p>
+    <p class="see"><a href="search.html">Search a log</a> <a href="highlight-lines.html">Highlight important lines</a></p>
+  </li>
+  <li class="with-chart">
+    <div>
+      <h3>See when the errors started</h3>
+      <p>The Events chart counts each file’s events by minute. Before 10:18 there are none. Then payments errors jump to about 60 a minute through 10:21, and shop API errors and worker warnings start in the same minute.</p>
+      <p class="see"><a href="events-chart.html">Find spikes with the Events chart</a></p>
+    </div>
+  <fieldset>
+    <legend>Events per minute (UTC)</legend>
+    <input type="radio" name="source" id="payments" checked><label for="payments">Payments</label>
+    <input type="radio" name="source" id="shop-api"><label for="shop-api">Shop API</label>
+    <input type="radio" name="source" id="worker"><label for="worker">Worker</label>
+    <figure data-source="payments">
+      <figcaption>Errors in payments.log</figcaption>
+      <div>10:18 <meter min="0" max="65" value="60"></meter> 60</div>
+      <div>10:19 <meter min="0" max="65" value="59"></meter> 59</div>
+      <div>10:20 <meter min="0" max="65" value="61"></meter> 61</div>
+      <div>10:21 <meter min="0" max="65" value="51"></meter> 51</div>
+    </figure>
+    <figure data-source="shop-api">
+      <figcaption>Errors in shop-api.log</figcaption>
+      <div>10:18 <meter min="0" max="65" value="9"></meter> 9</div>
+      <div>10:19 <meter min="0" max="65" value="5"></meter> 5</div>
+      <div>10:20 <meter min="0" max="65" value="6"></meter> 6</div>
+      <div>10:21 <meter min="0" max="65" value="8"></meter> 8</div>
+    </figure>
+    <figure data-source="worker">
+      <figcaption>Warnings in worker.log</figcaption>
+      <div>10:18 <meter min="0" max="65" value="5"></meter> 5</div>
+      <div>10:19 <meter min="0" max="65" value="10"></meter> 10</div>
+      <div>10:20 <meter min="0" max="65" value="10"></meter> 10</div>
+      <div>10:21 <meter min="0" max="65" value="8"></meter> 8</div>
+    </figure>
+  </fieldset>
+  </li>
+  <li>
+    <h3>Put the three services on one timeline</h3>
+    <p>Merged by time, the logs show the shop API failing first. Two seconds before the first timeout, a checkout came back with a 502 after 904 ms:</p>
+    <pre class="excerpt"><code>10:18:00.399 shop-api.log  <b>ERROR</b> GET /checkout status=502 took=<mark>904ms</mark>
+10:18:02.799 payments.log  <b>ERROR</b> order 4263: gateway timeout after 5000ms</code></pre>
+    <p>Charting the <code>took=</code> times shows how slow the API had become.</p>
+    <p class="see"><a href="timeline.html">See every file on one timeline</a> <a href="metrics-chart.html">Chart a number over time</a></p>
+  </li>
+  <li>
+    <h3>Keep what you found</h3>
+    <p>Bookmark the lines that tell the story and add a note to each. Export them as evidence, and save the open files and notes as a workspace to come back to.</p>
+    <p class="see"><a href="bookmarks.html">Bookmark lines and add notes</a> <a href="export-evidence.html">Export evidence</a> <a href="workspaces.html">Save and reopen an investigation</a></p>
+  </li>
+</ol>
+</section>
 
-<h2 id="keep-what-you-found">Keep what you found</h2>
-<div class="cards">
-  <a href="bookmarks.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4H17V20L12 16.5 7 20Z"/> </svg><strong>Bookmark lines and add notes</strong><span>Mark the lines that matter and write down why.</span></a>
-  <a href="export-evidence.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6H5V20H19V15M11 13L20 4M14 4H20V10"/> </svg><strong>Export evidence</strong><span>Hand over the bookmarked lines, with secrets taken out.</span></a>
-  <a href="workspaces.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5H20V19H4ZM4 9H20M10 9V19"/> </svg><strong>Save and reopen an investigation</strong><span>Keep the files, bookmarks and notes for later.</span></a>
-</div>
-
-<h2 id="work-with-time">Work with time</h2>
-<div class="cards">
-  <a href="set-up-a-source.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4H19V20H5ZM8 8H16M8 12H16M8 16H16M11 6.5V9.5M14 10.5V13.5M10 14.5V17.5"/> </svg><strong>Read times and levels</strong><span>Tell Logsy how a file is written, so it can use its times.</span></a>
-  <a href="timeline.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4.5 12.75H19.5M4.5 6V12.75M12 12.75V19.5M19.5 6V12.75"/>   <g fill="currentColor" stroke="none">     <circle cx="4.5" cy="12.75" r="2.25"/>     <circle cx="12" cy="12.75" r="2.25"/>     <circle cx="19.5" cy="12.75" r="2.25"/>   </g> </svg><strong>See every file on one timeline</strong><span>Merge the events of all files by time, and filter them.</span></a>
-  <a href="events-chart.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4V20H21M8 20V14H11V20M13 20V8H16V20M18 20V11H21V20"/> </svg><strong>Find spikes with the Events chart</strong><span>See when errors piled up, and jump to them.</span></a>
-  <a href="metrics-chart.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4V20H21M7 15L11 10 15 13 20 6"/> </svg><strong>Chart a number over time</strong><span>Plot response times, queue depths and other numbers.</span></a>
-  <a href="own-profile.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17L7 7 11 17M4.5 14H9.5M14 8H21M14 12H19M14 16H21"/> </svg><strong>Read a log format of your own</strong><span>Load, copy or write a profile for your company's logs.</span></a>
-</div>
-
-<h2 id="help">Help</h2>
-<div class="cards">
-  <a href="keyboard.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12A8 8 0 1 1 4 12 8 8 0 1 1 20 12ZM9.5 9.5A2.5 2.5 0 1 1 13.5 11.5Q12 12.6 12 14M12 17H12.1"/> </svg><strong>Work with the keyboard</strong><span>The keys that do the most, and how to reach everything without a mouse.</span></a>
-  <a href="troubleshooting.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 4.5Q12 3 13 4.5L21 18Q22 20 20 20H4Q2 20 3 18ZM12 9V13.5M12 17H12.1"/> </svg><strong>Fix a problem</strong><span>What Logsy's messages mean and what to do about them.</span></a>
-</div>
-
-<h2 id="try-it-with-the-sample-logs">Try it with the sample logs</h2>
-<p>The pictures in this guide were taken with three small logs of a made-up web shop, in the <code>samples</code> folder next to this guide: <code>shop-api.log</code>, <code>payments.log</code> and <code>worker.log</code>. Around 10:18 the payment gateway stops answering for four minutes. Open them and follow along: every step works on them as shown.</p>
-
-<div class="note"><strong>Logsy only reads.</strong>It never changes, renames or deletes the files you open, and other programs can go on writing to them. It works offline and sends nothing anywhere.</div>
+<p class="aside">Logsy only reads: it never changes, renames or deletes the files you open, and it works offline. For every key, see <a href="keyboard.html">Work with the keyboard</a>; if something doesn’t work, see <a href="troubleshooting.html">Fix a problem</a>.</p>
 </main>
 <script src="nav.js"></script>
 </body>

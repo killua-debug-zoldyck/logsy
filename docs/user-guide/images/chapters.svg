@@ -1,0 +1,250 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 230" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-width="2" stroke="#929292">
+  <style>
+    /* Fragment URLs select a drawing without a network or script dependency.
+       Flat line drawings in Logsy's palette: Muted lines on Surface, and the
+       accent only on the one part that each chapter is about. */
+    .scene:not(:target) { display: none; }
+    .scene { stroke-opacity: .7; }
+    .panel { fill: #1b1b1c; }
+    .tint { fill: #29292b; }
+    .accent { stroke: #b09cff; stroke-opacity: 1; }
+    .chosen { fill: #3a3160; }
+    .ink { fill: #b09cff; stroke: none; }
+    .row { stroke-width: 5; }
+    .thin { stroke-width: 1.4; stroke-dasharray: 2 5; }
+    text { font: 600 14px Consolas, "Cascadia Mono", monospace; fill: #a6a6a8; stroke: none; }
+    text.accent { fill: #b09cff; }
+    .centred text, .middle { text-anchor: middle; }
+  </style>
+  <defs>
+    <g id="window">
+      <rect class="panel" x="80" y="26" width="300" height="178" rx="6"/>
+      <path d="M80 50H380"/>
+      <path d="M96 38h24"/>
+    </g>
+    <g id="rows" class="row">
+      <path d="M100 70h22m12 0h18m12 0h96M100 88h22m12 0h18m12 0h70M100 106h22m12 0h18m12 0h120M100 124h22m12 0h18m12 0h84M100 142h22m12 0h18m12 0h104M100 160h22m12 0h18m12 0h62M100 178h22m12 0h18m12 0h90"/>
+    </g>
+  </defs>
+
+  <!-- User guide -->
+  <g id="open-logs" class="scene">
+    <path class="tint" d="M120 182L110 66Q109 58 117 58H178L194 74H318Q326 74 326 82V182Z"/>
+    <rect class="panel" x="158" y="40" width="96" height="120" rx="4" transform="rotate(-6 206 100)"/>
+    <path class="row" d="M174 70h50M174 88h34" transform="rotate(-6 206 100)"/>
+    <rect class="panel accent" x="214" y="48" width="96" height="120" rx="4" transform="rotate(5 262 108)"/>
+    <path class="row accent" d="M230 78h50M230 96h34m-34 18h58" transform="rotate(5 262 108)"/>
+    <path class="panel" d="M120 182L132 110Q134 102 142 102H340Q348 102 346 110L334 182Q333 188 326 188H126Q119 188 120 182Z"/>
+    <path class="row" d="M146 170h34m12 0h12"/>
+  </g>
+
+  <g id="follow-a-log" class="scene">
+    <use href="#window"/>
+    <path class="row" d="M100 70h22m12 0h18m12 0h96M100 88h22m12 0h18m12 0h70M100 106h22m12 0h18m12 0h120M100 124h22m12 0h18m12 0h84M100 142h22m12 0h18m12 0h104"/>
+    <path class="row accent" d="M100 172h22m12 0h18m12 0h88"/>
+    <path class="accent" d="M352 66V150M340 140l12 12 12-12"/>
+  </g>
+
+  <g id="search" class="scene">
+    <use href="#window"/>
+    <use href="#rows"/>
+    <rect class="chosen" x="92" y="114" width="226" height="20" rx="3" stroke="none"/>
+    <text x="164" y="129" class="accent">gateway timeout</text>
+    <circle class="accent" cx="300" cy="110" r="36"/>
+    <path class="accent" d="M326 136l28 28" stroke-width="7"/>
+  </g>
+
+  <g id="highlight-lines" class="scene">
+    <use href="#window"/>
+    <rect class="tint" x="92" y="78" width="276" height="20" rx="3" stroke="none"/>
+    <rect class="chosen" x="92" y="132" width="276" height="20" rx="3" stroke="none"/>
+    <use href="#rows"/>
+    <path class="accent" d="M92 132v20" stroke-width="4"/>
+    <path class="accent row" d="M164 142h104"/>
+  </g>
+
+  <g id="bookmarks" class="scene">
+    <use href="#window"/>
+    <use href="#rows"/>
+    <path class="accent chosen" d="M86 96h8v22l-4-4-4 4Z" stroke-width="1.6"/>
+    <rect class="panel accent" x="262" y="96" width="132" height="70" rx="4"/>
+    <path class="accent" d="M262 118l-24-6"/>
+    <path class="row" d="M278 120h80M278 138h96M278 152h52" stroke-width="4"/>
+  </g>
+
+  <g id="export-evidence" class="scene">
+    <rect class="panel" x="50" y="48" width="180" height="134" rx="6"/>
+    <path class="row" d="M68 74h20m10 0h82M68 92h20m10 0h58M68 128h20m10 0h70M68 146h20m10 0h90"/>
+    <path class="row accent" d="M68 110h20m10 0h96"/>
+    <path class="accent" d="M244 115H300M288 103l12 12-12 12"/>
+    <path class="tint" d="M318 172L312 90Q311 84 317 84H352L362 96H404Q410 96 410 102V172Z"/>
+    <path class="row accent" d="M330 122h56"/>
+    <path class="panel" d="M318 172L324 124Q325 118 331 118H412Q418 118 417 124L410 172Q409 176 404 176H323Q317 176 318 172Z"/>
+  </g>
+
+  <g id="workspaces" class="scene">
+    <rect class="tint" x="120" y="22" width="250" height="150" rx="6"/>
+    <rect class="tint" x="100" y="40" width="250" height="150" rx="6"/>
+    <rect class="panel" x="80" y="58" width="250" height="150" rx="6"/>
+    <path d="M80 82H330M150 58V82M220 58V82"/>
+    <path class="accent" d="M88 80H142" stroke-width="3"/>
+    <path class="row" d="M100 106h22m12 0h18m12 0h90M100 124h22m12 0h18m12 0h66M100 142h22m12 0h18m12 0h100M100 160h22m12 0h18m12 0h50"/>
+    <path class="accent chosen" d="M300 164h18v34l-9-7-9 7Z" stroke-width="1.6"/>
+  </g>
+
+  <g id="set-up-a-source" class="scene">
+    <rect class="panel" x="40" y="70" width="380" height="44" rx="6"/>
+    <text x="56" y="97" class="accent">10:18:00.399</text>
+    <text x="178" y="97">ERROR</text>
+    <text x="240" y="97">gateway timeout</text>
+    <path class="accent" d="M54 124v10h104v-10M106 134v18"/>
+    <path d="M176 124v10h48v-10M200 134v18M238 124v10h168v-10M322 134v18"/>
+    <rect class="chosen accent" x="58" y="152" width="96" height="30" rx="4"/>
+    <rect class="tint" x="170" y="152" width="60" height="30" rx="4"/>
+    <rect class="tint" x="270" y="152" width="104" height="30" rx="4"/>
+    <text x="84" y="172" class="accent">time</text>
+    <text x="180" y="172">level</text>
+    <text x="290" y="172">message</text>
+  </g>
+
+  <g id="timeline" class="scene">
+    <path d="M60 64H400M60 116H400M60 168H400"/>
+    <text x="60" y="52">payments</text>
+    <text x="60" y="104">shop-api</text>
+    <text x="60" y="156">worker</text>
+    <g class="tint"><circle cx="110" cy="64" r="6"/><circle cx="168" cy="64" r="6"/><circle cx="300" cy="64" r="6"/><circle cx="140" cy="116" r="6"/><circle cx="348" cy="116" r="6"/><circle cx="96" cy="168" r="6"/><circle cx="196" cy="168" r="6"/><circle cx="370" cy="168" r="6"/></g>
+    <path class="accent" d="M244 34V196"/>
+    <g class="accent chosen"><circle cx="244" cy="64" r="7"/><circle cx="244" cy="116" r="7"/><circle cx="244" cy="168" r="7"/></g>
+  </g>
+
+  <g id="events-chart" class="scene">
+    <path d="M70 186H400M70 40V186"/>
+    <path class="thin" d="M70 76H400M70 112H400M70 148H400"/>
+    <g class="tint"><rect x="86" y="164" width="26" height="22"/><rect x="122" y="158" width="26" height="28"/><rect x="158" y="166" width="26" height="20"/><rect x="194" y="150" width="26" height="36"/><rect x="266" y="140" width="26" height="46"/><rect x="302" y="154" width="26" height="32"/><rect x="338" y="162" width="26" height="24"/></g>
+    <rect class="chosen accent" x="230" y="64" width="26" height="122"/>
+    <text x="230" y="54" class="accent">61</text>
+  </g>
+
+  <g id="metrics-chart" class="scene">
+    <path d="M70 186H400M70 40V186"/>
+    <path class="thin" d="M70 76H400M70 112H400M70 148H400"/>
+    <path d="M78 160L120 150 160 156 200 138 240 146 280 128 320 140 360 132 392 136" stroke-dasharray="6 5"/>
+    <path class="accent" d="M78 170L120 162 160 166 200 150 240 86 280 132 320 150 360 144 392 148" stroke-width="2.6"/>
+    <circle class="ink" cx="240" cy="86" r="5"/>
+    <text x="252" y="76" class="accent">904 ms</text>
+  </g>
+
+  <g id="own-profile" class="scene">
+    <rect class="panel" x="90" y="24" width="280" height="182" rx="6"/>
+    <text x="110" y="56">[profile]</text>
+    <text x="110" y="82">name = "shop"</text>
+    <text x="110" y="134">level = "(?&lt;level&gt;\w+)"</text>
+    <text x="110" y="160">zone = "UTC"</text>
+    <rect class="chosen" x="102" y="94" width="256" height="26" rx="3" stroke="none"/>
+    <text x="110" y="112" class="accent">time = "(?&lt;ts&gt;...)"</text>
+    <path class="accent" d="M102 94v26" stroke-width="3"/>
+  </g>
+
+  <g id="keyboard" class="scene">
+    <rect class="panel" x="60" y="92" width="340" height="112" rx="8"/>
+    <g class="tint">
+      <rect x="76" y="108" width="28" height="22" rx="3"/><rect x="110" y="108" width="28" height="22" rx="3"/><rect x="144" y="108" width="28" height="22" rx="3"/><rect x="178" y="108" width="28" height="22" rx="3"/><rect x="212" y="108" width="28" height="22" rx="3"/><rect x="246" y="108" width="28" height="22" rx="3"/><rect x="280" y="108" width="28" height="22" rx="3"/><rect x="314" y="108" width="28" height="22" rx="3"/><rect x="348" y="108" width="36" height="22" rx="3"/>
+      <rect x="76" y="138" width="40" height="22" rx="3"/><rect x="122" y="138" width="28" height="22" rx="3"/><rect x="156" y="138" width="28" height="22" rx="3"/><rect x="190" y="138" width="28" height="22" rx="3"/><rect x="224" y="138" width="28" height="22" rx="3"/><rect x="258" y="138" width="28" height="22" rx="3"/><rect x="292" y="138" width="28" height="22" rx="3"/><rect x="326" y="138" width="58" height="22" rx="3"/>
+      <rect x="76" y="168" width="56" height="22" rx="3"/><rect x="138" y="168" width="184" height="22" rx="3"/><rect x="328" y="168" width="56" height="22" rx="3"/>
+    </g>
+    <rect class="chosen accent" x="250" y="30" width="64" height="44" rx="5"/>
+    <text x="264" y="58" class="accent">F10</text>
+  </g>
+
+  <g id="troubleshooting" class="scene">
+    <use href="#window"/>
+    <use href="#rows"/>
+    <circle class="chosen accent" cx="340" cy="124" r="22"/>
+    <path class="accent" d="M340 112v14m0 9h.1" stroke-width="3.5"/>
+    <path class="accent" d="M318 124h-34"/>
+  </g>
+
+  <!-- How Logsy works -->
+  <g id="overview" class="scene centred">
+    <rect class="panel" x="36" y="84" width="72" height="62" rx="5"/>
+    <path class="row" d="M50 104h44M50 120h30" stroke-width="4"/>
+    <rect class="panel" x="144" y="84" width="72" height="62" rx="5"/>
+    <path d="M158 100h44M158 115h44M158 130h44" class="thin"/>
+    <rect class="panel" x="252" y="84" width="72" height="62" rx="5"/>
+    <path class="row" d="M266 104h12m8 0h24M266 124h12m8 0h16" stroke-width="4"/>
+    <rect class="chosen accent" x="360" y="84" width="72" height="62" rx="5"/>
+    <path class="accent" d="M372 100h48M372 115h48M372 130h48" stroke-width="1.6"/>
+    <path d="M110 115h30M218 115h30M326 115h30"/>
+    <text x="72" y="172">file</text>
+    <text x="180" y="172">index</text>
+    <text x="288" y="172">events</text>
+    <text x="396" y="172" class="accent">timeline</text>
+  </g>
+
+  <g id="architecture" class="scene centred">
+    <rect class="panel" x="130" y="26" width="200" height="28" rx="4"/>
+    <rect class="panel" x="110" y="62" width="240" height="28" rx="4"/>
+    <rect class="chosen accent" x="90" y="98" width="280" height="28" rx="4"/>
+    <rect class="panel" x="70" y="134" width="320" height="28" rx="4"/>
+    <rect class="panel" x="50" y="170" width="360" height="28" rx="4"/>
+    <text x="230" y="45">app</text>
+    <text x="230" y="81">workspace</text>
+    <text x="230" y="117" class="accent">engines</text>
+    <text x="230" y="153">reading</text>
+    <text x="230" y="189">foundation</text>
+  </g>
+
+  <g id="parser-profiles" class="scene">
+    <rect class="panel" x="40" y="40" width="380" height="44" rx="6"/>
+    <text x="56" y="67">10:18:00</text>
+    <text x="140" y="67" class="accent">ERROR</text>
+    <text x="200" y="67">status=502</text>
+    <path d="M60 94v14h66V94"/>
+    <path class="accent" d="M138 94v14h48V94M162 108v40"/>
+    <path d="M198 94v14h200V94"/>
+    <rect class="panel" x="96" y="148" width="268" height="44" rx="6"/>
+    <text x="112" y="175">severity =</text>
+    <text x="210" y="175" class="accent">Error</text>
+  </g>
+
+  <g id="performance" class="scene">
+    <path class="tint" d="M110 176A120 120 0 0 1 350 176Z"/>
+    <path d="M110 176A120 120 0 0 1 350 176"/>
+    <path d="M126 176h12M144 116l10 6M230 56v12M316 116l-10 6M334 176h-12"/>
+    <path class="accent" d="M156 132A84 84 0 0 1 286 106" stroke-width="5"/>
+    <path class="accent" d="M230 176L292 118" stroke-width="3.5"/>
+    <circle class="ink" cx="230" cy="176" r="7"/>
+    <text x="230" y="210" class="middle">0.21 s</text>
+  </g>
+
+  <g id="security" class="scene">
+    <rect class="panel" x="80" y="40" width="160" height="150" rx="6"/>
+    <path class="row" d="M98 66h20m10 0h80M98 84h20m10 0h60M98 102h20m10 0h88M98 120h20m10 0h50M98 138h20m10 0h76"/>
+    <text x="98" y="172">read-only</text>
+    <path class="chosen accent" d="M320 44L372 62V96Q372 138 320 166Q268 138 268 96V62Z" stroke-width="2.4"/>
+    <path class="accent" d="M298 102l16 16 28-30" stroke-width="4"/>
+  </g>
+
+  <g id="file-formats" class="scene">
+    <rect class="tint" x="150" y="20" width="200" height="170" rx="5"/>
+    <rect class="panel" x="120" y="38" width="200" height="170" rx="5"/>
+    <rect class="chosen" x="132" y="54" width="176" height="24" rx="3" stroke="none"/>
+    <text x="140" y="71" class="accent">[[include]]</text>
+    <text x="140" y="100">literal = "ERROR"</text>
+    <text x="140" y="124">ignore_case = true</text>
+    <text x="140" y="148">whole_word = false</text>
+    <text x="140" y="190">.toml</text>
+  </g>
+
+  <g id="glossary" class="scene">
+    <path class="panel" d="M230 54Q180 30 100 40V186Q180 176 230 198Q280 176 360 186V40Q280 30 230 54Z"/>
+    <path d="M230 54V198"/>
+    <text x="118" y="74">checkpoint</text>
+    <path class="row" d="M118 94h82M118 110h66" stroke-width="4"/>
+    <text x="118" y="140">line index</text>
+    <path class="row" d="M118 160h76" stroke-width="4"/>
+    <rect class="chosen" x="244" y="60" width="104" height="24" rx="3" stroke="none"/>
+    <text x="252" y="77" class="accent">profile</text>
+    <path class="row" d="M252 104h86M252 120h62M252 150h80M252 166h54" stroke-width="4"/>
+  </g>
+</svg>

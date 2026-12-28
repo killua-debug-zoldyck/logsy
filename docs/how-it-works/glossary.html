@@ -6,19 +6,44 @@
 <title>Glossary · How Logsy works</title>
 <link rel="stylesheet" href="../user-guide/guide.css">
 <link rel="icon" href="../user-guide/images/logsy-32.png">
+<link rel="stylesheet" href="reference.css">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">How Logsy works</a></nav>
 <main id="content" tabindex="-1">
-<h1>Glossary</h1>
-<p class="lead">The words Logsy uses, each with one meaning: in the window, in these pages and in the code.</p>
+<header class="chapter">
+  <div>
+    <h1>Glossary</h1>
+    <p class="lead">Look up the terms used in Logsy’s window, documentation and code.</p>
+  </div>
+  <img src="../user-guide/images/chapters.svg#glossary" alt="An open book of terms.">
+</header>
 
-<p>These are the canonical terms. Code, documentation, issues and UI text use them with exactly these meanings. If a new concept needs a name, add it here first.</p>
+<div class="term-search" hidden>
+  <label for="terms">Find a term</label>
+  <input type="search" id="terms" placeholder="Search terms and definitions…" autocomplete="off">
+  <output for="terms"></output>
+  <button type="button">Clear</button>
+</div>
 
+<section class="definitions">
 <h2 id="lines-and-events">Lines and events</h2>
 
-<p>The most important distinction in Logsy is between a <b>physical line</b> and a <b>logical event</b>. They are not interchangeable, and each feature states which one it uses.</p>
+<figure class="records">
+  <div class="raw-log">
+    <code>10:18:04.364 ERROR [payments] order 4617: gateway timeout …</code>
+    <code>java.net.SocketTimeoutException: Read timed out</code>
+    <code>    at com.example.pay.GatewayClient.charge(GatewayClient.java:118)</code>
+    <code>    at com.example.pay.PaymentService.pay(PaymentService.java:64)</code>
+    <code>10:18:05.068 ERROR [payments] order 1970: gateway timeout …</code>
+  </div>
+  <figcaption>
+    <strong>Five physical lines, two events</strong>
+    <p>Lines 269 to 273 of <code>payments.log</code> in the <a href="../user-guide/index.html#try-it-with-the-sample-logs">sample logs</a>. With a timestamp marking each new record, the timeout and its three-line stack trace form one event. Line 273 starts the next.</p>
+    <a href="parser-profiles.html#multiline">See how grouping works →</a>
+  </figcaption>
+</figure>
 
 <table class="terms">
   <thead><tr><th>Term</th><th>Definition</th></tr></thead>
@@ -30,7 +55,9 @@
     <tr id="partial-record"><td>Partial record</td><td>Bytes at the end of a growing source that do not yet end with a line terminator, or an event whose boundary is not yet known. Partial records are shown as incomplete and never silently dropped.</td></tr>
   </tbody>
 </table>
+</section>
 
+<section class="definitions">
 <h2 id="sources">Sources and positions</h2>
 
 <table class="terms">
@@ -55,7 +82,9 @@
     <tr id="line-index"><td>Line index</td><td>The sparse, checkpointed mapping from line numbers to byte offsets for one file generation. It stores one checkpoint every N lines rather than every line, so its memory use stays bounded.</td></tr>
   </tbody>
 </table>
+</section>
 
+<section class="definitions">
 <h2 id="search">Search</h2>
 
 <table class="terms">
@@ -76,7 +105,9 @@
     <tr id="canonical-result-order"><td>Canonical result order</td><td>Search results ordered by source, then by position in the source. Navigation and the matches kept under the result cap follow it.</td></tr>
   </tbody>
 </table>
+</section>
 
+<section class="definitions">
 <h2 id="investigation">Investigation</h2>
 
 <table class="terms">
@@ -118,8 +149,10 @@
     <tr id="workspace"><td>Workspace</td><td>A saved investigation: sources, tabs, queries, filters, chart definitions, bookmarks and annotations. It is one SQLite file, separate from user preferences in <code>settings.toml</code>. Its schema is versioned: an older workspace is brought up to date when opened, and one from a newer Logsy is refused untouched.</td></tr>
   </tbody>
 </table>
+</section>
 
 </main>
 <script src="../user-guide/nav.js"></script>
+<script src="reference.js"></script>
 </body>
 </html>

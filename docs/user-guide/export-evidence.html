@@ -5,46 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Export evidence · Logsy user guide</title>
 <link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="task.css">
 <link rel="icon" href="images/logsy-32.png">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
-<main id="content" tabindex="-1">
-<h1>Export evidence</h1>
-<p class="lead">Write the lines you bookmarked to a folder you can hand over, exactly as logged or with secrets replaced.</p>
+<main id="content" class="task" tabindex="-1">
+<header class="chapter">
+  <div>
+    <h1>Export evidence</h1>
+    <p class="lead">Write the lines you bookmarked to a folder you can hand over, exactly as logged or with secrets replaced.</p>
+    <p class="cue">Bookmarks ▸ Export evidence…</p>
+  </div>
+  <img src="images/chapters.svg#export-evidence" alt="Bookmarked lines collected in an export folder.">
+</header>
 
-<ol class="steps">
-  <li><a href="bookmarks.html">Bookmark</a> the lines to hand over.</li>
-  <li>Click <span class="ui">Export evidence…</span> above the list of bookmarks, or choose <span class="ui">Bookmarks ▸ Export evidence…</span>.</li>
-  <li>Choose what leaves Logsy. Nothing is chosen for you:
-    <ul>
-      <li><span class="ui">Raw</span>: the lines exactly as logged, with every secret in them.</li>
-      <li><span class="ui">Redacted</span>: every match of your rules is replaced.</li>
-    </ul>
+<h2 id="export-the-timeouts">Hand over the bookmarked timeouts</h2>
+<p>With the two bookmarks from <a href="bookmarks.html">Bookmark lines and add notes</a>, lines 267 and 270 of <code>payments.log</code>, export them with the order numbers replaced:</p>
+<ol class="steps path">
+  <li>
+    <p><a href="bookmarks.html">Bookmark</a> the lines to hand over.</p>
   </li>
-  <li>For Redacted, describe each secret with a rule: a name, the text or <a href="search.html">regular expression</a> to find, and what to put in its place, such as <code>[REDACTED]</code>. Then choose whether the manifest <span class="ui">shows the pattern</span> or <span class="ui">withholds it</span>.</li>
-  <li>Click <span class="ui">Preview</span>. Logsy lists every piece of text it will replace; nothing is written yet. Check the list.</li>
-  <li>Type the path of a new folder and click <span class="ui">Export</span>.</li>
+  <li>
+    <p>Click <span class="ui">Export evidence…</span> above the list of bookmarks, or choose <span class="ui">Bookmarks ▸ Export evidence…</span>. The dialog counts the bookmarked records.</p>
+    <figure class="shot"><a href="images/export-button.png"><img src="images/export-button.png" alt="Export evidence… above the list of bookmarks, ringed."></a></figure>
+  </li>
+  <li>
+    <p>Choose what leaves Logsy; nothing is chosen for you. <span class="ui">Raw</span> is the lines exactly as logged, with every secret in them. Choose <span class="ui">Redacted</span>: every match of your rules is replaced.</p>
+    <figure class="shot"><a href="images/export-dialog.png"><img src="images/export-dialog.png" alt="The Export evidence dialog: Redacted, marked 3, a rule finding order \d+ as a regex, marked 4, Preview, marked 5, its result, and the folder field with Export, marked 6."></a></figure>
+  </li>
+  <li>
+    <p>Describe each secret with a rule. Type <code>order \d+</code> in the field to find and turn on <span class="ui">Regex</span>; it is replaced with <code>[REDACTED]</code>. Choose whether the manifest <span class="ui">shows the pattern</span> or <span class="ui">withholds it</span>.</p>
+  </li>
+  <li>
+    <p>Click <span class="ui">Preview</span>. Logsy lists every piece of text it will replace, here <code>order 4263</code> in line 267; nothing is written yet. Check the list.</p>
+  </li>
+  <li>
+    <p>Type the path of a new folder and click <span class="ui">Export</span>. The dialog says where the records are.</p>
+    <figure class="shot"><a href="images/export-done.png"><img src="images/export-done.png" alt="Exported 2 records, redacted, with the paths of records.redacted and manifest.jsonl."></a></figure>
+  </li>
 </ol>
 
-<figure class="shot">
-  <a href="images/evidence.png"><img src="images/evidence.png" alt="The Export evidence dialog: Redacted chosen, a rule named card number finding card=[*\d ]+ as a regex and replacing it with [REDACTED], the manifest showing the pattern, and a preview saying 1 span will be replaced, in payments.log record 1, line 267."></a>
-  <figcaption>A redacted export of two bookmarks: the card numbers are replaced.</figcaption>
-</figure>
-
 <h2 id="what-the-folder-holds">What the folder holds</h2>
-<ul>
-  <li><code>records.raw</code>, or <code>records.redacted</code> for a redacted export: the records of the bookmarks. A bookmarked line is one record; a bookmarked event has all its lines.</li>
-  <li><code>manifest.jsonl</code>: for each record its file, its place in the file and its lines, and the rules that were used.</li>
-</ul>
+<dl class="rows">
+  <dt><code>records.redacted</code></dt>
+  <dd>The records of the bookmarks, or <code>records.raw</code> for a raw export. A bookmarked line is one record; a bookmarked event has all its lines.</dd>
+  <dt><code>manifest.jsonl</code></dt>
+  <dd>For each record its file, its place in the file and its lines, and the rules that were used.</dd>
+</dl>
 
-<div class="note warn"><strong>Redaction finds only what the rules describe, on one line.</strong>A secret split over two lines, or written in another form, stays. Check the preview before you export.</div>
-<ul>
-  <li>Stale bookmarks are left out, and the dialog says how many.</li>
-  <li>If you change a rule or a bookmark, preview again: <span class="ui">Export</span> works only for what was previewed.</li>
-  <li>An existing folder is refused, so nothing is ever overwritten. Your logs are only read.</li>
-</ul>
+<h2 id="before-you-hand-it-over">Before you hand it over</h2>
+<dl class="rows">
+  <dt>What redaction misses</dt>
+  <dd>Rules find only what they describe, on one line. A secret split over two lines, or written in another form, stays. Check the preview before you export.</dd>
+  <dt>After a change</dt>
+  <dd>If you change a rule or a bookmark, preview again: <span class="ui">Export</span> works only for what was previewed.</dd>
+  <dt>Stale bookmarks</dt>
+  <dd>They are left out, and the dialog says how many.</dd>
+  <dt>Nothing overwritten</dt>
+  <dd>An existing folder is refused. Your logs are only read.</dd>
+</dl>
 
 </main>
 <script src="nav.js"></script>

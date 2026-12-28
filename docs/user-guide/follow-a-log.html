@@ -5,35 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Follow a log as it grows · Logsy user guide</title>
 <link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="task.css">
 <link rel="icon" href="images/logsy-32.png">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
-<main id="content" tabindex="-1">
-<h1>Follow a log as it grows</h1>
-<p class="lead">Watch new lines arrive while a program writes them, and stop the log from moving while you read.</p>
+<main id="content" class="task" tabindex="-1">
+<header class="chapter">
+  <div>
+    <h1>Follow a log as it grows</h1>
+    <p class="lead">Watch new lines arrive while a program writes them, and stop the log from moving while you read.</p>
+    <p class="cue">Scroll up to pause following</p>
+  </div>
+  <img src="images/chapters.svg#follow-a-log" alt="A new line appears at the end of a log.">
+</header>
 
-<ol class="steps">
-  <li><a href="open-logs.html">Open the log</a>. A new tab follows its file at once: new lines appear at the bottom and stay in view.</li>
-  <li>To read in peace, scroll up. Following pauses, so nothing moves under you, and Logsy counts the new lines that arrive meanwhile.</li>
-  <li>To catch up, scroll back to the last line, or click <span class="ui">Follow</span> above the log. Following starts again at the newest line.</li>
+<h2 id="follow-and-pause">Follow, pause and catch up</h2>
+<ol class="steps path">
+  <li>
+    <p><a href="open-logs.html">Open the log</a>. Its tab follows the file at once: <span class="ui">Following</span> is on, and new lines appear at the bottom and stay in view.</p>
+    <figure class="shot"><a href="images/follow-following.png"><img src="images/follow-following.png" alt="The row above the log with Following switched on and ringed."></a></figure>
+  </li>
+  <li>
+    <p>To read without the log moving, scroll up or click <span class="ui">Following</span>. Following pauses, and a button beside it counts the lines that arrive meanwhile, such as <span class="ui">14 new lines</span>.</p>
+    <figure class="shot"><a href="images/follow-paused.png"><img src="images/follow-paused.png" alt="Following paused: Follow, marked 3, and a 14 new lines button beside it, marked 2."></a></figure>
+  </li>
+  <li>
+    <p>To catch up, click <span class="ui">Follow</span> or the count of new lines, or scroll back to the last line. The log moves to the newest line and follows the file again.</p>
+  </li>
 </ol>
 
-<figure class="shot">
-  <a href="images/follow.png"><img src="images/follow.png" alt="The row above the log: the workspace name, the tabs, and Follow, ringed, beside Highlights and Reader settings."></a>
-  <figcaption><b>3</b> Follow, above the log. It is on while the tab follows its file.</figcaption>
-</figure>
-
 <h2 id="when-the-file-is-rotated-cut-short-or-deleted">When the file is rotated, cut short or deleted</h2>
-<p>Logsy notices and says so above the log:</p>
-<ul>
-  <li><strong>Rotated or replaced:</strong> another file is at the path now. Logsy shows the new one from its start.</li>
-  <li><strong>Truncated:</strong> the file became shorter. Logsy shows what it holds now.</li>
-  <li><strong>Gone:</strong> there is no file at the path. What was read stays on screen, and Logsy waits for a new file.</li>
-  <li><strong>Cannot be read:</strong> for example a network share that stopped answering. Logsy keeps trying; <span class="ui">Try again</span> tries at once.</li>
-</ul>
-<div class="note"><strong>Results belong to the old file.</strong>Search results, bookmarks and charts made before a rotation say that they are of the old file. Search, chart or bookmark again for the new one.</div>
+<p>Logsy notices and says so in a line above the log. When the file was rotated or truncated, the name of its tab also starts with <span class="ui">Changed:</span>. <span class="ui">Dismiss</span> hides the line.</p>
+<figure class="shot"><a href="images/follow-notice.png"><img src="images/follow-notice.png" alt="The tab named Changed: payments.log and, above the log, The file was truncated. This is what was written since, with Dismiss."></a></figure>
+<dl class="rows">
+  <dt>Rotated or replaced</dt>
+  <dd>“The file was rotated or replaced. This is the new one.” Logsy shows the new file from its start.</dd>
+  <dt>Truncated</dt>
+  <dd>“The file was truncated. This is what was written since.” Logsy shows what the file holds now.</dd>
+  <dt>Deleted</dt>
+  <dd>“There is no file at this path now.” What was read stays on screen, and Logsy waits for a new file.</dd>
+  <dt>Cannot be read</dt>
+  <dd>“This file cannot be read now. Logsy keeps trying.” For example, a network share that stopped answering. <span class="ui">Try again</span> tries at once.</dd>
+  <dt>Your place</dt>
+  <dd>If you had paused, the line adds “Your place was in the old one.”</dd>
+  <dt>Earlier results</dt>
+  <dd>Search results, bookmarks and charts made before the change say that they are of the old file. Search, chart or bookmark again for the new one.</dd>
+</dl>
 
 </main>
 <script src="nav.js"></script>

@@ -1,0 +1,13 @@
+300 size 1280 760
+1500 picture {work}\out\01-welcome.bmp
+2000 key O ctrl shift
+2800 text {work}\logs
+3500 picture {work}\out\02-folder.bmp
+3800 key Enter
+6000 picture {work}\out\03-opened.bmp
+6500 key G ctrl
+7200 text 267
+7800 picture {work}\out\04-goto.bmp
+8100 key Enter
+10000 picture {work}\out\05-line.bmp
+10500 close
