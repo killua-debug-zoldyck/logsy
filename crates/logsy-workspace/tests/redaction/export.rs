@@ -25,7 +25,7 @@ fn the_redacted_bytes_and_the_manifest_are_exact() {
 
     let outcome = must(source.export(&records(), &rules));
 
-    let expected = "09:15 pay card=# for [NAME]\r\n  at Pay.run(card=#)09:16 done";
+    let expected = "09:15 pay card=# for [NAME]\r\n  at Pay.run(card=#)\n09:16 done";
     assert_eq!(
         String::from_utf8_lossy(&source.exported("records.redacted")),
         expected
@@ -48,8 +48,8 @@ fn the_redacted_bytes_and_the_manifest_are_exact() {
 {{"redaction_in_record":0,"line":1,"span":{{"start":24,"end":29}},"rules":[1],"export_span":{{"start":21,"end":27}}}}
 {{"redaction_in_record":0,"line":2,"span":{{"start":44,"end":53}},"rules":[0],"export_span":{{"start":42,"end":48}}}}
 {{"record":0,"source":1,"path":"{path}","generation":0,"span":{{"start":0,"end":54}},"lines":{{"first":1,"count":2}},"redactions":3,"byte_exact":false,"export_span":{{"start":0,"end":49}}}}
-{{"record":1,"source":1,"path":"{path}","generation":0,"span":{{"start":56,"end":66}},"lines":{{"first":3,"count":1}},"redactions":0,"byte_exact":true,"export_span":{{"start":49,"end":59}}}}
-{{"complete":true,"records":2,"bytes":59,"redactions":3}}
+{{"record":1,"source":1,"path":"{path}","generation":0,"span":{{"start":56,"end":66}},"lines":{{"first":3,"count":1}},"redactions":0,"byte_exact":true,"export_span":{{"start":50,"end":60}}}}
+{{"complete":true,"records":2,"bytes":60,"redactions":3}}
 "#
         )
     );

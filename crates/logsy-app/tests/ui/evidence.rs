@@ -106,7 +106,7 @@ fn a_raw_export_says_where_its_files_are_and_that_they_are_not_redacted() {
     wait_for_export(&mut window);
     assert_eq!(
         fs::read(destination.join("records.raw")).ok(),
-        Some(b"first linethird line".to_vec())
+        Some(b"first line\nthird line".to_vec())
     );
     let records = destination.join("records.raw");
     says(&mut window, "Exported 2 records, raw: not redacted.");

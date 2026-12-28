@@ -45,7 +45,10 @@ fn workspace_menu_keys_and_confirmation() {
         key(Key::Enter),
     ]);
     wait(&mut w);
-    assert!(w.text().contains("Replace all"));
+    assert!(
+        w.text()
+            .contains("Open 1 source? Replace the open tab and clear closed tabs.")
+    );
     assert!(w.text().contains("app.log"));
     let old = w.main.workbench().session().active();
     click_on(&mut w, "Cancel", 0);
@@ -121,6 +124,24 @@ fn current_workspace_stays_visible_after_dismissing_the_notice() {
     wait(&mut w);
     click_on(&mut w, "Dismiss", 0);
     assert!(w.text().contains("visible.logsy"));
+}
+
+#[test]
+fn with_no_tab_open_the_workspace_question_replaces_none() {
+    let mut w = Window::showing(b"first\n");
+    let path = w.folder.0.join("case.logsy");
+    w.main.workbench_mut().save_workspace_as(path.clone());
+    wait(&mut w);
+    w.act(vec![key_with(Key::W, Modifiers::CTRL)]);
+    w.act(vec![key_with(Key::I, Modifiers::CTRL)]);
+    w.act(vec![
+        Event::Text(path.display().to_string()),
+        key(Key::Enter),
+    ]);
+    wait(&mut w);
+    let text = w.text();
+    assert!(text.contains("Open 1 source? Clear closed tabs."), "{text}");
+    assert!(!text.contains("Replace"), "{text}");
 }
 
 #[test]

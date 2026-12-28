@@ -126,11 +126,7 @@ impl WorkspacePaths {
         tabs: usize,
         saved: &SavedInvestigation,
     ) -> Option<Decision> {
-        ui.label(format!(
-            "Open {} sources? Replace all {tabs} open tabs and clear closed tabs. \
-             Unsaved changes will be lost.",
-            self.reach.len()
-        ));
+        ui.label(question(self.reach.len(), tabs));
         if self.network {
             ui.label(
                 "Windows may send credentials to network hosts. Skipping network sources \
@@ -173,4 +169,18 @@ impl WorkspacePaths {
         });
         left.inner.then_some(Decision::Cancel)
     }
+}
+
+/// What opening the workspace does, in words that fit its counts.
+fn question(sources: usize, tabs: usize) -> String {
+    let sources = match sources {
+        1 => "1 source".to_owned(),
+        n => format!("{n} sources"),
+    };
+    let tabs = match tabs {
+        0 => "Clear closed tabs.".to_owned(),
+        1 => "Replace the open tab and clear closed tabs.".to_owned(),
+        n => format!("Replace all {n} open tabs and clear closed tabs."),
+    };
+    format!("Open {sources}? {tabs} Unsaved changes will be lost.")
 }
