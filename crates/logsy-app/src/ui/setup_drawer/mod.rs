@@ -1,7 +1,7 @@
 //! The setup drawer of one source, on the right of the log, or over all of
-//! it in a narrow window: the profile cards, a live sample
-//! of the file as the chosen profile reads it, the time zone and the year
-//! when the profile needs them, and Apply. From it a profile file is loaded
+//! it in a narrow window: the profile cards, the time zone and year when
+//! the profile needs them, a live sample of the file as the chosen profile
+//! reads it, and Apply. From it a profile file is loaded
 //! and a profile of one's own is made in the editor, which takes the place
 //! of the log (UI redesign phase 6). It keeps what is entered; what is read
 //! with it is the workbench's matter.
@@ -16,7 +16,7 @@ mod sample_view;
 mod time_fields;
 
 use eframe::egui::accesskit::Live;
-use eframe::egui::{Button, Key, Rect, RichText, ScrollArea, Ui};
+use eframe::egui::{Align, Button, Key, Layout, Rect, RichText, ScrollArea, Ui};
 use logsy_io::SourceEncoding;
 use logsy_model::SourceId;
 use logsy_parser::{BuiltinProfile, ParserProfile, ProfileForm, ProfileLimits, copy_profile_text};
@@ -29,7 +29,6 @@ use self::time_fields::{TimeFields, draw_time_fields};
 use super::dialog::show_dialog;
 use super::focus_mark::follow_focus;
 use super::preview::PreviewView;
-use super::source_reading_text::card_count;
 use super::{Palette, sizes};
 use crate::source_reading::{DraftProfile, ReadingDraft};
 use crate::{
@@ -360,13 +359,15 @@ impl Open {
         let mut asked = Asked::default();
         let lacks = self.draft.lacks();
         ui.horizontal(|ui| {
-            let close = ui.button("Close");
-            let name = format!("Close how {} is read, without applying", self.title);
-            ui.ctx()
-                .accesskit_node_builder(close.id, |node| node.set_label(name));
-            follow_focus(ui, &close, palette);
-            asked.closes = close.clicked();
             ui.label(RichText::new(format!("How {} is read", self.title)).heading());
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                let close = ui.button("Close");
+                let name = format!("Close how {} is read, without applying", self.title);
+                ui.ctx()
+                    .accesskit_node_builder(close.id, |node| node.set_label(name));
+                follow_focus(ui, &close, palette);
+                asked.closes = close.clicked();
+            });
         });
         // What a small window has no room for scrolls; the buttons stay.
         let room = ui.available_height() - 2.0 * sizes::CONTROL_HEIGHT;
@@ -388,10 +389,23 @@ impl Open {
                     self.declines,
                     suggested,
                 );
-                if let Some(asked) = self.cards.draw(ui, palette, &input) {
+                let card_asked = self.cards.draw(ui, palette, &input);
+                if let Some(asked) = card_asked {
                     self.card_asked(asked);
                     ui.ctx().request_repaint();
                 }
+                let fields = TimeFields {
+                    title: &self.title,
+                    file_year: match suggested {
+                        Some(crate::Suggested::Ready(found)) => found.file_year,
+                        _ => None,
+                    },
+                    // The narrow drawer keeps the focused card on screen;
+                    // Tab reveals its fields through the normal focus path.
+                    reveal: matches!(card_asked, Some(CardAsked::Choose(_)))
+                        && ui.ctx().content_rect().width() >= sizes::DRAWER_WINDOW,
+                };
+                asked.applies |= draw_time_fields(ui, palette, &fields, &mut self.draft);
                 ui.separator();
                 ui.label(RichText::new("Your file, as this profile reads it").strong());
                 self.draw_sample_buttons(ui, palette, workbench);
@@ -401,17 +415,6 @@ impl Open {
                     .and_then(|source| source.file())
                     .is_some_and(|file| file.encoding.encoding == SourceEncoding::Utf8);
                 self.sample.draw(ui, palette, workbench, self.is_utf8);
-                let suggestion = workbench.last_suggestion(self.source);
-                let fields = TimeFields {
-                    title: &self.title,
-                    needs: self.draft.needs(),
-                    file_year: match suggestion {
-                        Some(crate::Suggested::Ready(found)) => found.file_year,
-                        _ => None,
-                    },
-                };
-                let (zone, year) = (&mut self.draft.zone, &mut self.draft.year);
-                asked.applies |= draw_time_fields(ui, palette, &fields, zone, year);
             });
         let lacks = lacks.map(|lacks| format!("Before Apply: {lacks}."));
         // A zone or year that cannot be used is said as it is typed.
@@ -523,7 +526,7 @@ impl Open {
                 count: before
                     .iter()
                     .find(|card| card.profile.has_text(&profile.text))
-                    .and_then(|card| card.count.clone()),
+                    .and_then(|card| card.count),
                 profile: profile.clone(),
             })
             .collect();
@@ -547,7 +550,7 @@ impl Open {
             .iter_mut()
             .find(|card| card.profile.has_text(&chosen.text))
         {
-            card.count = Some(card_count(&ProfileCount::of(&report.preview)));
+            card.count = Some(ProfileCount::of(&report.preview));
         }
     }
 
@@ -622,10 +625,10 @@ impl Open {
                 self.full = Some(PreviewView::new(&self.title));
                 ui.ctx().request_repaint();
             }
-            if has_profile && !has_mark {
-                ui.weak("No line is marked.");
-            }
         });
+        if has_profile && !has_mark {
+            ui.weak("No line is marked.");
+        }
     }
 
     /// The full preview of the sample, over the drawer. Back, Escape too,

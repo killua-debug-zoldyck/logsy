@@ -11,9 +11,9 @@ use logsy_parser::BuiltinProfile;
 
 use crate::source_reading::DraftProfile;
 use crate::ui::focus_mark::follow_focus;
-use crate::ui::source_reading_text::{card_count, example};
+use crate::ui::source_reading_text::{card_count, card_count_is_quiet, example};
 use crate::ui::{Palette, sizes};
-use crate::{ReadingSuggestion, Suggested, YourProfile};
+use crate::{ProfileCount, ReadingSuggestion, Suggested, YourProfile};
 
 /// Which card.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -41,7 +41,7 @@ pub(super) struct YourCard {
     /// Its name, safe to show.
     pub(super) name: String,
     /// What it made of the first records when the sample read with it.
-    pub(super) count: Option<String>,
+    pub(super) count: Option<ProfileCount>,
 }
 
 /// One card as it is drawn.
@@ -52,6 +52,7 @@ struct Card<'a> {
     example: Option<&'a str>,
     /// What it makes of the first records, in words.
     count: String,
+    quiet_count: bool,
     suggested: bool,
 }
 
@@ -142,7 +143,7 @@ impl ProfileCards {
             };
             let room = ui.available_width() - padding - beside;
             let row = ui.horizontal(|ui| {
-                let job = layout(card, palette, room);
+                let job = layout(card, palette, room, is_chosen);
                 // The card wraps in its own room, not in the whole row.
                 let size = vec2(room, 0.0);
                 let card = ui.allocate_ui_with_layout(size, Layout::top_down(Align::Min), |ui| {
@@ -215,27 +216,30 @@ fn cards<'a>(input: &CardsInput<'a>) -> Vec<Card<'a>> {
     };
     let mut cards = Vec::new();
     for (place, yours) in input.yours.iter().enumerate() {
-        let count = yours.count.clone().unwrap_or_else(|| {
-            "yours; not counted yet: choose it and the sample counts it".to_owned()
-        });
+        let count = yours.count.as_ref().map_or_else(
+            || "yours; not counted yet: choose it and the sample counts it".to_owned(),
+            card_count,
+        );
         cards.push(Card {
             id: CardId::Yours(place),
             name: &yours.name,
             example: None,
             count,
+            quiet_count: yours.count.as_ref().is_some_and(card_count_is_quiet),
             suggested: false,
         });
     }
     for (builtin, name) in input.names {
-        let count = found.map_or_else(
-            || "not counted yet".to_owned(),
-            |found| card_count(&found.count(*builtin)),
-        );
+        let counted = found.map(|found| found.count(*builtin));
+        let count = counted
+            .as_ref()
+            .map_or_else(|| "not counted yet".to_owned(), card_count);
         cards.push(Card {
             id: CardId::Builtin(*builtin),
             name,
             example: Some(example(*builtin)),
             count,
+            quiet_count: counted.as_ref().is_some_and(card_count_is_quiet),
             suggested: found.is_some_and(|found| found.profile == Some(*builtin)),
         });
     }
@@ -244,13 +248,16 @@ fn cards<'a>(input: &CardsInput<'a>) -> Vec<Card<'a>> {
         name: "Don't read this file",
         example: None,
         count: "Text only: search, bookmarks and highlights still work".to_owned(),
+        quiet_count: false,
         suggested: false,
     });
     cards
 }
 
-/// A card's text: its name, the example line and its count.
-fn layout(card: &Card<'_>, palette: &Palette, width: f32) -> LayoutJob {
+/// A card's text: its name, the example line and its count. A quiet count
+/// is Muted text, except on a chosen card, whose Selection fill leaves Muted
+/// text 3.77:1 (DESIGN.md); there it is Secondary text, as debug lines are.
+fn layout(card: &Card<'_>, palette: &Palette, width: f32, chosen: bool) -> LayoutJob {
     let text = FontId::proportional(sizes::INTERFACE_TEXT);
     let mono = FontId::monospace(sizes::INTERFACE_TEXT);
     let mut job = LayoutJob::default();
@@ -279,7 +286,14 @@ fn layout(card: &Card<'_>, palette: &Palette, width: f32) -> LayoutJob {
     job.append(
         &format!("\n{}", card.count),
         0.0,
-        TextFormat::simple(text, palette.secondary_text),
+        TextFormat::simple(
+            text,
+            if card.quiet_count && !chosen {
+                palette.muted_text
+            } else {
+                palette.secondary_text
+            },
+        ),
     );
     job
 }

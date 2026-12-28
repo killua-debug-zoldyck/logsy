@@ -111,6 +111,31 @@ pub fn click_card(window: &mut Window, name: &str) {
     click_at(window, place.unwrap_or_default());
 }
 
+/// Checks the whole zone field against the drawer's scroll clip, not just
+/// the window: AccessKit also includes controls below the visible edge.
+pub fn assert_zone_is_visible(window: &mut Window) {
+    use eframe::egui::{Id, Shape};
+    let output = window.settle();
+    let field = window
+        .ctx
+        .read_response(Id::unique(("Time zone", "web.log")))
+        .unwrap_or_else(|| panic!("the zone field is missing"));
+    let clip = output
+        .shapes
+        .iter()
+        .find_map(|clipped| match &clipped.shape {
+            Shape::Text(text) if text.galley.text().starts_with("Time zone of this file:") => {
+                Some(clipped.clip_rect)
+            }
+            _ => None,
+        });
+    assert!(
+        clip.is_some_and(|clip| clip.contains_rect(field.rect)),
+        "zone {:?} outside drawer clip {clip:?}",
+        field.rect
+    );
+}
+
 /// Opens the drawer of `name` from the table by the keyboard alone, as in
 /// the smallest window, where most rows are scrolled away.
 pub fn open_drawer_by_keys(window: &mut Window, name: &str) {
