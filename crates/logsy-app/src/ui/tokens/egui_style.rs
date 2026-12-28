@@ -85,8 +85,18 @@ fn visuals(palette: &Palette) -> Visuals {
     visuals.window_stroke = Stroke::new(sizes::THIN_LINE, palette.border);
     visuals.window_corner_radius = CornerRadius::same(sizes::CORNER_RADIUS);
     visuals.menu_corner_radius = CornerRadius::same(sizes::CORNER_RADIUS);
-    visuals.window_shadow = Shadow::NONE;
-    visuals.popup_shadow = Shadow::NONE;
+    // A soft dark shadow, never a glow: under floating things only
+    // (owner decision D1). The docked panels draw none.
+    let shadow = |offset: i8, blur: u8, alpha: f32| {
+        palette.shadow.map_or(Shadow::NONE, |color| Shadow {
+            offset: [0, offset],
+            blur,
+            spread: 0,
+            color: color.gamma_multiply(alpha),
+        })
+    };
+    visuals.window_shadow = shadow(6, 24, sizes::WINDOW_SHADOW);
+    visuals.popup_shadow = shadow(3, 12, sizes::POPUP_SHADOW);
     let cursor = Stroke::new(sizes::FOCUS_LINE, palette.accent);
     visuals.text_cursor.stroke = cursor;
     // A blinking cursor would wake an idle window twice a second.

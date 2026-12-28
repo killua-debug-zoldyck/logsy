@@ -4,7 +4,7 @@ use eframe::egui::{Id, Modal, ModalResponse, RichText, ScrollArea, Ui, UiKind};
 use super::{Palette, sizes};
 
 /// How much a dialog covers what is behind it.
-const BEHIND: f32 = 0.6;
+const BEHIND: f32 = 0.5;
 
 /// Whether a dialog was on screen in the last frame, whichever it is. Nothing
 /// behind it may be acted on.
@@ -22,7 +22,11 @@ pub(super) fn show_dialog<R>(
     width: f32,
     content: impl FnOnce(&mut Ui) -> R,
 ) -> ModalResponse<R> {
-    let behind = palette.background.gamma_multiply(BEHIND);
+    // Black dims the log behind; in a contrast theme its own background.
+    let behind = palette
+        .shadow
+        .unwrap_or(palette.background)
+        .gamma_multiply(BEHIND);
     let modal = Modal::new(Id::unique(("dialog", name))).backdrop_color(behind);
     modal.show(ui.ctx(), |ui| {
         // No wider than a small window has room for.

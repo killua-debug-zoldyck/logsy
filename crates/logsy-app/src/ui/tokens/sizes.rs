@@ -46,6 +46,10 @@ pub const LIST_STATE: f32 = 150.0;
 pub const WELCOME_LIST: f32 = 640.0;
 /// The most room above the welcome screen's column.
 pub const WELCOME_TOP: f32 = 96.0;
+/// How strong the shadow under a dialog is, of the palette's shadow colour.
+pub const WINDOW_SHADOW: f32 = 0.55;
+/// How strong the shadow under a menu or tooltip is.
+pub const POPUP_SHADOW: f32 = 0.45;
 /// The `logsy.` wordmark on the welcome screen.
 pub const WORDMARK: f32 = 32.0;
 /// Least width of the buttons of the welcome screen, so that what is beside

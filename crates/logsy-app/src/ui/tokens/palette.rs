@@ -46,6 +46,10 @@ pub struct Palette {
     /// The edge of a control that is idle, or `None` where its fill alone
     /// sets it apart.
     pub control_edge: Option<Color32>,
+    /// The shadow under dialogs, menus and tooltips, and the dimming behind
+    /// a dialog that must be answered first (owner decision D1); `None`
+    /// where only the theme's colours may be drawn.
+    pub shadow: Option<Color32>,
     /// The series of a chart, in order. Each goes with its own marker and
     /// line pattern, so that none is told by colour alone (DESIGN.md).
     pub series: [Color32; 6],
@@ -91,6 +95,7 @@ pub const NEUTRAL_VIOLET: Palette = Palette {
         positive: Color32::from_rgb(0x0C, 0x52, 0x29),
     },
     control_edge: None,
+    shadow: Some(Color32::BLACK),
     series: [
         Color32::from_rgb(0x4B, 0xFF, 0xD2),
         Color32::from_rgb(0xE1, 0x1E, 0x78),
