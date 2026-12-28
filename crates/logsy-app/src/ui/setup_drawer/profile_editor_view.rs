@@ -17,7 +17,7 @@ use super::sample_view::SampleView;
 use crate::profile_editing::{EditorView, FormPart, ProfileEditor};
 use crate::ui::buttons::add_primary;
 use crate::ui::choice_row::draw_choice;
-use crate::ui::dialog::show_dialog;
+use crate::ui::dialog::{DialogFrame, show_framed};
 use crate::ui::focus_mark::follow_focus;
 use crate::ui::note_editor::safe_editor;
 use crate::ui::{Palette, sizes};
@@ -311,9 +311,17 @@ impl EditPane {
     /// "Discard your changes to this profile?" Escape keeps editing.
     fn draw_discard(&mut self, ui: &Ui, palette: &Palette) -> Option<EditDone> {
         let mut done = None;
-        let modal = show_dialog(ui, palette, "Discard changes", sizes::DIALOG, |ui| {
-            ui.label("Discard your changes to this profile? They are not saved.");
-            ui.horizontal(|ui| {
+        let frame = DialogFrame {
+            title: "Unsaved changes",
+            purpose: "Discard your changes to this profile? They are not saved.",
+            width: sizes::DIALOG,
+        };
+        let modal = show_framed(
+            ui,
+            palette,
+            frame,
+            |_| false,
+            |ui, keeps| {
                 let discard = ui.button("Discard changes");
                 follow_focus(ui, &discard, palette);
                 let keep = ui.button("Keep editing");
@@ -324,10 +332,9 @@ impl EditPane {
                 if discard.clicked() {
                     done = Some(EditDone::Close);
                 }
-                keep.clicked()
-            })
-            .inner
-        });
+                *keeps = keep.clicked();
+            },
+        );
         if modal.inner || modal.should_close() || done.is_some() {
             self.asks_discard = false;
             ui.ctx().request_repaint();

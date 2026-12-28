@@ -268,7 +268,19 @@ fn in_a_small_window_what_the_preview_found_comes_into_view() {
     window.act(vec![key_with(Key::B, Modifiers::CTRL)]);
     click_on(&mut window, "Export evidence…", 0);
     click_on(&mut window, REDACTED, 0);
-    click_on(&mut window, "Text to find", 0);
+    // In the smallest window the rule's field is at the edge of what the
+    // dialog scrolls: the keyboard brings it into view, as a user would.
+    window.ctx.enable_accesskit();
+    for _ in 0..12 {
+        if crate::accessible::tree(&mut window).focus().1 == "Pattern of rule 1" {
+            break;
+        }
+        window.act(vec![key(Key::Tab)]);
+    }
+    assert_eq!(
+        crate::accessible::tree(&mut window).focus().1,
+        "Pattern of rule 1"
+    );
     window.act(vec![Event::Text("hunter2".to_owned())]);
     // The rest of the rule by keys: past Regex, Match case, Whole word,
     // the replacement and "shows", to "withholds".

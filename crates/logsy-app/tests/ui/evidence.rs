@@ -197,6 +197,8 @@ fn the_keyboard_alone_reaches_every_control_and_exports() {
             (Role::TextInput, "New folder to export the evidence to"),
             (Role::Button, "Export"),
             (Role::Button, "Close"),
+            // The cross in the header, which closes as Escape does.
+            (Role::Button, "Close Export evidence"),
         ],
     );
     // Back at Raw: Tab past Redacted to the field, Enter exports.

@@ -163,3 +163,32 @@ fn ask_more(window: &mut Window, text: &str) -> Vec<(u64, String)> {
     window.act(vec![Event::Text(text.to_owned())]);
     window.act(vec![key(Key::Enter)])
 }
+
+/// Every framed dialog has a header with a cross that closes it, as Escape
+/// does, and a footer on Sidebar with its buttons (UI polish, the dialogs'
+/// structure).
+#[test]
+fn the_cross_in_the_header_closes_the_dialog_without_going() {
+    use eframe::egui::Shape;
+    let mut window = Window::showing(&lines(200));
+    window.act(vec![key_with(Key::G, Modifiers::CTRL)]);
+    assert!(window.text().contains("Shows a line or a byte offset"));
+    // The footer is a band of Sidebar behind the buttons.
+    let output = window.settle();
+    let go = crate::support::texts(&output)
+        .into_iter()
+        .find(|(_, text)| text == "Cancel")
+        .expect("Cancel")
+        .0;
+    let footer = output.shapes.iter().any(|clipped| match &clipped.shape {
+        Shape::Rect(shape) => {
+            shape.fill == logsy_app::ui::NEUTRAL_VIOLET.sidebar && shape.rect.contains_rect(go)
+        }
+        _ => false,
+    });
+    assert!(footer, "no footer band behind the buttons");
+    let before = rows(&window.settle());
+    crate::tabs::click_named(&mut window, "Close Go to");
+    assert!(!window.text().contains("Shows a line or a byte offset"));
+    assert_eq!(rows(&window.settle()), before, "it went somewhere");
+}

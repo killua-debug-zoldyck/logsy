@@ -125,6 +125,8 @@ fn the_dialog_has_a_name_and_tab_stays_in_it() {
         (Role::Button, "Open the setup of a.log"),
         (Role::Button, "Apply"),
         (Role::Button, "Cancel"),
+        // The cross in the header, which closes as Escape does.
+        (Role::Button, "Close How sources are read"),
     ];
     assert_reached(&reached, &expected);
 }

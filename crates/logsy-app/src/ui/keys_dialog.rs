@@ -1,7 +1,7 @@
-use eframe::egui::{Grid, ScrollArea, Ui};
+use eframe::egui::{Grid, RichText, Ui};
 
-use super::commands::COMMANDS;
-use super::dialog::show_dialog;
+use super::commands::{COMMANDS, Menu};
+use super::dialog::{DialogFrame, show_framed};
 use super::focus_mark::mark_focus;
 use super::{Palette, sizes};
 
@@ -23,28 +23,48 @@ impl KeysDialog {
         if !self.is_open {
             return;
         }
-        let modal = show_dialog(ui, palette, NAME, sizes::FOLDER_DIALOG, |ui| {
-            ui.heading(NAME);
-            // No higher than a small window has room for.
-            let room = ui.ctx().content_rect().height() - sizes::DIALOG_CHROME;
-            ScrollArea::vertical().max_height(room).show(ui, |ui| {
-                Grid::new("keys of the window")
-                    .striped(true)
-                    .show(ui, |ui| {
-                        for command in &COMMANDS {
-                            let Some(keys) = command.keys.shortcut() else {
-                                continue;
-                            };
-                            ui.label(ui.ctx().format_shortcut(&keys));
-                            ui.label(command.does);
-                            ui.end_row();
-                        }
-                    });
-            });
-            let close = ui.button("Close");
-            mark_focus(ui, &close, palette);
-            close.clicked()
-        });
+        let frame = DialogFrame {
+            title: NAME,
+            purpose: "Every key of the window, by the menu that has its command.",
+            width: sizes::FOLDER_DIALOG,
+        };
+        let modal = show_framed(
+            ui,
+            palette,
+            frame,
+            |ui| {
+                // In the order of the menu bar, each menu's keys together
+                // (UI polish P46).
+                for menu in Menu::ALL {
+                    let keyed = COMMANDS
+                        .iter()
+                        .filter(|command| command.menu == menu)
+                        .filter_map(|command| Some((command.keys.shortcut()?, command.does)));
+                    let keyed: Vec<_> = keyed.collect();
+                    if keyed.is_empty() {
+                        continue;
+                    }
+                    ui.add_space(sizes::SPACE);
+                    ui.label(RichText::new(menu.title()).color(palette.secondary_text));
+                    Grid::new(("keys of the window", menu.title()))
+                        .striped(true)
+                        .min_col_width(sizes::KEYS_COLUMN)
+                        .show(ui, |ui| {
+                            for (keys, does) in keyed {
+                                ui.label(ui.ctx().format_shortcut(&keys));
+                                ui.label(does);
+                                ui.end_row();
+                            }
+                        });
+                }
+                false
+            },
+            |ui, closes| {
+                let close = ui.button("Close");
+                mark_focus(ui, &close, palette);
+                *closes = close.clicked();
+            },
+        );
         if modal.inner || modal.should_close() {
             self.is_open = false;
         }

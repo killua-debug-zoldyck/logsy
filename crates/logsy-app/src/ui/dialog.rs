@@ -1,5 +1,10 @@
 use eframe::egui::accesskit::Live;
-use eframe::egui::{Id, Modal, ModalResponse, RichText, ScrollArea, Ui, UiKind};
+use eframe::egui::{
+    Align, CornerRadius, Frame, Id, Layout, Margin, Modal, ModalResponse, RichText, ScrollArea, Ui,
+    UiKind,
+};
+
+use super::icons::cross_button;
 
 use super::{Palette, sizes};
 
@@ -22,12 +27,28 @@ pub(super) fn show_dialog<R>(
     width: f32,
     content: impl FnOnce(&mut Ui) -> R,
 ) -> ModalResponse<R> {
+    show_modal(ui, palette, name, width, None, content)
+}
+
+/// The modal under every dialog. `frame` replaces egui's popup frame, as the
+/// shared frame does to draw its parts edge to edge.
+fn show_modal<R>(
+    ui: &Ui,
+    palette: &Palette,
+    name: &str,
+    width: f32,
+    frame: Option<Frame>,
+    content: impl FnOnce(&mut Ui) -> R,
+) -> ModalResponse<R> {
     // Black dims the log behind; in a contrast theme its own background.
     let behind = palette
         .shadow
         .unwrap_or(palette.background)
         .gamma_multiply(BEHIND);
-    let modal = Modal::new(Id::unique(("dialog", name))).backdrop_color(behind);
+    let mut modal = Modal::new(Id::unique(("dialog", name))).backdrop_color(behind);
+    if let Some(frame) = frame {
+        modal = modal.frame(frame);
+    }
     modal.show(ui.ctx(), |ui| {
         // No wider than a small window has room for.
         let room = ui.ctx().content_rect().width() - 6.0 * sizes::SPACE;
@@ -47,9 +68,15 @@ pub(super) struct DialogFrame<'a> {
     pub(super) width: f32,
 }
 
-/// Draws a dialog in the frame that every dialog shares: its title, what it
-/// does, `body` with its fields, and `footer`, whose buttons stand at the
-/// bottom right in the order they are added, which is the order of Tab.
+/// Draws a dialog in the frame that every dialog shares, in three parts
+/// that run edge to edge with a line between them (UI polish, "the dialogs
+/// have no structure"):
+///
+/// - the header: the title, a cross that closes it as Escape does, and what
+///   it does in one line;
+/// - the body: `body` with its fields, which scrolls in a small window;
+/// - the footer, on Sidebar: `footer`'s buttons at the bottom right, in the
+///   order they are added, which is the order of Tab.
 pub(super) fn show_framed<R>(
     ui: &Ui,
     palette: &Palette,
@@ -57,23 +84,106 @@ pub(super) fn show_framed<R>(
     body: impl FnOnce(&mut Ui) -> R,
     footer: impl FnOnce(&mut Ui, &mut R),
 ) -> ModalResponse<R> {
-    show_dialog(ui, palette, frame.title, frame.width, |ui| {
-        ui.heading(frame.title);
-        ui.label(RichText::new(frame.purpose).color(palette.secondary_text));
-        ui.add_space(sizes::SPACE);
-        // What a small window has no room for scrolls; the title and the
-        // buttons stay.
+    let outer = Frame::popup(ui.style()).inner_margin(Margin::ZERO);
+    show_modal(ui, palette, frame.title, frame.width, Some(outer), |ui| {
+        let pad = draw_header(ui, palette, frame);
+        // What a small window has no room for scrolls; the header and the
+        // footer stay.
         let header = ui.cursor().min.y - ui.min_rect().min.y;
         let room = ui.ctx().content_rect().height() - header - sizes::DIALOG_CHROME;
-        let mut asked = ScrollArea::vertical()
-            .id_salt("body of the dialog")
-            .max_height(room.max(sizes::CONTROL_HEIGHT))
-            .show(ui, body)
+        let mut asked = Frame::new()
+            .inner_margin(pad)
+            .show(ui, |ui| {
+                ScrollArea::vertical()
+                    .id_salt("body of the dialog")
+                    .max_height(room.max(sizes::CONTROL_HEIGHT))
+                    .show(ui, body)
+                    .inner
+            })
             .inner;
-        ui.add_space(sizes::SPACE);
-        at_the_right(ui, |ui| footer(ui, &mut asked));
+        part_line(ui, palette);
+        let radius = f32::from(sizes::CORNER_RADIUS);
+        let bottom = CornerRadius {
+            sw: radius as u8,
+            se: radius as u8,
+            ..CornerRadius::ZERO
+        };
+        Frame::new()
+            .fill(palette.sidebar)
+            .corner_radius(bottom)
+            .inner_margin(pad)
+            .show(ui, |ui| {
+                ui.set_min_width(ui.available_width());
+                at_the_right(ui, |ui| footer(ui, &mut asked));
+            });
         asked
     })
+}
+
+/// A dialog with the header of the shared frame, then `content` as it lays
+/// itself out, for dialogs whose buttons belong among their fields (Export
+/// evidence, How sources are read).
+pub(super) fn show_titled<R>(
+    ui: &Ui,
+    palette: &Palette,
+    frame: DialogFrame<'_>,
+    content: impl FnOnce(&mut Ui) -> R,
+) -> ModalResponse<R> {
+    let outer = Frame::popup(ui.style()).inner_margin(Margin::ZERO);
+    show_modal(ui, palette, frame.title, frame.width, Some(outer), |ui| {
+        let pad = draw_header(ui, palette, frame);
+        Frame::new().inner_margin(pad).show(ui, content).inner
+    })
+}
+
+/// The header of the shared frame and the line under it: the title, the
+/// cross that closes the dialog as Escape does, and what it does. Returns
+/// the room inside each part.
+fn draw_header(ui: &mut Ui, palette: &Palette, frame: DialogFrame<'_>) -> Margin {
+    ui.spacing_mut().item_spacing.y = sizes::SPACE;
+    // A short window keeps its room for the fields (#77).
+    let short = ui.ctx().content_rect().height() < sizes::ROOMY_DIALOG_WINDOW;
+    let pad = if short {
+        Margin::same(sizes::SPACE as i8)
+    } else {
+        Margin::symmetric(PART_PAD_X, PART_PAD_Y)
+    };
+    Frame::new().inner_margin(pad).show(ui, |ui| {
+        ui.horizontal(|ui| {
+            ui.heading(frame.title);
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if cross_button(ui, palette, &format!("Close {}", frame.title)).clicked() {
+                    ui.close();
+                }
+            });
+        });
+        // A short window has no line to spare for it; screen readers are
+        // told it either way, as the dialog's description.
+        if !short {
+            ui.label(RichText::new(frame.purpose).color(palette.secondary_text));
+        }
+    });
+    describe_dialog(ui, frame.purpose);
+    part_line(ui, palette);
+    pad
+}
+
+/// The room inside each part of the shared frame, to the side and above
+/// and below.
+const PART_PAD_X: i8 = (4.0 * sizes::SPACE) as i8;
+const PART_PAD_Y: i8 = (3.0 * sizes::SPACE) as i8;
+
+/// The line between two parts of the shared frame, from edge to edge.
+fn part_line(ui: &mut Ui, palette: &Palette) {
+    let (rect, _) = ui.allocate_exact_size(
+        eframe::egui::vec2(ui.available_width(), sizes::THIN_LINE),
+        eframe::egui::Sense::hover(),
+    );
+    ui.painter().hline(
+        rect.x_range(),
+        rect.center().y,
+        (sizes::THIN_LINE, palette.border),
+    );
 }
 
 /// Draws `row` at the right of `ui`. egui lays a row out from the left, or
@@ -98,6 +208,15 @@ pub(super) fn say_check(ui: &mut Ui, text: &str) {
     let label = ui.label(text);
     ui.ctx()
         .accesskit_node_builder(label.id, |node| node.set_live(Live::Polite));
+}
+
+/// Gives the dialog that `ui` is in the description `purpose`.
+fn describe_dialog(ui: &Ui, purpose: &str) {
+    let mut around = ui.stack().iter();
+    if let Some(dialog) = around.find(|stack| stack.kind() == Some(UiKind::Modal)) {
+        ui.ctx()
+            .accesskit_node_builder(dialog.unique_id, |node| node.set_description(purpose));
+    }
 }
 
 /// Names the dialog that `ui` is in. egui makes it a dialog for screen readers,

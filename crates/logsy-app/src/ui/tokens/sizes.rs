@@ -46,6 +46,12 @@ pub const LIST_STATE: f32 = 150.0;
 pub const WELCOME_LIST: f32 = 640.0;
 /// The most room above the welcome screen's column.
 pub const WELCOME_TOP: f32 = 96.0;
+/// A window at least this high gives dialogs their roomy padding; a
+/// lower one keeps the room for the fields.
+pub const ROOMY_DIALOG_WINDOW: f32 = 560.0;
+/// The width of the keys in the Keyboard shortcuts dialog, so that the
+/// descriptions of every menu start at the same place.
+pub const KEYS_COLUMN: f32 = 130.0;
 /// How strong the shadow under a dialog is, of the palette's shadow colour.
 pub const WINDOW_SHADOW: f32 = 0.55;
 /// How strong the shadow under a menu or tooltip is.

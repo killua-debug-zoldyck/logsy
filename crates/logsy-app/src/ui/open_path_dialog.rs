@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use eframe::egui::Ui;
 
-use super::dialog::show_dialog;
+use super::dialog::{DialogFrame, show_framed};
 use super::focus_mark::mark_focus;
 use super::path_field::{OPEN_PATH, PathField};
 use super::{Palette, sizes};
@@ -41,15 +41,28 @@ impl OpenPathDialog {
             return None;
         }
         let take_focus = std::mem::take(&mut self.takes_focus);
-        let modal = show_dialog(ui, palette, NAME, sizes::FOLDER_DIALOG, |ui| {
-            ui.heading(NAME);
-            let path = ui
-                .horizontal_wrapped(|ui| self.field.draw(ui, palette, take_focus, true))
-                .inner;
-            let cancel = ui.button("Cancel");
-            mark_focus(ui, &cancel, palette);
-            (path, cancel.clicked())
-        });
+        let frame = DialogFrame {
+            title: NAME,
+            purpose: "Type its path. Each file opens in a tab of its own; nothing is changed.",
+            width: sizes::FOLDER_DIALOG,
+        };
+        let field = &mut self.field;
+        let modal = show_framed(
+            ui,
+            palette,
+            frame,
+            |ui| {
+                let path = ui
+                    .horizontal_wrapped(|ui| field.draw(ui, palette, take_focus, true))
+                    .inner;
+                (path, false)
+            },
+            |ui, asked| {
+                let cancel = ui.button("Cancel");
+                mark_focus(ui, &cancel, palette);
+                asked.1 = cancel.clicked();
+            },
+        );
         let closes = modal.should_close();
         let (path, cancel) = modal.inner;
         if path.is_some() || cancel || closes {

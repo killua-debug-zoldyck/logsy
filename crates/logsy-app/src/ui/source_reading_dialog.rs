@@ -8,7 +8,7 @@ use eframe::egui::{Button, ScrollArea, Ui};
 use logsy_model::SourceId;
 use logsy_parser::{BuiltinProfile, ParserProfile, ProfileLimits};
 
-use super::dialog::show_dialog;
+use super::dialog::{DialogFrame, show_titled};
 use super::focus_mark::follow_focus;
 use super::source_reading_row::{TableRow, safe};
 use super::{Palette, sizes};
@@ -89,9 +89,12 @@ impl SourceReadingDialog {
             }
         }
         let name = "How sources are read";
-        let modal = show_dialog(ui, palette, name, sizes::READING_DIALOG, |ui| {
-            self.draw_content(ui, palette)
-        });
+        let frame = DialogFrame {
+            title: name,
+            purpose: "How each open file is read: its times, levels and fields.",
+            width: sizes::READING_DIALOG,
+        };
+        let modal = show_titled(ui, palette, frame, |ui| self.draw_content(ui, palette));
         let closes = modal.should_close();
         let asked = modal.inner;
         if asked.uses_suggestions {
@@ -134,7 +137,6 @@ impl SourceReadingDialog {
             .max_height(height.clamp(sizes::CONTROL_HEIGHT, sizes::READING_SOURCES))
             .min_scrolled_height(sizes::CONTROL_HEIGHT)
             .show(ui, |ui| {
-                ui.heading("How sources are read");
                 let sources = if count == 1 { "source" } else { "sources" };
                 ui.label(format!(
                     "{count} open {sources} · {read} read · {} not read. Sources without a \

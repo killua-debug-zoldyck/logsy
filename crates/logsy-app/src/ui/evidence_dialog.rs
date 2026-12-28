@@ -9,7 +9,7 @@ use eframe::egui::accesskit::Live;
 use eframe::egui::{Button, ScrollArea, Ui};
 use logsy_search::MAX_QUERY_PATTERNS;
 
-use super::dialog::show_dialog;
+use super::dialog::{DialogFrame, show_titled};
 use super::evidence_text::{pick_text, status_text};
 use super::focus_mark::{follow_focus, mark_focus};
 use super::path_field::{PathField, PathPurpose};
@@ -103,7 +103,12 @@ impl EvidenceDialog {
         if !self.is_open {
             return;
         }
-        let modal = show_dialog(ui, palette, NAME, sizes::EVIDENCE_DIALOG, |ui| {
+        let frame = DialogFrame {
+            title: NAME,
+            purpose: "Writes the bookmarked lines and their notes to a folder, raw or redacted.",
+            width: sizes::EVIDENCE_DIALOG,
+        };
+        let modal = show_titled(ui, palette, frame, |ui| {
             self.draw_content(ui, palette, workbench)
         });
         let escaped = modal.should_close();
@@ -143,7 +148,6 @@ impl EvidenceDialog {
 
     fn draw_content(&mut self, ui: &mut Ui, palette: &Palette, workbench: &Workbench) -> Asked {
         let mut asked = Asked::default();
-        ui.heading(NAME);
         let pick = workbench.evidence_pick();
         ui.label(pick_text(pick));
         let status = workbench.evidence_export().filter(|_| self.asked);
