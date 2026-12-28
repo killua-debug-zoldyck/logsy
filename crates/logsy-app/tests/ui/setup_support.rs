@@ -87,15 +87,32 @@ pub fn profile_of(window: &Window, source: SourceId) -> Option<String> {
 
 /// The text of the card of the profile `name`, as drawn: its name, its
 /// example and its count, a line each.
+/// A card folded away (it reads no time in this file) is first shown, as
+/// a user would, with the button that shows the folded cards.
 pub fn card(window: &mut Window, name: &str) -> String {
+    let find = |drawn: &[(eframe::egui::Rect, String)]| {
+        drawn
+            .iter()
+            .find(|(_, text)| {
+                text.split('\n')
+                    .next()
+                    .is_some_and(|first| first == name || first == format!("{name} · Suggested"))
+            })
+            .map(|(_, text)| text.clone())
+    };
     let drawn = texts(&window.settle());
-    let found = drawn.iter().find(|(_, text)| {
-        text.split('\n')
-            .next()
-            .is_some_and(|first| first == name || first == format!("{name} · Suggested"))
+    if let Some(text) = find(&drawn) {
+        return text;
+    }
+    let fold = drawn.iter().find(|(_, text)| {
+        text.starts_with("Show ") && text.ends_with(" that read no time in this file")
     });
-    match found {
-        Some((_, text)) => text.clone(),
+    if let Some((rect, _)) = fold {
+        click_at(window, rect.center());
+    }
+    let drawn = texts(&window.settle());
+    match find(&drawn) {
+        Some(text) => text,
         None => panic!("no card {name:?} in {drawn:?}"),
     }
 }

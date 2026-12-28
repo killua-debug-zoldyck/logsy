@@ -60,8 +60,11 @@ fn choosing_a_card_reveals_its_zone_without_taking_the_cards_keyboard() {
     click_card(&mut window, GENERIC);
     crate::setup_support::assert_zone_is_visible(&mut window);
     assert!(focused(&window.settle()).starts_with(GENERIC));
+    // The keyboard is still on the cards: Down goes to the next shown card
+    // (here the folded ones are skipped).
     window.act(vec![key(Key::ArrowDown)]);
-    assert!(focused(&window.settle()).starts_with(UTC));
+    let down = focused(&window.settle());
+    assert!(down.starts_with("Don't read this file"), "{down}");
 }
 
 #[test]
@@ -166,13 +169,13 @@ fn no_marked_line_note_is_below_all_sample_buttons() {
 #[test]
 fn only_no_time_found_card_counts_use_muted_text() {
     let (mut window, _) = drawer(100, "Z");
-    let output = window.settle();
     for (name, color) in [
         (ISO, logsy_app::ui::NEUTRAL_VIOLET.muted_text),
         (GENERIC, logsy_app::ui::NEUTRAL_VIOLET.secondary_text),
         (UTC, logsy_app::ui::NEUTRAL_VIOLET.secondary_text),
     ] {
         let text = card(&mut window, name);
+        let output = window.settle();
         let section = output
             .shapes
             .iter()
@@ -209,6 +212,55 @@ fn a_chosen_card_keeps_its_no_time_found_count_readable() {
         section.format.color,
         logsy_app::ui::NEUTRAL_VIOLET.secondary_text
     );
+}
+
+#[test]
+fn cards_that_read_no_time_fold_behind_one_button_and_the_others_stay() {
+    let (mut window, _) = drawer(150, "Z");
+    let shown = |window: &mut Window| -> Vec<String> {
+        crate::support::texts(&window.settle())
+            .into_iter()
+            .map(|(_, text)| text)
+            .collect()
+    };
+    let before = shown(&mut window);
+    let first = |texts: &[String], name: &str| {
+        texts.iter().any(|text| {
+            text.split('\n')
+                .next()
+                .is_some_and(|line| line.starts_with(name))
+        })
+    };
+    // The suggested card and one that only needs a zone stay; one that
+    // reads no time is folded, and the button says how many are.
+    assert!(first(&before, UTC) && first(&before, GENERIC));
+    assert!(!first(&before, ISO), "{before:?}");
+    assert!(first(&before, "Don't read this file"));
+    let fold = before
+        .iter()
+        .find(|text| {
+            text.starts_with("Show ") && text.ends_with(" more that read no time in this file")
+        })
+        .expect("the fold button")
+        .clone();
+    click(&mut window, &fold);
+    let after = shown(&mut window);
+    assert!(first(&after, ISO), "{after:?}");
+    let hide = after
+        .iter()
+        .find(|text| text.starts_with("Hide the "))
+        .expect("the button hides them again")
+        .clone();
+    click(&mut window, &hide);
+    assert!(!first(&shown(&mut window), ISO));
+    // A folded card that is chosen stays in sight when the fold closes.
+    click_card(&mut window, ISO);
+    let hide = shown(&mut window)
+        .into_iter()
+        .find(|text| text.starts_with("Hide the "))
+        .expect("the hide button");
+    click(&mut window, &hide);
+    assert!(first(&shown(&mut window), ISO));
 }
 
 #[test]
@@ -325,8 +377,9 @@ fn up_down_and_space_choose_a_card_and_escape_closes_without_change() {
     let first = focused(&window.settle());
     assert!(first.starts_with(UTC), "{first}");
     window.act(vec![key(Key::ArrowDown)]);
+    // The cards that read no time are folded, so Down skips them.
     let down = focused(&window.settle());
-    assert!(down.starts_with(ISO), "{down}");
+    assert!(down.starts_with("Don't read this file"), "{down}");
     window.act(vec![key(Key::ArrowUp)]);
     window.act(vec![key(Key::ArrowUp)]);
     let up = focused(&window.settle());
