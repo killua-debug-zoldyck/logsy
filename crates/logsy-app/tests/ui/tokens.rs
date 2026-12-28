@@ -69,7 +69,7 @@ fn every_text_colour_passes_aa_on_every_surface() {
 fn muted_text_has_the_stated_ratios() {
     assert_eq!(
         rounded(contrast(NEUTRAL_VIOLET.muted_text, NEUTRAL_VIOLET.hover)),
-        4.67
+        4.59
     );
     let others = [
         NEUTRAL_VIOLET.background,
@@ -77,16 +77,16 @@ fn muted_text_has_the_stated_ratios() {
         NEUTRAL_VIOLET.surface,
     ]
     .map(|surface| rounded(contrast(NEUTRAL_VIOLET.muted_text, surface)));
-    assert_eq!(others.iter().copied().fold(f64::INFINITY, f64::min), 5.53);
-    assert_eq!(others.iter().copied().fold(0.0, f64::max), 6.02);
+    assert_eq!(others.iter().copied().fold(f64::INFINITY, f64::min), 5.16);
+    assert_eq!(others.iter().copied().fold(0.0, f64::max), 6.20);
 }
 
 #[test]
 fn the_border_has_the_stated_ratios_and_is_decoration_only() {
     let ratios =
         surfaces(&NEUTRAL_VIOLET).map(|surface| rounded(contrast(NEUTRAL_VIOLET.border, surface)));
-    assert_eq!(ratios.iter().copied().fold(f64::INFINITY, f64::min), 1.09);
-    assert_eq!(ratios.iter().copied().fold(0.0, f64::max), 1.4);
+    assert_eq!(ratios.iter().copied().fold(f64::INFINITY, f64::min), 1.45);
+    assert_eq!(ratios.iter().copied().fold(0.0, f64::max), 1.96);
 }
 
 #[test]

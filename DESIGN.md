@@ -48,24 +48,24 @@ A panel that has the keyboard is always on screen. In a window too small for eve
 
 | Token | Hex | Usage |
 |---|---|---|
-| Background | `#121212` | Application canvas |
-| Sidebar | `#171718` | Navigation |
-| Surface | `#1B1B1C` | Panels and dialogs |
-| Hover | `#29292B` | Interactive surfaces |
-| Border | `#2F2F31` | Subtle separators |
+| Background | `#0E0E0F` | Application canvas |
+| Sidebar | `#19191B` | Navigation |
+| Surface | `#212124` | Panels and dialogs |
+| Hover | `#2A2A2E` | Interactive surfaces |
+| Border | `#434348` | Subtle separators |
 | Primary accent | `#B09CFF` | Line below the active tab, focus and primary controls |
 | Selection | `#3A3160` | Behind selected text and controls that are switched on |
 | Primary text | `#E6E6E6` | Main content |
 | Secondary text | `#A6A6A8` | Metadata |
 | Muted text | `#929292` | Line numbers and secondary details |
 
-Measured WCAG contrast (2026-12-19): Muted `#929292` is 4.67:1 on Hover and 5.53–6.02:1 on the other surfaces, passing AA for normal text. Primary text, secondary text and the accent pass AA on all surfaces. On Selection, primary text is 9.41:1 and secondary text 4.83:1. Border `#2F2F31` measures 1.09–1.40:1 and is decorative only: no control may rely on a border alone to show its edge; use hover, focus (accent) or spacing instead. The focus line, in the accent, is at least 3.26:1 against everything it is drawn on: every surface, Hover, Selection (a control that is switched on), the search match and every highlight tint, above the 3:1 that WCAG asks of graphical objects (`tests/ui/severity_vision.rs`).
+Measured WCAG contrast (2026-12-28, surfaces of option B, owner decision D2 of the UI polish): Muted `#929292` is 4.59:1 on Hover and 5.16–6.20:1 on the other surfaces, passing AA for normal text. Primary text, secondary text and the accent pass AA on all surfaces. On Selection, primary text is 9.41:1 and secondary text 4.83:1. Border `#434348` measures 1.45–1.96:1 and is decorative only: no control may rely on a border alone to show its edge; use hover, focus (accent) or spacing instead. The focus line, in the accent, is at least 3.26:1 against everything it is drawn on: every surface, Hover, Selection (a control that is switched on), the search match and every highlight tint, above the 3:1 that WCAG asks of graphical objects (`tests/ui/severity_vision.rs`).
 
-Selection is a dark tint on which text keeps its own colour. It is 1.60:1 against Background, so the status bar also says how much is selected. The active tab is marked by a line, not by its colour alone.
+Selection is a dark tint on which text keeps its own colour. It is 1.64:1 against Background, so the status bar also says how much is selected. The active tab is marked by a line, not by its colour alone.
 
 With a contrast theme on, the palette has only the theme's colours, each text on the background that the theme pairs it with ([ADR 0023](docs/decisions.md)): every background is the window colour; text, borders, the edges of idle controls, chart series and every severity word are the window text; muted text is the inactive (grey) text; the accent is the hyperlink colour; selections and search matches are the highlight, with the highlight text on them. Severities stay told apart by their word and by bold or underline. The name of a character that cannot be seen is underlined, since its box would have the window colour.
 
-Line numbers (`tests/ui/line_numbers.rs`) are drawn on Sidebar: Muted text, 5.76:1, and the number of the line with the caret in Primary text, 14.35:1. In a contrast theme they are the grey text on the window colour. In the four contrast themes of Windows 11, as their files in `C:\Windows\Resources\Ease of Access Themes` define them, that is 6.69:1 (Aquatic), 5.43:1 (Desert), 5.32:1 (Dusk) and 8.63:1 (Night sky), and the caret line's number at least 10.43:1. All pass AA. A theme the user edits can have any colours; Logsy cannot check those.
+Line numbers (`tests/ui/line_numbers.rs`) are drawn on Sidebar: Muted text, 5.64:1, and the number of the line with the caret in Primary text, 14.07:1. In a contrast theme they are the grey text on the window colour. In the four contrast themes of Windows 11, as their files in `C:\Windows\Resources\Ease of Access Themes` define them, that is 6.69:1 (Aquatic), 5.43:1 (Desert), 5.32:1 (Dusk) and 8.63:1 (Night sky), and the caret line's number at least 10.43:1. All pass AA. A theme the user edits can have any colours; Logsy cannot check those.
 
 The Neutral violet direction is selected; individual token values remain adjustable after contrast and usability testing. Keep branding tokens separate from semantic severity and chart-series tokens. Use labels, icons and patterns so meaning never depends on color alone. Provide colorblind-friendly severity and chart presets without introducing a light theme. Verify WCAG AA contrast targets for text and interactive elements where applicable; adjust insufficiently contrasting tokens before release.
 
@@ -75,10 +75,10 @@ The log view draws the level word of a line in the colour of its severity, and w
 
 | Token | Hex | On Background | On Selection |
 |---|---|---:|---:|
-| Information | `#8DB7E6` | 8.96:1 | 5.62:1 |
-| Warning | `#E6BC58` | 10.44:1 | 6.54:1 |
-| Error | `#FF7D76` | 7.54:1 | 4.72:1 |
-| Search match (behind text) | `#665200` | 2.47:1 | – |
+| Information | `#8DB7E6` | 9.23:1 | 5.62:1 |
+| Warning | `#E6BC58` | 10.75:1 | 6.54:1 |
+| Error | `#FF7D76` | 7.76:1 | 4.72:1 |
+| Search match (behind text) | `#665200` | 2.55:1 | – |
 
 Critical has the colour of Error; debug and trace have Muted text. On a selection, where Muted text is only 3.77:1, debug and trace are drawn in Secondary text; the other level words keep their colour.
 
@@ -90,10 +90,10 @@ The user's highlight rules ([ADR 0020](docs/decisions.md)) mark text in one of f
 
 | Style | Hex | Primary text on it | On Background | Sign |
 |---|---|---:|---:|---|
-| critical | `#98273C` | 6.25:1 | 2.40:1 | double underline |
-| important | `#702A00` | 8.33:1 | 1.80:1 | underline |
-| notice | `#37556C` | 6.28:1 | 2.39:1 | dotted underline |
-| positive | `#0C5229` | 7.46:1 | 2.01:1 | dashed underline |
+| critical | `#98273C` | 6.25:1 | 2.47:1 | double underline |
+| important | `#702A00` | 8.33:1 | 1.86:1 | underline |
+| notice | `#37556C` | 6.28:1 | 2.46:1 | dotted underline |
+| positive | `#0C5229` | 7.46:1 | 2.07:1 | dashed underline |
 | muted | no tint: Secondary text | 7.71:1 | – | italic |
 
 As seen normally, every tint is at least 10 from every other and from Background, Hover, Selection and the search match (OKLab x 100, as for chart series). With colour blindness simulated they come as close as 4: dark tints under readable text have little lightness to spare, and protanopia and deuteranopia turn critical, important, positive and the search match into similar browns. The underlines tell them apart there. Muted highlights are not tinted, because every dark grey was nearly Hover; their Secondary text differs from the Muted text of line numbers by its colour and its italic.
@@ -104,12 +104,12 @@ The series of a chart, in this order. Each has its own marker and line pattern, 
 
 | Series | Hex | On Background | On Surface | Marker | Line |
 |---|---|---:|---:|---|---|
-| 1 aqua | `#4BFFD2` | 14.75:1 | 13.55:1 | circle | solid |
-| 2 magenta | `#E11E78` | 4.16:1 | 3.82:1 | square | dashed |
-| 3 yellow | `#FFFF5A` | 17.58:1 | 16.15:1 | triangle | dotted |
-| 4 blue | `#1E78B4` | 3.93:1 | 3.61:1 | diamond | dash-dot |
-| 5 ochre | `#B47800` | 5.02:1 | 4.61:1 | cross | long dash |
-| 6 violet | `#A500FF` | 3.61:1 | 3.31:1 | plus | dash-dot-dot |
+| 1 aqua | `#4BFFD2` | 15.19:1 | 12.64:1 | circle | solid |
+| 2 magenta | `#E11E78` | 4.28:1 | 3.56:1 | square | dashed |
+| 3 yellow | `#FFFF5A` | 18.10:1 | 15.07:1 | triangle | dotted |
+| 4 blue | `#1E78B4` | 4.04:1 | 3.37:1 | diamond | dash-dot |
+| 5 ochre | `#B47800` | 5.17:1 | 4.30:1 | cross | long dash |
+| 6 violet | `#A500FF` | 3.72:1 | 3.09:1 | plus | dash-dot-dot |
 
 Every series is at least 3:1 against Background and Surface (WCAG 2 for graphical objects). Distances are measured in OKLab (x 100), as seen normally and with protanopia, deuteranopia and tritanopia simulated (Machado, Oliveira and Fernandes 2009, severity 1.0). Every series is at least 15 from every other and from Information, Warning, Error, the accent and the search match as seen normally, and at least 10 with each simulation. The test `tests/ui/series_tokens.rs` keeps these values.
 

@@ -73,11 +73,11 @@ pub struct HighlightTints {
 
 /// The Neutral violet theme, the only designed one.
 pub const NEUTRAL_VIOLET: Palette = Palette {
-    background: Color32::from_rgb(0x12, 0x12, 0x12),
-    sidebar: Color32::from_rgb(0x17, 0x17, 0x18),
-    surface: Color32::from_rgb(0x1B, 0x1B, 0x1C),
-    hover: Color32::from_rgb(0x29, 0x29, 0x2B),
-    border: Color32::from_rgb(0x2F, 0x2F, 0x31),
+    background: Color32::from_rgb(0x0E, 0x0E, 0x0F),
+    sidebar: Color32::from_rgb(0x19, 0x19, 0x1B),
+    surface: Color32::from_rgb(0x21, 0x21, 0x24),
+    hover: Color32::from_rgb(0x2A, 0x2A, 0x2E),
+    border: Color32::from_rgb(0x43, 0x43, 0x48),
     accent: Color32::from_rgb(0xB0, 0x9C, 0xFF),
     selection: Color32::from_rgb(0x3A, 0x31, 0x60),
     primary_text: Color32::from_rgb(0xE6, 0xE6, 0xE6),
