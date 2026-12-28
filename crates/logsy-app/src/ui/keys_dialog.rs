@@ -44,10 +44,10 @@ impl KeysDialog {
                     if keyed.is_empty() {
                         continue;
                     }
-                    ui.add_space(sizes::SPACE);
+                    // 12 between menus, 8 within one.
+                    ui.add_space(sizes::DIALOG_PAD - sizes::DIALOG_GAP);
                     ui.label(RichText::new(menu.title()).color(palette.secondary_text));
                     Grid::new(("keys of the window", menu.title()))
-                        .striped(true)
                         .min_col_width(sizes::KEYS_COLUMN)
                         .show(ui, |ui| {
                             for (keys, does) in keyed {

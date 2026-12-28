@@ -2,6 +2,7 @@ use std::path::PathBuf;
 
 use eframe::egui::Ui;
 
+use super::buttons::add_primary;
 use super::dialog::{DialogFrame, show_framed};
 use super::focus_mark::mark_focus;
 use super::path_field::{OPEN_PATH, PathField};
@@ -46,25 +47,29 @@ impl OpenPathDialog {
             purpose: "Type its path. Each file opens in a tab of its own; nothing is changed.",
             width: sizes::FOLDER_DIALOG,
         };
+        let button = self.field.button();
         let field = &mut self.field;
         let modal = show_framed(
             ui,
             palette,
             frame,
             |ui| {
-                let path = ui
-                    .horizontal_wrapped(|ui| field.draw(ui, palette, take_focus, true))
-                    .inner;
-                (path, false)
+                ui.set_min_width(ui.available_width());
+                let entered = field.draw_field(ui, palette, take_focus);
+                (entered, false)
             },
             |ui, asked| {
+                let open = add_primary(ui, palette, true, button);
+                mark_focus(ui, &open, palette);
+                asked.0 |= open.clicked();
                 let cancel = ui.button("Cancel");
                 mark_focus(ui, &cancel, palette);
                 asked.1 = cancel.clicked();
             },
         );
         let closes = modal.should_close();
-        let (path, cancel) = modal.inner;
+        let (asks, cancel) = modal.inner;
+        let path = if asks { self.field.take_path() } else { None };
         if path.is_some() || cancel || closes {
             self.is_open = false;
             ui.ctx().request_repaint();

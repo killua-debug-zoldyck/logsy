@@ -46,6 +46,12 @@ pub const LIST_STATE: f32 = 150.0;
 pub const WELCOME_LIST: f32 = 640.0;
 /// The most room above the welcome screen's column.
 pub const WELCOME_TOP: f32 = 96.0;
+/// The room between the things in a dialog, across and down.
+pub const DIALOG_GAP: f32 = 8.0;
+/// The room around each part of a dialog: its header, body and footer.
+pub const DIALOG_PAD: f32 = 12.0;
+/// The title of a dialog: Semibold, well above the 13 of its fields.
+pub const DIALOG_TITLE: f32 = 18.0;
 /// A window at least this high gives dialogs their roomy padding; a
 /// lower one keeps the room for the fields.
 pub const ROOMY_DIALOG_WINDOW: f32 = 560.0;

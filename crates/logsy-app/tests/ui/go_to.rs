@@ -187,8 +187,28 @@ fn the_cross_in_the_header_closes_the_dialog_without_going() {
         _ => false,
     });
     assert!(footer, "no footer band behind the buttons");
-    let before = rows(&window.settle());
+    // The title is larger than the fields, so it reads first.
+    let title = output
+        .shapes
+        .iter()
+        .find_map(|clipped| match &clipped.shape {
+            Shape::Text(text) if text.galley.text() == "Go to" => {
+                Some(text.galley.job.sections[0].format.font_id.size)
+            }
+            _ => None,
+        })
+        .expect("the title");
+    assert_eq!(title, logsy_app::ui::sizes::DIALOG_TITLE);
+    assert!(title > logsy_app::ui::sizes::INTERFACE_TEXT + 4.0);
+    // The numbers of the lines in view: the dialog's own text is no row.
+    let numbers = |window: &mut Window| -> Vec<u64> {
+        rows(&window.settle())
+            .into_iter()
+            .map(|row| row.0)
+            .collect()
+    };
+    let before = numbers(&mut window);
     crate::tabs::click_named(&mut window, "Close Go to");
     assert!(!window.text().contains("Shows a line or a byte offset"));
-    assert_eq!(rows(&window.settle()), before, "it went somewhere");
+    assert_eq!(numbers(&mut window), before, "it went somewhere");
 }

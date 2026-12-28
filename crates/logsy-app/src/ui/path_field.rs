@@ -47,6 +47,18 @@ impl PathField {
         take_focus: bool,
         enabled: bool,
     ) -> Option<PathBuf> {
+        let entered = self.draw_field(ui, palette, take_focus);
+        let button = add_primary(ui, palette, enabled, self.purpose.button);
+        follow_focus(ui, &button, palette);
+        if !enabled || !(entered || button.clicked()) {
+            return None;
+        }
+        self.take_path()
+    }
+
+    /// Draws only the field, for a dialog whose button is in its footer.
+    /// Returns whether Enter was pressed in it.
+    pub(super) fn draw_field(&mut self, ui: &mut Ui, palette: &Palette, take_focus: bool) -> bool {
         let field = TextEdit::singleline(&mut self.text)
             .id(Id::unique(self.purpose.id))
             .hint_text(self.purpose.hint)
@@ -58,12 +70,17 @@ impl PathField {
         if take_focus {
             response.request_focus();
         }
-        let entered = response.lost_focus() && ui.input(|input| input.key_pressed(Key::Enter));
-        let button = add_primary(ui, palette, enabled, self.purpose.button);
-        follow_focus(ui, &button, palette);
-        if !enabled || !(entered || button.clicked()) {
-            return None;
-        }
+        response.lost_focus() && ui.input(|input| input.key_pressed(Key::Enter))
+    }
+
+    /// The name of the button that uses the path, such as Open.
+    pub(super) fn button(&self) -> &'static str {
+        self.purpose.button
+    }
+
+    /// The path that was typed, which empties the field; `None` if there is
+    /// none.
+    pub(super) fn take_path(&mut self) -> Option<PathBuf> {
         // Explorer's "Copy as path" puts it in quotes.
         let path = self.text.trim().trim_matches('"').to_owned();
         if path.is_empty() {

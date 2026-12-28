@@ -180,8 +180,9 @@ fn rules_are_added_and_removed() {
         (rules, shown.iter().any(|(_, text)| text == "alice"))
     };
     assert_eq!(draft_texts(&mut window), (2, true));
-    // The second rule's; the list of bookmarks below has one too.
-    click_on(&mut window, "Remove", 1);
+    // The second rule's, by its name: the list of bookmarks below has a
+    // Remove too, and the rule's may be scrolled out of sight.
+    crate::tabs::click_named(&mut window, "Remove rule 2");
     assert_eq!(draft_texts(&mut window), (1, false));
 }
 

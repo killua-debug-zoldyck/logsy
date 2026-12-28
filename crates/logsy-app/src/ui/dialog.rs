@@ -1,7 +1,7 @@
 use eframe::egui::accesskit::Live;
 use eframe::egui::{
-    Align, CornerRadius, Frame, Id, Layout, Margin, Modal, ModalResponse, RichText, ScrollArea, Ui,
-    UiKind,
+    Align, CornerRadius, FontId, Frame, Id, Layout, Margin, Modal, ModalResponse, RichText,
+    ScrollArea, TextStyle, Ui, UiKind, vec2,
 };
 
 use super::icons::cross_button;
@@ -140,17 +140,23 @@ pub(super) fn show_titled<R>(
 /// cross that closes the dialog as Escape does, and what it does. Returns
 /// the room inside each part.
 fn draw_header(ui: &mut Ui, palette: &Palette, frame: DialogFrame<'_>) -> Margin {
-    ui.spacing_mut().item_spacing.y = sizes::SPACE;
-    // A short window keeps its room for the fields (#77).
+    // One rhythm in every dialog: 8 between things, across and down, and
+    // 12 around each part; 8 around them in a short window, which keeps its
+    // room for the fields (#77).
+    ui.spacing_mut().item_spacing = vec2(sizes::DIALOG_GAP, sizes::DIALOG_GAP);
     let short = ui.ctx().content_rect().height() < sizes::ROOMY_DIALOG_WINDOW;
-    let pad = if short {
-        Margin::same(sizes::SPACE as i8)
+    let pad = Margin::same(if short {
+        sizes::DIALOG_GAP
     } else {
-        Margin::symmetric(PART_PAD_X, PART_PAD_Y)
-    };
+        sizes::DIALOG_PAD
+    } as i8);
     Frame::new().inner_margin(pad).show(ui, |ui| {
         ui.horizontal(|ui| {
-            ui.heading(frame.title);
+            // Larger than everything in the dialog, so the title reads
+            // first (owner, after D3).
+            let family = ui.style().text_styles[&TextStyle::Heading].family.clone();
+            let title = RichText::new(frame.title).font(FontId::new(sizes::DIALOG_TITLE, family));
+            ui.label(title);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if cross_button(ui, palette, &format!("Close {}", frame.title)).clicked() {
                     ui.close();
@@ -167,11 +173,6 @@ fn draw_header(ui: &mut Ui, palette: &Palette, frame: DialogFrame<'_>) -> Margin
     part_line(ui, palette);
     pad
 }
-
-/// The room inside each part of the shared frame, to the side and above
-/// and below.
-const PART_PAD_X: i8 = (4.0 * sizes::SPACE) as i8;
-const PART_PAD_Y: i8 = (3.0 * sizes::SPACE) as i8;
 
 /// The line between two parts of the shared frame, from edge to edge.
 fn part_line(ui: &mut Ui, palette: &Palette) {
