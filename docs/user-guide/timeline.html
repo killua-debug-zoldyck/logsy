@@ -5,42 +5,77 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>See every file on one timeline · Logsy user guide</title>
 <link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="task.css">
 <link rel="icon" href="images/logsy-32.png">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
-<main id="content" tabindex="-1">
-<h1>See every file on one timeline</h1>
-<p class="lead">Merge the events of all open files by time, keep only what matters, and see what the other files said at the same moment.</p>
+<main id="content" class="task" tabindex="-1">
+<header class="chapter">
+  <div>
+    <h1>See every file on one timeline</h1>
+    <p class="lead">Merge the events of all open files by time, keep only what matters, and see what the other files said at the same moment.</p>
+    <p class="cue"><span><kbd>Ctrl</kbd> + <kbd>T</kbd></span> Open the timeline</p>
+  </div>
+  <img src="images/chapters.svg#timeline" alt="Events from three files lined up at the same instant.">
+</header>
 
-<p>First <a href="set-up-a-source.html">choose a profile</a> for each file, so that Logsy knows its times.</p>
-
-<h2 id="show-and-filter-the-timeline">Show and filter the timeline</h2>
-<ol class="steps">
-  <li>Press <kbd>Ctrl</kbd> + <kbd>T</kbd>, or choose <span class="ui">Analyze ▸ Timeline</span>. A <span class="ui">Timeline</span> tab opens with every event of every file, in time order, in UTC.</li>
-  <li>Narrow it down with the filters: which <span class="ui">Sources</span>, which <span class="ui">Severities</span>, a time range in <span class="ui">From (UTC)</span> and <span class="ui">Before (UTC)</span> written as <code>2026-12-24 10:18</code>, and <span class="ui">Text in the event</span>. Here only warnings and errors are kept.</li>
-  <li>Click <span class="ui">Apply filters</span>, or press <kbd>Enter</kbd> in a filter field. <span class="ui">Clear filters</span> shows everything again.</li>
-  <li>Move through the list with the arrow keys. <kbd>Enter</kbd> on an event, or a click, goes to its line in its file.</li>
-</ol>
-
-<figure class="shot">
-  <a href="images/timeline.png"><img src="images/timeline.png" alt="The Timeline tab: 556 entries of 2,866 events, the Sources and Severities filters with only warning, error and critical on, Apply filters, and the list of events from shop-api.log and payments.log interleaved by time."></a>
-  <figcaption>The outage at 10:18: errors in shop-api.log and payments.log, side by side in time.</figcaption>
+<figure class="example">
+  <ol class="sequence">
+    <li><time>10:18:00.399</time><strong>shop-api.log</strong>Checkout returns 502</li>
+    <li><time>10:18:02.799</time><strong>payments.log</strong>Gateway timeout</li>
+    <li><time>10:18:33.000</time><strong>worker.log</strong>Queue depth reaches 43</li>
+  </ol>
+  <figcaption>Three events from the <a href="index.html#try-it-with-the-sample-logs">sample logs</a>, in UTC order.</figcaption>
 </figure>
+
+<h2 id="show-and-filter-the-timeline">Line up the outage</h2>
+<p>Open the three <a href="index.html#try-it-with-the-sample-logs">sample logs</a> and <a href="set-up-a-source.html">choose a profile</a> for each, so that Logsy knows their times. Then:</p>
+<ol class="steps path">
+  <li>
+    <p>Press <kbd>Ctrl</kbd> + <kbd>T</kbd>, or choose <span class="ui">Analyze ▸ Timeline</span>. A <span class="ui">Timeline</span> tab opens with every event of every file in time order, in UTC: 2,866 for the samples.</p>
+  </li>
+  <li>
+    <p>Under <span class="ui">Severities</span>, untick trace, debug, info and no level, to keep warnings and errors.</p>
+    <figure class="shot"><a href="images/timeline-filters.png"><img src="images/timeline-filters.png" alt="The timeline's filters: the count 556 entries of 2,866 events, ringed, the Severities with only warning, error and critical ticked, marked 2, From (UTC) with 2026-12-24 10:18:00, marked 3, and Apply filters, marked 4."></a></figure>
+  </li>
+  <li>
+    <p>In <span class="ui">From (UTC)</span>, type <code>2026-12-24 10:18</code>.</p>
+  </li>
+  <li>
+    <p>Click <span class="ui">Apply filters</span>, or press <kbd>Enter</kbd> in a filter field. 556 entries are left, starting with the shop API's 502 at 10:18:00.399, and Logsy says how many each filter hid.</p>
+  </li>
+</ol>
 
 <h2 id="see-the-same-moment-in-the-other-files">See the same moment in the other files</h2>
-<ol class="steps">
-  <li>On the Timeline tab, mark an event with the arrow keys.</li>
-  <li>Press <kbd>Ctrl</kbd> + <kbd>M</kbd>, or click <span class="ui">Show this moment in other sources</span>.</li>
-  <li>Every other file's tab moves to its event nearest that time. The <span class="ui">Same moment</span> list says, for each file, how far its event is and whether it is earlier or later. <kbd>Enter</kbd> on a file there shows its tab.</li>
+<ol class="steps path">
+  <li>
+    <p>Mark an event with the arrow keys, here the first gateway timeout in <code>payments.log</code>, at 10:18:02.799. Use the keyboard: a click on an event goes to its line and leaves the timeline.</p>
+    <figure class="shot"><a href="images/timeline-marked.png"><img src="images/timeline-marked.png" alt="The marked event, 10:18:02.799 payments.log ERROR, marked 1, and Show this moment in other sources, marked 2."></a></figure>
+  </li>
+  <li>
+    <p>Press <kbd>Ctrl</kbd> + <kbd>M</kbd>, or click <span class="ui">Show this moment in other sources</span>.</p>
+  </li>
+  <li>
+    <p>Every other file's tab moves to its event nearest that time. The <span class="ui">Same moment</span> list says how far each is: the shop API 193 ms later, the worker 30.201 s later, among the events the filters keep. <kbd>Enter</kbd> on a file there shows its tab.</p>
+    <figure class="shot"><a href="images/timeline-moment.png"><img src="images/timeline-moment.png" alt="The Same moment list: shop-api.log moved, 193 ms later, and worker.log moved, 30.201 s later, the nearest among the events shown."></a></figure>
+  </li>
 </ol>
-<figure class="shot">
-  <a href="images/moment.png"><img src="images/moment.png" alt="The Same moment list: for shop-api.log and worker.log, how far each one moved to its nearest event, and whether it is earlier or later."></a>
-</figure>
 
-<div class="note"><strong>Use the keyboard to mark.</strong>A click on an event also goes to its line, which leaves the timeline. Mark with the arrow keys, then press <kbd>Ctrl</kbd> + <kbd>M</kbd>.</div>
-<p>Events without a usable time are counted and left out, with the reason. When a file has grown, <span class="ui">Build again</span> reads it again. A saved workspace keeps the timeline tab.</p>
+<h2 id="more-about-the-timeline">More about the timeline</h2>
+<dl class="rows">
+  <dt>Other filters</dt>
+  <dd><span class="ui">Sources</span> chooses the files, <span class="ui">Before (UTC)</span> ends the range, and <span class="ui">Text in the event</span> keeps events with a word or a <a href="search.html#examples-that-work">pattern</a>. <span class="ui">Clear filters</span> shows everything again.</dd>
+  <dt>Go to a line</dt>
+  <dd><kbd>Enter</kbd> on an event, or a click, goes to its line in its file.</dd>
+  <dt>Events left out</dt>
+  <dd>Events without a usable time are counted and left out, with the reason.</dd>
+  <dt>A file that grew</dt>
+  <dd><span class="ui">Build again</span> reads the files again.</dd>
+  <dt>Keep it</dt>
+  <dd>A saved <a href="workspaces.html">workspace</a> keeps the timeline tab.</dd>
+</dl>
 
 </main>
 <script src="nav.js"></script>

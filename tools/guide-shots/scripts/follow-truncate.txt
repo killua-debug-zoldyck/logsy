@@ -1,0 +1,4 @@
+300 size 1280 760
+5000 picture {work}\out\f3-truncated.bmp
+9000 picture {work}\out\f4-gone.bmp
+9500 close

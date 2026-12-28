@@ -1,0 +1,152 @@
+.start { padding: clamp(24px, 3vw, 48px) clamp(20px, 4.2vw, 72px) 48px; }
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+  gap: clamp(28px, 4cqi, 56px);
+  align-items: center;
+  padding-bottom: clamp(16px, 2cqi, 28px);
+}
+.actions, .actions > *, .downloads { display: flex; align-items: center; gap: 10px; }
+.intro h1 { font-size: clamp(2rem, 3.6cqi, 2.75rem); line-height: 1.1; letter-spacing: -.02em; margin-bottom: 14px; }
+#tour b { color: var(--accent); }
+.intro .lead { font-size: 1.0625rem; max-width: 40ch; text-wrap: pretty; }
+
+/* The banner is a still log window. One search band moves down to the
+   first gateway timeout and the chart marks its minute; then it starts over. */
+.banner-art { position: relative; cursor: pointer; user-select: none; }
+.banner-art input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.banner-art:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--radius); }
+.banner-art input:checked + svg * { animation-play-state: paused; }
+.log-explorer { --cycle: 10s; display: block; width: 100%; }
+.log-explorer .frame { fill: var(--surface); stroke: var(--border); }
+.log-explorer .rule { stroke: var(--border); }
+.log-explorer text { font: 13px var(--mono); fill: var(--muted); }
+.log-explorer .name { fill: var(--secondary); }
+.log-explorer .info { fill: var(--information); }
+.log-explorer .error { fill: var(--error); font-weight: 700; }
+.log-explorer .found { fill: var(--text); }
+.log-explorer .message { stroke: var(--hover); stroke-width: 7; }
+.log-explorer .bars { fill: var(--hover); }
+.log-explorer .spike { fill: var(--hover); stroke: var(--accent); stroke-opacity: 0; stroke-width: 1.5; }
+.log-explorer .match {
+  fill: var(--selection);
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  animation: seek var(--cycle) infinite cubic-bezier(.45, 0, .25, 1);
+}
+.log-explorer .spike { animation: mark var(--cycle) infinite ease; }
+
+@keyframes seek {
+  0% { translate: 0 0; opacity: 0; }
+  6% { opacity: 1; }
+  30%, 82% { translate: 0 78px; opacity: 1; }
+  92%, 100% { translate: 0 78px; opacity: 0; }
+}
+@keyframes mark {
+  0%, 30%, 92%, 100% { fill: var(--hover); stroke-opacity: 0; }
+  38%, 82% { fill: var(--selection); stroke-opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .log-explorer .match { translate: 0 78px; animation-name: appear; }
+}
+@keyframes appear { 0%, 20%, 92%, 100% { opacity: 0; } 30%, 82% { opacity: 1; } }
+
+.actions { flex-wrap: wrap; gap: 12px; }
+.actions > * {
+  font-size: .9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 10px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+  justify-content: center;
+}
+.actions a { background: var(--accent); color: var(--background); border: 1px solid transparent; }
+.actions a:hover { background: color-mix(in srgb, var(--accent) 82%, var(--text)); }
+.actions button { background: none; border: 1px solid var(--border); color: var(--text); }
+.actions button:hover { border-color: var(--accent); }
+.actions svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+#tour {
+  width: min(94vw, 68rem);
+  padding: 20px;
+  color: var(--text);
+  background: var(--sidebar);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+#tour strong { font-size: 1.125rem; line-height: 2.25; }
+#tour .shot { margin-bottom: 0; }
+#tour .shot a { margin-inline: auto; }
+#tour img { max-height: 70dvh; object-fit: contain; }
+/* The page follows one investigation of the sample logs. A rail joins its
+   steps, and each step shows the lines or counts that it finds. */
+.investigation { margin-top: clamp(40px, 5cqi, 64px); }
+.investigation > h2 { margin: 0 0 8px; }
+.part-lead { max-width: 72ch; margin: 0 0 14px; color: var(--secondary); }
+.downloads { flex-wrap: wrap; gap: 18px; margin-bottom: 36px; font: .9rem var(--mono); }
+.downloads a::before { content: "↓ " / ""; }
+.start h3 { margin: 0 0 6px; letter-spacing: -.01em; font-size: 1.125rem; }
+
+.trail { list-style: none; padding: 0; margin: 0; counter-reset: step; }
+.trail > li { position: relative; padding: 0 0 40px 60px; counter-increment: step; max-width: 92ch; }
+.trail > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -3px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  font: 600 .875rem var(--mono);
+  color: var(--accent);
+  background: var(--background);
+}
+.trail > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 34px;
+  bottom: 6px;
+  border-left: 1px solid var(--border);
+}
+.trail p { margin: 0 0 10px; }
+.trail .see { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 12px; font-size: .9375rem; }
+.trail .see a::after { content: " →" / ""; }
+.excerpt { margin: 4px 0 12px; padding: 12px 16px; border-radius: 6px; background: var(--surface); overflow-x: auto; white-space: pre; }
+.excerpt b { color: var(--error); }
+.excerpt mark { background: var(--selection); color: var(--text); padding: 1px 2px; }
+.trail .with-chart { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); gap: 40px; max-width: none; }
+
+.trail fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.trail legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.trail fieldset input { position: absolute; opacity: 0; }
+.trail fieldset label { display: inline-block; padding: 5px 9px; font-size: .875rem; border-radius: 6px; cursor: pointer; color: var(--secondary); }
+.trail fieldset input:checked + label { background: var(--selection); color: var(--text); font-weight: 600; }
+.trail fieldset input:focus-visible + label { outline: 2px solid var(--accent); }
+.trail figure { display: none; margin: 14px 0 0; }
+.trail figcaption { font-size: .875rem; }
+#payments:checked ~ [data-source=payments],
+#shop-api:checked ~ [data-source=shop-api],
+#worker:checked ~ [data-source=worker] { display: block; }
+.trail figure div {
+  display: grid;
+  grid-template-columns: 5ch 1fr 2ch;
+  gap: 14px;
+  align-items: center;
+  margin-top: 10px;
+  font: .9375rem var(--mono);
+}
+.aside { max-width: 92ch; margin: 8px 0 0 60px; color: var(--secondary); }
+
+@container (width < 48rem) {
+  .intro, .trail .with-chart { grid-template-columns: 1fr; }
+}
+@media (forced-colors: active) {
+  .actions a { color: LinkText; }
+  .trail fieldset input:checked + label { text-decoration: underline; }
+  .log-explorer * { fill: none; stroke: CanvasText; }
+  .log-explorer text { fill: CanvasText; stroke: none; }
+}

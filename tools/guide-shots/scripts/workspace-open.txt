@@ -1,0 +1,6 @@
+300 size 1280 760
+1500 key I ctrl
+2100 text {work}\out\outage.logsy
+2600 key Enter
+3600 picture {work}\out\w3-review.bmp
+3900 close

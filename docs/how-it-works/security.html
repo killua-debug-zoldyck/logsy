@@ -7,15 +7,22 @@
 <link rel="stylesheet" href="../user-guide/guide.css">
 <link rel="stylesheet" href="diagrams.css">
 <link rel="icon" href="../user-guide/images/logsy-32.png">
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../user-guide/task.css">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">How Logsy works</a></nav>
-<main id="content" tabindex="-1">
-<h1>Security and privacy</h1>
-<p class="lead">Logsy treats logs as untrusted input and writes only what you ask it to.</p>
+<main id="content" class="task" tabindex="-1">
+<header class="chapter">
+  <div>
+    <h1>Security and privacy</h1>
+    <p class="lead">Logsy treats logs as untrusted input and writes only what you ask it to.</p>
+  </div>
+  <img src="../user-guide/images/chapters.svg#security" alt="A shield protecting a read-only log.">
+</header>
 
-<div class="facts">
+<div class="facts safeguards">
   <div><strong>Read-only</strong><span>Files are opened without write access. Logsy never writes, renames, truncates or deletes a log.</span></div>
   <div><strong>Offline</strong><span>No Logsy code opens a socket, and the build refuses code that tries.</span></div>
   <div><strong>No telemetry</strong><span>Nothing is collected, counted or sent. Logs are never uploaded.</span></div>
@@ -23,33 +30,32 @@
 </div>
 
 <h2 id="boundary">What goes in, what comes out</h2>
-<figure class="diagram">
-<svg height="518" role="img" aria-labelledby="trust-title trust-desc">
-  <title id="trust-title">Logsy's trust boundary</title>
-  <desc id="trust-desc">Logsy treats logs, paths, profiles, patterns, workspaces, settings and recent files as untrusted. It bounds reads, checks limits and strict formats, and flags malformed input. Outputs are the window, exports to a new folder, your chosen workspace, settings and recent paths. No network or telemetry.</desc>
-  <rect class="box" x="0" y="0" width="100%" height="172" rx="5"/>
-  <text class="label middle" x="50%" y="26">UNTRUSTED INPUT</text>
-  <text class="middle" x="50%" y="55">Log files</text>
-  <text class="middle" x="50%" y="79">File and folder names</text>
-  <text class="middle" x="50%" y="103">Profiles and patterns</text>
-  <text class="middle" x="50%" y="127">Workspace files</text>
-  <text class="middle" x="50%" y="151">Settings, recent files</text>
-  <rect class="box" x="0" y="308" width="100%" height="172" rx="5"/>
-  <text class="label middle" x="50%" y="334">ONLY WHAT YOU ASK FOR</text>
-  <text class="middle" x="50%" y="363">The window</text>
-  <text class="middle" x="50%" y="387">Exports to a new folder</text>
-  <text class="middle" x="50%" y="411">Workspace file you choose</text>
-  <text class="middle" x="50%" y="435">Settings and recent files</text>
-  <text class="middle desc" x="50%" y="459">Preferences and paths only</text>
-  <line class="route" x1="50%" y1="172" x2="50%" y2="192"/>
-  <circle class="key" cx="50%" cy="192" r="4"/>
-  <text class="name middle" x="50%" y="218">Logsy</text>
-  <text class="middle desc" x="50%" y="242">Bounded reads and strict formats</text>
-  <text class="middle desc" x="50%" y="263">Validates every limit and flags bad input</text>
-  <line class="route" x1="50%" y1="278" x2="50%" y2="303"/>
-  <text class="middle label" x="50%" y="307">▼</text>
-  <text class="name middle" x="50%" y="510">Network: none</text>
-</svg>
+<figure class="boundary">
+  <div>
+    <strong>Untrusted input</strong>
+    <ul>
+      <li>Log files and paths</li>
+      <li>Profiles and patterns</li>
+      <li>Workspace files</li>
+      <li>Settings and recent files</li>
+    </ul>
+  </div>
+  <span aria-hidden="true">→</span>
+  <div>
+    <strong>Logsy</strong>
+    <p>Limits each read, checks file formats and flags malformed input.</p>
+    <b>No network or telemetry</b>
+  </div>
+  <span aria-hidden="true">→</span>
+  <div>
+    <strong>Local output</strong>
+    <ul>
+      <li>The Logsy window</li>
+      <li>Exports to a new folder</li>
+      <li>The workspace file you choose</li>
+      <li>Preferences and recent paths</li>
+    </ul>
+  </div>
 </figure>
 
 <h2 id="untrusted">Untrusted input and its guards</h2>
@@ -79,11 +85,20 @@
 <p>None of these files is encrypted. Paths can name customers, projects and servers, so a workspace or a raw export is as sensitive as the logs it came from. Exports go to a new folder only: an existing path is refused, never overwritten.</p>
 
 <h2 id="redaction">Redacted exports</h2>
-<ol class="steps">
-  <li><b>Choose every time.</b> The export dialog starts with nothing chosen, and Raw or Redacted is asked again for each export.</li>
-  <li><b>Preview first.</b> A redacted export needs a finished preview of the same rules and bookmarks, and uses exactly the rules it showed.</li>
-  <li><b>Fail closed.</b> A line too long to search completely stops the export instead of leaking its end.</li>
-</ol>
+<figure class="redaction">
+  <div><strong>payments.log, line 267</strong><code>ERROR [payments] <mark>order 4263</mark>: gateway timeout after 5000ms</code></div>
+  <span aria-hidden="true">→</span>
+  <div><strong>records.redacted</strong><code>ERROR [payments] <mark>[REDACTED]</mark>: gateway timeout after 5000ms</code></div>
+  <figcaption>The export made in <a href="../user-guide/export-evidence.html">Export evidence</a>: the rule <code>order \d+</code>, as a regular expression, replaced one span, and the manifest records its place. The original file stays unchanged.</figcaption>
+</figure>
+<dl class="rows">
+  <dt>Choose every time</dt>
+  <dd>The export dialog starts with nothing chosen, and Raw or Redacted is asked again for each export.</dd>
+  <dt>Preview first</dt>
+  <dd>A redacted export needs a finished preview of the same rules and bookmarks, and uses exactly the rules it showed.</dd>
+  <dt>Fail closed</dt>
+  <dd>A line too long to search completely stops the export instead of leaking its end.</dd>
+</dl>
 <p>Rules replace what they match within one line. A secret split over two lines, written in another form, or inside a file path is not redacted. The manifest lists every replaced span, and a rule's pattern only if its author allows it.</p>
 
 <h2 id="offline">Offline, and how that's checked</h2>

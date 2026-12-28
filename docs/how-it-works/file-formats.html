@@ -6,40 +6,51 @@
 <title>File formats · How Logsy works</title>
 <link rel="stylesheet" href="../user-guide/guide.css">
 <link rel="icon" href="../user-guide/images/logsy-32.png">
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../user-guide/task.css">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">How Logsy works</a></nav>
-<main id="content" tabindex="-1">
-<h1>File formats</h1>
-<p class="lead">The text formats of saved searches, highlight rules and charts, key by key.</p>
+<main id="content" class="task" tabindex="-1">
+<header class="chapter">
+  <div>
+    <h1>File formats</h1>
+    <p class="lead">The text formats of saved searches, highlight rules and charts, key by key.</p>
+  </div>
+  <img src="../user-guide/images/chapters.svg#file-formats" alt="A set of TOML documents.">
+</header>
 
 <p>Logsy saves searches, highlight rules and charts as small, strict TOML files. Each can be read, edited, kept under version control or sent to a colleague, and each is validated again whenever it is loaded. Parser profiles have their own page: <a href="parser-profiles.html">Parser profiles</a>.</p>
 
 <h2 id="search-profiles">Search profiles</h2>
-
+<div class="comparison">
+<div>
 <p><b>Status:</b> Schema version 1, implemented in <code>logsy-workspace</code>. The window builds each search as a profile, but the form, the import and export dialogs and the list of saved searches are still to come. The decision record is <a href="https://github.com/killua-debug-zoldyck/logsy/blob/main/docs/decisions.md">ADR 0013</a>.</p>
 
 <p>A search profile is a named, reusable search: what to find, what to leave out, and with which options. It is a small TOML file that can be read, edited, put under version control or sent to a colleague. Importing, validating and exporting never use a network.</p>
-
-<h3 id="search-profile-example">Example</h3>
+</div>
+<div class="snippet">
+<h3 id="search-profile-example">Search profile · TOML</h3>
 
 <pre><code>schema_version = 1
-name = "Slow payments"
+name = "Gateway timeouts"
 
 [[include]]
-literal = "PaymentTimeout"
+literal = "gateway timeout"
 ignore_case = false
 whole_word = true
 
 [[include]]
-regex = 'took \d{4,}ms'
+regex = 'took=\d{4,}ms'
 ignore_case = false
 
 [[exclude]]
-literal = "heartbeat"
+literal = "status=200"
 ignore_case = true
 whole_word = false</code></pre>
+</div>
+</div>
 
 <p>A line is a result when at least one <code>[[include]]</code> pattern matches it and no <code>[[exclude]]</code> pattern does: exclusion wins, as in every Logsy search.</p>
 
@@ -87,12 +98,14 @@ whole_word = false</code></pre>
 
 
 <h2 id="highlight-rules">Highlight rules</h2>
-
+<div class="comparison">
+<div>
 <p><b>Status:</b> Schema version 1, implemented in <code>logsy-search</code> (which parts of a line stand out) and <code>logsy-workspace</code> (the saved rules). The colours of the styles are design tokens (<a href="https://github.com/killua-debug-zoldyck/logsy/blob/main/DESIGN.md#highlight-tokens">DESIGN.md</a>). The log view draws them, and the Highlights dialog edits them for the time Logsy runs; importing, exporting and saving them from the screen is still to come. The decision record is <a href="https://github.com/killua-debug-zoldyck/logsy/blob/main/docs/decisions.md">ADR 0020</a>.</p>
 
 <p>Highlight rules make parts of a line stand out while it is read or followed live. They never hide a line and never change what a search finds. A set of rules is a small TOML file that can be read, edited and sent to a colleague.</p>
-
-<h3 id="highlight-example">Example</h3>
+</div>
+<div class="snippet">
+<h3 id="highlight-example">Highlight rules · TOML</h3>
 
 <pre><code>schema_version = 1
 name = "Payments"
@@ -104,13 +117,23 @@ whole_word = true
 style = "critical"
 
 [[rule]]
-regex = 'took \d{4,}ms'
+regex = 'took=\d{4,}ms'
 ignore_case = false
 style = "important"</code></pre>
+</div>
+</div>
 
 <h3 id="highlight-precedence">Precedence</h3>
 
-<p>The order of the rules is their priority: <b>the earlier rule wins</b>. Where matches of several rules overlap, each character belongs to the first rule that matches it, and a later rule keeps what is left of its match, on one side or both. With the rules <code>cd</code> and then <code>abcdef</code>, the text <code>abcdef</code> shows <code>ab</code> by the second rule, <code>cd</code> by the first and <code>ef</code> by the second.</p>
+<p>The earlier rule wins at every character where two matches overlap. Change the order below to see which rule styles each part of <code>abcdef</code>.</p>
+<fieldset class="precedence">
+  <legend>Which rule comes first?</legend>
+  <input type="radio" name="first" id="short" checked><label for="short">Match cd first</label>
+  <input type="radio" name="first" id="long"><label for="long">Match abcdef first</label>
+  <div class="letters" aria-label="abcdef"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span></div>
+  <p class="short-wins">The short rule styles <code>cd</code>. The longer rule still styles <code>ab</code> and <code>ef</code>.</p>
+  <p class="long-wins">The longer rule styles all six letters. The short rule has no characters left to style.</p>
+</fieldset>
 
 <p>Only the start of a very long line is examined (64 KiB by default). The result then says that it is partial.</p>
 
@@ -138,7 +161,7 @@ style = "important"</code></pre>
 
 <p>A style is a name, never a colour. Each has a second sign, so that nobody has to tell colours apart.</p>
 
-<table>
+<table class="styles">
   <thead><tr><th>Style</th><th>Meaning</th><th>Sign besides colour</th></tr></thead>
   <tbody>
     <tr><td><code>critical</code></td><td>Needs attention now</td><td>Double underline</td></tr>
@@ -163,19 +186,21 @@ style = "important"</code></pre>
 
 
 <h2 id="chart-configurations">Chart configurations</h2>
-
+<div class="comparison">
+<div>
 <p><b>Status:</b> Schema version 1, implemented in <code>logsy-workspace</code>. The window draws the Events and Metrics charts, but does not yet save or load chart configurations: the form and the dialogs are still to come. The decision record is <a href="https://github.com/killua-debug-zoldyck/logsy/blob/main/docs/decisions.md">ADR 0014</a>.</p>
 
 <p>A chart configuration is a saved metric chart: which number to read from the logs, and how to aggregate it over time. It holds everything that decides the numbers except the sources and the time range, so the same configuration on the same data gives the same chart on any computer.</p>
-
-<h3 id="chart-example">Example</h3>
+</div>
+<div class="snippet">
+<h3 id="chart-example">Chart configuration · TOML</h3>
 
 <pre><code>schema_version = 1
 name = "Queue depth per minute"
 
 [metric]
 name = "queue_depth"
-pattern = 'QueueDepth=(?&lt;depth&gt;\d+)'
+pattern = 'queue depth=(?&lt;depth&gt;\d+)'
 group = "depth"
 type = "integer"
 unit = "count"
@@ -186,6 +211,8 @@ max_buckets = 4096
 relative_accuracy = 0.01
 max_sketch_bins = 1024
 quantiles = [0.5, 0.95, 0.99]</code></pre>
+</div>
+</div>
 
 <h3 id="chart-keys">Keys</h3>
 
@@ -225,5 +252,6 @@ quantiles = [0.5, 0.95, 0.99]</code></pre>
 <p>Parser profiles already have a versioned schema (<a href="parser-profiles.html">How Logsy works: Parser profiles</a>), so there is no second format. A profile saved in a workspace or exported is the text it was written in, byte for byte, comments included, and is validated again each time it is loaded.</p>
 </main>
 <script src="../user-guide/nav.js"></script>
+<script src="reference.js"></script>
 </body>
 </html>

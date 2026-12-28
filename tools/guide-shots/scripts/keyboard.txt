@@ -1,0 +1,11 @@
+300 size 1280 760
+2000 key F10
+2500 picture {work}\out\k1-menubar.bmp
+2700 key ArrowRight
+2900 key ArrowRight
+3100 key ArrowRight
+3300 key ArrowRight
+3500 key ArrowRight
+3800 key ArrowDown
+4500 picture {work}\out\k2-help.bmp
+4800 close

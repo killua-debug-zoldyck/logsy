@@ -5,36 +5,57 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Highlight important lines · Logsy user guide</title>
 <link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="task.css">
 <link rel="icon" href="images/logsy-32.png">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
-<main id="content" tabindex="-1">
-<h1>Highlight important lines</h1>
-<p class="lead">Give the words you are watching for a style of their own, in every open log at once.</p>
+<main id="content" class="task" tabindex="-1">
+<header class="chapter">
+  <div>
+    <h1>Highlight important lines</h1>
+    <p class="lead">Give the words you are watching for a style of their own, in every open log at once.</p>
+    <p class="cue">View ▸ Highlights…</p>
+  </div>
+  <img src="images/chapters.svg#highlight-lines" alt="One matching line highlighted among the others.">
+</header>
 
-<p>Logsy already colours the level word of each line, such as <code>ERROR</code> or <code>[warn]</code>, by its severity, and makes warnings and errors bold. Highlight rules are for everything else.</p>
-
-<ol class="steps">
-  <li>Click <span class="ui">Highlights</span> above the log, or choose <span class="ui">View ▸ Highlights…</span>.</li>
-  <li>Type the text the rule finds, for example <code>SocketTimeoutException</code>. Turn on <span class="ui">Regex</span> for a <a href="search.html">regular expression</a>.</li>
-  <li>Choose its style: critical, important, notice, positive or muted. The sample beside the rule shows how the log will draw it.</li>
-  <li>Click <span class="ui">Add rule</span> for more. Where rules overlap, the higher one wins; <span class="ui">Up</span> and <span class="ui">Down</span> change the order.</li>
-  <li>Click <span class="ui">Apply</span>. Every open log is highlighted.</li>
+<h2 id="mark-the-timeouts">Mark every SocketTimeoutException</h2>
+<p>In <code>payments.log</code> from the <a href="index.html#try-it-with-the-sample-logs">sample logs</a>, each gateway timeout is followed by a stack trace. Make its first line stand out:</p>
+<ol class="steps path">
+  <li>
+    <p>Click <span class="ui">Highlights</span> above the log, or choose <span class="ui">View ▸ Highlights…</span>.</p>
+    <figure class="shot"><a href="images/highlight-button.png"><img src="images/highlight-button.png" alt="The row above the log with Highlights ringed."></a></figure>
+  </li>
+  <li>
+    <p>In the first rule, type the text to find: <code>SocketTimeoutException</code>.</p>
+    <figure class="shot"><a href="images/highlight-rule.png"><img src="images/highlight-rule.png" alt="The Highlight rules dialog: SocketTimeoutException in rule 1, marked 2, the style Critical, double underline, marked 3, and Apply, marked 4."></a></figure>
+  </li>
+  <li>
+    <p>Choose its style. A new rule starts as <span class="ui">Notice, dotted underline</span>; choose <span class="ui">Critical, double underline</span>. <span class="ui">Sample</span> under the rule shows how the log will draw it.</p>
+  </li>
+  <li>
+    <p>Click <span class="ui">Apply</span>. Every open log is highlighted.</p>
+    <figure class="shot"><a href="images/highlight-result.png"><img src="images/highlight-result.png" alt="payments.log with each SocketTimeoutException in the critical style, red with a double underline, among red ERROR lines."></a></figure>
+  </li>
 </ol>
 
-<figure class="shot">
-  <a href="images/highlight-rules.png"><img src="images/highlight-rules.png" alt="The Highlight rules dialog with one rule finding SocketTimeoutException in the critical style, its sample, and the Up, Down, Remove, Add rule, Apply and Cancel buttons."></a>
-</figure>
-
-<figure class="shot">
-  <a href="images/highlighted.png"><img src="images/highlighted.png" alt="payments.log with every SocketTimeoutException drawn in the critical style, red with a double underline, beside red ERROR level words."></a>
-  <figcaption>The result: each match stands out in the critical style.</figcaption>
-</figure>
-
-<div class="note"><strong>Not by colour alone.</strong>Each style has its own underline or italics as well as its colour, so you can tell them apart in any colour scheme, including Windows contrast themes.</div>
-<p><span class="ui">Turn off</span> removes the highlights. Rules last until Logsy closes; they cannot be saved from the window yet.</p>
+<h2 id="more-about-rules">More about rules</h2>
+<dl class="rows">
+  <dt>The five styles</dt>
+  <dd>Critical, double underline; important, underline; notice, dotted underline; positive, dashed underline; muted, italic. Each has its own underline or italics as well as its colour, so they tell apart in any colour scheme, including Windows contrast themes.</dd>
+  <dt>How a rule finds text</dt>
+  <dd><span class="ui">Match case</span> is on for a new rule. <span class="ui">Whole word</span> skips text that runs on into a word, and <span class="ui">Regex</span> reads the text as a <a href="search.html#examples-that-work">regular expression</a>.</dd>
+  <dt>More rules</dt>
+  <dd><span class="ui">Add rule</span> adds one. Where rules overlap, the higher one wins; <span class="ui">Up</span> and <span class="ui">Down</span> change the order, and <span class="ui">Remove</span> deletes one.</dd>
+  <dt>A name</dt>
+  <dd>The field above the rules names them, as <span class="ui">Highlights</span> at first.</dd>
+  <dt>Level words</dt>
+  <dd>Logsy already colours the level word of each line, such as <code>ERROR</code> or <code>[warn]</code>, by its severity, and makes warnings and errors bold. Rules are for everything else.</dd>
+  <dt>Turn them off</dt>
+  <dd><span class="ui">Turn off</span> removes the highlights. Rules last until Logsy closes; they cannot be saved from the window yet.</dd>
+</dl>
 
 </main>
 <script src="nav.js"></script>

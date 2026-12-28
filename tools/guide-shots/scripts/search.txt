@@ -1,0 +1,7 @@
+300 size 1280 760
+1500 key F ctrl
+1800 text gateway timeout
+2300 picture {work}\out\s1-typed.bmp
+2600 key Enter
+5000 picture {work}\out\s2-found.bmp
+5300 close

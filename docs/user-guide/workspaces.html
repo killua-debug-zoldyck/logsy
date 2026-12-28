@@ -5,42 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Save and reopen an investigation · Logsy user guide</title>
 <link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="task.css">
 <link rel="icon" href="images/logsy-32.png">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
-<main id="content" tabindex="-1">
-<h1>Save and reopen an investigation</h1>
-<p class="lead">A workspace keeps the files you had open, how each is read, the timeline, your bookmarks and their notes, in one file.</p>
+<main id="content" class="task" tabindex="-1">
+<header class="chapter">
+  <div>
+    <h1>Save and reopen an investigation</h1>
+    <p class="lead">A workspace keeps the files you had open, how each is read, the timeline, your bookmarks and their notes, in one file.</p>
+    <p class="cue"><span><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></span> Save as a new workspace</p>
+  </div>
+  <img src="images/chapters.svg#workspaces" alt="Open tabs and a bookmark kept together in a workspace.">
+</header>
 
-<h2 id="save-a-workspace">Save a workspace</h2>
-<ol class="steps">
-  <li>Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>, or choose <span class="ui">File ▸ Save as new workspace…</span>.</li>
-  <li>Type the path of a new file, such as <code>C:\cases\outage.logsy</code>, and press <kbd>Enter</kbd> or click <span class="ui">Create</span>. An existing file is never replaced.</li>
-  <li>Logsy says where it saved the workspace, and its name shows before the tabs. Later, press <kbd>Ctrl</kbd> + <kbd>S</kbd> to save your changes into it.</li>
+<h2 id="save-a-workspace">Save the investigation</h2>
+<p>With the sample logs open and their <a href="bookmarks.html">bookmarks and notes</a> set:</p>
+<ol class="steps path">
+  <li>
+    <p>Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>, or choose <span class="ui">File ▸ Save as new workspace…</span>.</p>
+  </li>
+  <li>
+    <p>Above the log, type the path of a new file, such as <code>C:\cases\outage.logsy</code>.</p>
+    <figure class="shot"><a href="images/workspace-path.png"><img src="images/workspace-path.png" alt="New workspace path above the log with the path of outage.logsy typed in, marked 2, and Create, marked 3."></a></figure>
+  </li>
+  <li>
+    <p>Press <kbd>Enter</kbd> or click <span class="ui">Create</span>. An existing file is never replaced. Logsy says where it saved the workspace, and its name shows before the tabs.</p>
+    <figure class="shot"><a href="images/workspace-saved.png"><img src="images/workspace-saved.png" alt="Workspace · outage.logsy before the tabs, and the notice Workspace saved to its path, both ringed."></a></figure>
+  </li>
+  <li>
+    <p>Later, press <kbd>Ctrl</kbd> + <kbd>S</kbd> to save your changes into it.</p>
+  </li>
 </ol>
 
-<figure class="shot">
-  <a href="images/save-workspace.png"><img src="images/save-workspace.png" alt="The New workspace path field above the tabs, with C:\Git\Logsy\docs\user-guide\samples\outage.logsy typed in, and Create and Cancel."></a>
-</figure>
-<figure class="shot">
-  <a href="images/workspace-saved.png"><img src="images/workspace-saved.png" alt="The workspace name Workspace · outage.logsy before the tabs, and the notice Workspace saved, which says the Metrics chart is not saved in a workspace."></a>
-  <figcaption>Charts are not kept in a workspace, and the notice says so.</figcaption>
-</figure>
-
-<h2 id="open-a-workspace">Open a workspace</h2>
-<ol class="steps">
-  <li>Press <kbd>Ctrl</kbd> + <kbd>I</kbd>, or choose <span class="ui">File ▸ Open workspace…</span>, and enter the path of the workspace file.</li>
-  <li>Logsy lists the files it would open, each with where it is: <span class="ui">Drive</span>, <span class="ui">Relative</span> or <span class="ui">NETWORK</span>. Read them before going on.</li>
-  <li>Click <span class="ui">Open sources</span>. Your open tabs are replaced by the workspace's, with its bookmarks and notes.</li>
+<h2 id="open-a-workspace">Open it again</h2>
+<ol class="steps path">
+  <li>
+    <p>Press <kbd>Ctrl</kbd> + <kbd>I</kbd>, or choose <span class="ui">File ▸ Open workspace…</span>, and enter the path of the workspace file.</p>
+  </li>
+  <li>
+    <p>Logsy lists the files it would open, each with where it is: <span class="ui">Drive</span>, <span class="ui">Relative</span> or <span class="ui">NETWORK</span>. Read them before going on.</p>
+    <figure class="shot"><a href="images/workspace-review.png"><img src="images/workspace-review.png" alt="The Open workspace dialog listing Drive and the path of payments.log, marked 2, and Open sources, marked 3."></a></figure>
+  </li>
+  <li>
+    <p>Click <span class="ui">Open sources</span>. Your open tabs are replaced by the workspace's, with its bookmarks and notes.</p>
+  </li>
 </ol>
-<figure class="shot">
-  <a href="images/open-workspace.png"><img src="images/open-workspace.png" alt="The Open workspace dialog listing three Drive paths in the samples folder, with Cancel and Open sources."></a>
-</figure>
 
-<div class="note warn"><strong>Only confirm paths you trust.</strong>Opening a file on another computer can make Windows send your credentials to it, and even a drive letter can be a network share. <span class="ui">Skip network sources</span> leaves those out. <span class="ui">Cancel</span> keeps your current tabs.</div>
-<p>A file that is missing or cannot be read keeps its tab, so you can try again when it is back.</p>
+<h2 id="what-a-workspace-keeps">What a workspace keeps</h2>
+<dl class="rows">
+  <dt>Kept</dt>
+  <dd>The files you had open, how each is read, the timeline, your bookmarks and their notes.</dd>
+  <dt>Not kept</dt>
+  <dd>The Events and Metrics charts. When one is open, the notice after saving says so.</dd>
+  <dt>Paths you trust</dt>
+  <dd>Opening a file on another computer can make Windows send your credentials to it, and even a drive letter can be a network share. <span class="ui">Skip network sources</span> leaves those out, and <span class="ui">Cancel</span> keeps your current tabs.</dd>
+  <dt>A missing file</dt>
+  <dd>A file that is missing or cannot be read keeps its tab, so you can try again when it is back.</dd>
+</dl>
 
 </main>
 <script src="nav.js"></script>

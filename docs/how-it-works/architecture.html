@@ -7,75 +7,55 @@
 <link rel="stylesheet" href="../user-guide/guide.css">
 <link rel="stylesheet" href="diagrams.css">
 <link rel="icon" href="../user-guide/images/logsy-32.png">
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../user-guide/task.css">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">How Logsy works</a></nav>
-<main id="content" tabindex="-1">
-<h1>Architecture</h1>
-<p class="lead">Ten Rust crates share one workspace. Engines read and compute. Only the desktop crate draws.</p>
+<main id="content" class="task" tabindex="-1">
+<header class="chapter">
+  <div>
+    <h1>Architecture</h1>
+    <p class="lead">Ten Rust crates share one workspace. Engines read and compute. Only the desktop crate draws.</p>
+  </div>
+  <img src="../user-guide/images/chapters.svg#architecture" alt="The five layers of Logsy’s architecture.">
+</header>
 
 <h2 id="crates">Five layers</h2>
-<figure class="diagram">
-<svg class="layers" height="404" role="img" aria-labelledby="crates-title crates-desc">
-  <title id="crates-title">Logsy's crates in five layers</title>
-  <desc id="crates-desc">Desktop: logsy-app. Investigation: logsy-workspace. Engines: logsy-analytics depends on logsy-parser, which depends on logsy-search. Reading: logsy-index depends on logsy-io. Foundation: logsy-platform depends on logsy-document and logsy-model. Every crate depends only on crates in lower layers or along the arrows in its own layer.</desc>
-  <line class="rail" x1="14" y1="27" x2="14" y2="373"/>
-  <circle class="pin" cx="14" cy="27" r="10"/>
-  <circle class="key" cx="14" cy="27" r="3"/>
-  <text class="label" x="40" y="14">DESKTOP</text>
-  <text class="mono name" x="40" y="41">logsy-app</text>
-  <circle class="pin" cx="14" cy="113" r="10"/>
-  <circle class="key" cx="14" cy="113" r="3"/>
-  <text class="label" x="40" y="100">INVESTIGATION</text>
-  <text class="mono name" x="40" y="127">logsy-workspace</text>
-  <circle class="pin" cx="14" cy="199" r="10"/>
-  <circle class="key" cx="14" cy="199" r="3"/>
-  <text class="label" x="40" y="186">ENGINES</text>
-  <text class="mono name" x="40" y="213">logsy-analytics</text>
-  <text class="mono name move1 key" x="40" y="213">→</text>
-  <text class="mono name move2" x="40" y="213">logsy-parser</text>
-  <text class="mono name move3 key" x="40" y="213">→</text>
-  <text class="mono name move4" x="40" y="213">logsy-search</text>
-  <g class="reading">
-    <circle class="pin" cx="14" cy="285" r="10"/>
-    <circle class="key" cx="14" cy="285" r="3"/>
-    <text class="label" x="40" y="272">READING</text>
-    <text class="mono name" x="40" y="299">logsy-index</text>
-    <text class="mono name move1 key" x="40" y="299">→</text>
-    <text class="mono name move2" x="40" y="299">logsy-io</text>
-  </g>
-  <g class="foundation">
-    <circle class="pin" cx="14" cy="371" r="10"/>
-    <circle class="key" cx="14" cy="371" r="3"/>
-    <text class="label" x="40" y="358">FOUNDATION</text>
-    <text class="mono name" x="40" y="385">logsy-document</text>
-    <text class="mono name move1 key" x="40" y="385">←</text>
-    <text class="mono name move2" x="40" y="385">logsy-platform</text>
-    <text class="mono name move3 key" x="40" y="385">→</text>
-    <text class="mono name move4" x="40" y="385">logsy-model</text>
-  </g>
-</svg>
-<figcaption>Arrows mean "depends on". A crate depends only on crates in a lower layer, or along an arrow in its own layer.</figcaption>
+<figure class="layers">
+  <div class="layer">
+    <strong>Desktop</strong>
+    <div><code>logsy-app</code>Window, views and task orchestration. The only crate that knows the UI toolkit.</div>
+  </div>
+  <div class="layer">
+    <strong>Investigation</strong>
+    <div><code>logsy-workspace</code>Saved investigations in SQLite, evidence export with redaction, chart data export.</div>
+  </div>
+  <div class="layer">
+    <strong>Engines</strong>
+    <div><code>logsy-analytics</code>Metrics, buckets, percentiles</div>
+    <span>→</span>
+    <div><code>logsy-parser</code>Profiles, times, the timeline</div>
+    <span>→</span>
+    <div><code>logsy-search</code>Literal and regex search</div>
+  </div>
+  <div class="layer">
+    <strong>Reading</strong>
+    <div><code>logsy-index</code>Sparse line index of each file</div>
+    <span>→</span>
+    <div><code>logsy-io</code>Positioned reads, decoding, following growing files</div>
+  </div>
+  <div class="layer">
+    <strong>Foundation</strong>
+    <div><code>logsy-document</code>Strict, versioned TOML</div>
+    <span>←</span>
+    <div><code>logsy-platform</code>Windows files and file IDs</div>
+    <span>→</span>
+    <div><code>logsy-model</code>Shared types only</div>
+  </div>
+  <figcaption>Each arrow points to a crate the other one depends on. A crate can also depend on any layer below it.</figcaption>
 </figure>
-<details class="fold">
-<summary>What each crate does</summary>
-<table>
-  <thead><tr><th>Crate</th><th>Role</th></tr></thead>
-  <tbody>
-    <tr><td><code>logsy-app</code></td><td>Window, views and task orchestration. The only crate that knows the UI toolkit.</td></tr>
-    <tr><td><code>logsy-workspace</code></td><td>Saved investigations in SQLite, evidence export with redaction, chart data export.</td></tr>
-    <tr><td><code>logsy-analytics</code></td><td>Metrics, buckets, percentiles</td></tr>
-    <tr><td><code>logsy-parser</code></td><td>Profiles, times, the timeline</td></tr>
-    <tr><td><code>logsy-search</code></td><td>Literal and regex search</td></tr>
-    <tr><td><code>logsy-index</code></td><td>Sparse line index of each file</td></tr>
-    <tr><td><code>logsy-io</code></td><td>Positioned reads, decoding, following growing files</td></tr>
-    <tr><td><code>logsy-document</code></td><td>Strict, versioned TOML</td></tr>
-    <tr><td><code>logsy-platform</code></td><td>Windows files and file IDs</td></tr>
-    <tr><td><code>logsy-model</code></td><td>Shared types only</td></tr>
-  </tbody>
-</table>
-</details>
 <p>There are no cycles, and no crate below the desktop knows that a window exists. That keeps the engines testable without a screen, and lets a future command-line tool reuse every engine.</p>
 
 <h2 id="file-to-screen">From file to screen</h2>
@@ -125,46 +105,25 @@
 
 <h2 id="index">Big files, small index</h2>
 <figure class="diagram">
-<svg height="270" role="img" aria-labelledby="index-title index-desc">
-  <title id="index-title">The sparse line index</title>
-  <desc id="index-desc">For a 10 GB log of about 50 million lines, an offset for every line would take about 400 MB. Logsy's sparse index takes about 400 KB, a thousand times less. To go to a line, Logsy jumps to the checkpoint before it and scans forward at most 1,023 lines.</desc>
-  <text class="name" x="0" y="17">10 GB log · about 50 million lines</text>
-  <text x="0" y="54">An offset for every line</text>
-  <text class="end value" x="100%" y="54">≈ 400 MB</text>
-  <rect class="bar" x="0" y="64" width="100%" height="12" rx="5"/>
-  <text x="0" y="108">Logsy’s sparse index</text>
-  <text class="end value" x="100%" y="108">≈ 400 KB</text>
-  <rect class="key" x="0" y="118" width="2" height="12" rx="5"/>
-  <text class="desc" x="12" y="130">A thousand times less</text>
-  <text class="name" x="0" y="175">Going to a line</text>
-  <text class="desc" x="0" y="202">Scan forward at most 1,023 lines</text>
-  <line class="rail" x1="0" y1="235" x2="100%" y2="235"/>
-  <line class="route" x1="0%" y1="235" x2="0%" y2="219"/>
-  <line class="rail" x1="5%" y1="235" x2="5%" y2="229"/>
-  <line class="rail" x1="10%" y1="235" x2="10%" y2="229"/>
-  <line class="rail" x1="15%" y1="235" x2="15%" y2="229"/>
-  <line class="rail" x1="20%" y1="235" x2="20%" y2="229"/>
-  <line class="route" x1="25%" y1="235" x2="25%" y2="219"/>
-  <line class="rail" x1="30%" y1="235" x2="30%" y2="229"/>
-  <line class="rail" x1="35%" y1="235" x2="35%" y2="229"/>
-  <line class="rail" x1="40%" y1="235" x2="40%" y2="229"/>
-  <line class="rail" x1="45%" y1="235" x2="45%" y2="229"/>
-  <line class="route" x1="50%" y1="235" x2="50%" y2="219"/>
-  <line class="rail" x1="55%" y1="235" x2="55%" y2="229"/>
-  <line class="rail" x1="60%" y1="235" x2="60%" y2="229"/>
-  <line class="rail" x1="65%" y1="235" x2="65%" y2="229"/>
-  <line class="rail" x1="70%" y1="235" x2="70%" y2="229"/>
-  <line class="route" x1="75%" y1="235" x2="75%" y2="219"/>
-  <line class="rail" x1="80%" y1="235" x2="80%" y2="229"/>
-  <line class="rail" x1="85%" y1="235" x2="85%" y2="229"/>
-  <line class="rail" x1="90%" y1="235" x2="90%" y2="229"/>
-  <line class="rail" x1="95%" y1="235" x2="95%" y2="229"/>
-  <line class="route" x1="100%" y1="235" x2="100%" y2="219"/>
-  <line class="route" x1="25%" y1="215" x2="45%" y2="215"/>
-  <circle class="key" cx="45%" cy="215" r="5"/>
-  <text class="middle desc" x="25%" y="260">Checkpoint</text>
-  <text class="desc" x="45%" y="260">Requested line</text>
-</svg>
+<div class="index-size">
+  <strong>10 GB log · about 50 million lines</strong>
+  <div><span>Every line</span><b>≈ 400 MB</b></div>
+  <div><span>Every 1,024 lines</span><b>≈ 400 KB</b></div>
+</div>
+<div class="seek" hidden>
+  <label for="line">Go to line <output for="line" id="destination"></output></label>
+  <input type="range" id="line" min="1" max="4096" value="2730" list="checkpoints">
+  <datalist id="checkpoints">
+    <option value="1"></option><option value="1025"></option><option value="2049"></option><option value="3073"></option>
+  </datalist>
+  <div class="ticks" aria-hidden="true"><span>1</span><span>1,025</span><span>2,049</span><span>3,073</span></div>
+  <div class="seek-result">
+    <div>Checkpoint<strong id="checkpoint"></strong></div>
+    <span aria-hidden="true">→</span>
+    <div>Lines to scan<strong id="scan"></strong></div>
+  </div>
+</div>
+<figcaption>Logsy jumps to the nearest checkpoint at or before the requested line, then scans forward at most 1,023 lines.</figcaption>
 </figure>
 <p>The index keeps one 64-bit offset per 1,024 lines, built in the background while the file is already readable. Until a part is indexed, the view scrolls by byte offset and finds line breaks around it.</p>
 
@@ -218,26 +177,34 @@
 <p>Indexes, search results and bookmarks all carry the generation they belong to. Anything from an older generation is marked stale and never read against the new file. Logsy opens files read-only and shares write and delete access, so the program writing the log can keep appending and rotating.</p>
 
 <h2 id="rules">Rules the build enforces</h2>
-<div class="facts">
-  <div><strong>No new edges</strong><span><code>tools/arch-check</code> compares every crate dependency with an allowlist. An edge it doesn't list, or a cycle, fails the build.</span></div>
-  <div><strong>UI stays in one crate</strong><span>egui, eframe, glow and winit may appear only in <code>logsy-app</code>.</span></div>
-  <div><strong>Unsafe is fenced</strong><span>Denied everywhere except four modules (three that call Windows, one that reads OpenGL driver strings), each with a written safety note.</span></div>
-  <div><strong>One palette</strong><span>Only <code>ui/tokens/palette.rs</code> creates colours. A test checks it.</span></div>
-</div>
+<dl class="rows">
+  <dt>No new edges</dt>
+  <dd><code>tools/arch-check</code> compares every crate dependency with an allowlist. An edge it doesn't list, or a cycle, fails the build.</dd>
+  <dt>UI stays in one crate</dt>
+  <dd>egui, eframe, glow and winit may appear only in <code>logsy-app</code>.</dd>
+  <dt>Unsafe is fenced</dt>
+  <dd>Denied everywhere except four modules (three that call Windows, one that reads OpenGL driver strings), each with a written safety note.</dd>
+  <dt>One palette</dt>
+  <dd>Only <code>ui/tokens/palette.rs</code> creates colours. A test checks it.</dd>
+</dl>
 
 <h2 id="why">Why it's built this way</h2>
-<table>
-  <thead><tr><th>Choice</th><th>Why</th></tr></thead>
-  <tbody>
-    <tr><td>egui on OpenGL</td><td>Picked from four toolkits after benchmarks. Logsy draws its own virtual list, so it can count lines in 64 bits.</td></tr>
-    <tr><td>Threads, no async</td><td>The work is blocking file reads and CPU scans. A slow network share then holds up only its own thread.</td></tr>
-    <tr><td>No memory mapping</td><td>A mapped file that another program truncates breaks the mapping, and on Windows a mapping stops writers from shrinking the file.</td></tr>
-    <tr><td>DDSketch percentiles</td><td>Memory stays bounded per bucket, and every percentile is within 1% of the exact value.</td></tr>
-    <tr><td>SQLite workspaces</td><td>Every save is one transaction. The file holds paths, places and notes, never log text.</td></tr>
-    <tr><td>Hand-mapped TOML</td><td>No serde: exact error messages with line and key, and unknown keys are refused rather than ignored.</td></tr>
-  </tbody>
-</table>
+<dl class="rows">
+  <dt>egui on OpenGL</dt>
+  <dd>Picked from four toolkits after benchmarks. Logsy draws its own virtual list, so it can count lines in 64 bits.</dd>
+  <dt>Threads, no async</dt>
+  <dd>The work is blocking file reads and CPU scans. A slow network share then holds up only its own thread.</dd>
+  <dt>No memory mapping</dt>
+  <dd>A mapped file that another program truncates breaks the mapping, and on Windows a mapping stops writers from shrinking the file.</dd>
+  <dt>DDSketch percentiles</dt>
+  <dd>Memory stays bounded per bucket, and every percentile is within 1% of the exact value.</dd>
+  <dt>SQLite workspaces</dt>
+  <dd>Every save is one transaction. The file holds paths, places and notes, never log text.</dd>
+  <dt>Hand-mapped TOML</dt>
+  <dd>No serde: exact error messages with line and key, and unknown keys are refused rather than ignored.</dd>
+</dl>
 </main>
 <script src="../user-guide/nav.js"></script>
+<script src="reference.js"></script>
 </body>
 </html>

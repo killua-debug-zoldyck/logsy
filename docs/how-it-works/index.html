@@ -6,32 +6,63 @@
 <title>How Logsy works</title>
 <link rel="stylesheet" href="../user-guide/guide.css">
 <link rel="icon" href="../user-guide/images/logsy-32.png">
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../user-guide/task.css">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">How Logsy works</a></nav>
-<main id="content" tabindex="-1">
-<svg class="signal" aria-hidden="true" viewBox="0 0 280 88">
-  <g id="streams">
-    <path d="M0 4C88 4 92 44 166 44M0 12C88 12 95 44 166 44M0 20C88 20 98 44 166 44M0 28C92 28 113 44 166 44M0 36C92 36 123 44 166 44"/>
-  </g>
-  <use href="#streams" transform="translate(0 88) scale(1 -1)"/>
-  <path class="trace" d="M0 44H193L204 31 213 59 225 9 237 70 249 37 255 44H280"/>
-  <circle cx="166" cy="44" r="5"/>
-</svg>
-<h1>How Logsy works</h1>
-<p class="lead">Explore the engine, log formats, benchmarks and privacy.</p>
+<main id="content" class="task" tabindex="-1">
+<header class="chapter overview">
+  <div>
+    <h1>How Logsy works</h1>
+    <p class="lead">Follow a log from disk to screen. Explore how Logsy reads large files, groups events and keeps your data local.</p>
+    <div class="entry-links">
+      <a href="architecture.html#file-to-screen">Explore the engine →</a>
+      <a href="glossary.html">Look up a term</a>
+    </div>
+  </div>
+  <img src="../user-guide/images/chapters.svg#overview" alt="A file read into an index, then events, then the timeline.">
+</header>
 
-<div class="cards topics">
-  <a href="architecture.html"><svg aria-hidden="true" viewBox="0 0 100 64"><path d="M12 41L50 58 88 41M12 30L50 47 88 30"/><path class="trace" d="M12 19L50 3 88 19 50 36Z"/></svg><strong>Architecture</strong><span>Ten crates, five layers. Follow a file from disk to screen.</span></a>
-  <a href="parser-profiles.html"><svg aria-hidden="true" viewBox="0 0 100 64"><path d="M24 10H13V55H24M76 10H87V55H76M32 20H54M32 44H68"/><path class="trace" d="M32 32H42M52 32H68"/></svg><strong>Parser profiles</strong><span>Teach Logsy a format with TOML. Look up every key and directive.</span></a>
-  <a href="performance.html"><svg aria-hidden="true" viewBox="0 0 100 64"><path d="M12 54H88M20 44V33M32 44V25M44 44V35M68 44V22M80 44V31"/><path class="trace" d="M56 44V9"/></svg><strong>Performance</strong><span>Compare search speed, memory and frame times with targets.</span></a>
-  <a href="security.html"><svg aria-hidden="true" viewBox="0 0 100 64"><path d="M50 5L78 15V30Q78 47 50 60Q22 47 22 30V15Z"/><path class="trace" d="M39 31L47 39 63 22"/></svg><strong>Security and privacy</strong><span>Read-only, offline, no telemetry. See what reaches disk.</span></a>
-  <a href="file-formats.html"><svg aria-hidden="true" viewBox="0 0 100 64"><path d="M30 5H62L74 17V59H30Z"/><path class="trace" d="M40 26H64M40 36H58M40 46H62"/></svg><strong>File formats</strong><span>Save searches, highlight rules and charts as strict TOML.</span></a>
-  <a href="glossary.html"><svg aria-hidden="true" viewBox="0 0 100 64"><path d="M50 14Q36 6 18 8V54Q36 52 50 60Q64 52 82 54V8Q64 6 50 14Z"/><path class="trace" d="M50 14V60"/></svg><strong>Glossary</strong><span>Look up each term Logsy uses, with its one meaning.</span></a>
-</div>
+<h2 id="journey">One line, from the file to the timeline</h2>
+<p>Follow line 267 of <code>payments.log</code> in the <a href="../user-guide/index.html#try-it-with-the-sample-logs">sample logs</a>, the first gateway timeout, through the four stages every line passes.</p>
+<ol class="steps path">
+  <li>
+    <p><strong>Open, read-only.</strong> <code>logsy-platform</code> opens the file without write access and shares it, so the program that writes the log can still append, rotate or delete it. <code>logsy-io</code> reads it in pieces of at most 1 MiB, with 64-bit offsets. <a href="security.html#boundary">What goes in, what comes out</a></p>
+  </li>
+  <li>
+    <p><strong>Index the lines.</strong> <code>logsy-index</code> keeps one checkpoint per 1,024 lines, not one per line. <code>payments.log</code> has 895 lines, so one checkpoint, at line 1; going to line 267 reads forward 266 lines from it. <a href="architecture.html#index">Big files, small index</a></p>
+    <figure class="shot"><a href="../user-guide/images/go-to-line-267.png"><img src="../user-guide/images/go-to-line-267.png" alt="Line 267 of payments.log at the top of the log after Go to."></a></figure>
+  </li>
+  <li>
+    <p><strong>Parse the event.</strong> A <a href="parser-profiles.html#one-line">parser profile</a>, here the built-in <span class="ui">Generic ISO 8601 text</span>, reads the line's time, <code>2026-12-24T10:18:02.799Z</code>, and its level, <code>ERROR</code>. Line 267 is an event of its own; the stack trace at lines 270 to 272 joins the event of line 269 above it.</p>
+    <figure class="shot"><a href="../user-guide/images/source-drawer.png"><img src="../user-guide/images/source-drawer.png" alt="The setup drawer with Generic ISO 8601 text suggested, reading 100 of the first 100 records."></a></figure>
+  </li>
+  <li>
+    <p><strong>Merge by time.</strong> The timeline puts the events of every open file on one clock, in UTC: 2,866 for the three samples. Line 267 lands two seconds after the shop API's first 502. <a href="architecture.html#file-to-screen">From file to screen</a></p>
+    <figure class="shot"><a href="../user-guide/images/timeline-marked.png"><img src="../user-guide/images/timeline-marked.png" alt="The timeline with the event of line 267, 10:18:02.799 payments.log ERROR, marked."></a></figure>
+  </li>
+</ol>
+<p>Only the rows on screen are drawn, and every search, timeline and chart is worked out on threads of its own, so the window never waits for them.</p>
 
-<p><a href="../user-guide/index.html">Browse step-by-step tasks in the user guide</a></p>
+<h2 id="topics">The chapters</h2>
+<dl class="rows">
+  <dt><a href="architecture.html">Architecture</a></dt>
+  <dd>Ten crates in five layers, and the rules the build enforces between them.</dd>
+  <dt><a href="parser-profiles.html">Parser profiles</a></dt>
+  <dd>How a TOML profile turns a line into an event, and every key and directive.</dd>
+  <dt><a href="performance.html">Performance</a></dt>
+  <dd>Search speed, memory and frame times, measured, against their targets.</dd>
+  <dt><a href="security.html">Security and privacy</a></dt>
+  <dd>Read-only, offline, no telemetry; what Logsy keeps on disk and how that is checked.</dd>
+  <dt><a href="file-formats.html">File formats</a></dt>
+  <dd>The TOML of saved searches, highlight rules and charts, key by key.</dd>
+  <dt><a href="glossary.html">Glossary</a></dt>
+  <dd>The words of the window, the docs and the code, with a filter.</dd>
+</dl>
+<p>To do something rather than read how it works, see the <a href="../user-guide/index.html">user guide</a>.</p>
+
 </main>
 <script src="../user-guide/nav.js"></script>
 </body>

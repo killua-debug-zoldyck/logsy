@@ -5,65 +5,87 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open a log · Logsy user guide</title>
 <link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="task.css">
 <link rel="icon" href="images/logsy-32.png">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">Logsy user guide</a></nav>
-<main id="content" tabindex="-1">
-<h1>Open a log</h1>
-<p class="lead">Open one file, several, or a whole folder. Each file gets its own tab.</p>
+<main id="content" class="task" tabindex="-1">
+<header class="chapter">
+  <div>
+    <h1>Open a log</h1>
+    <p class="lead">Open one file, several, or a whole folder. Each file gets its own tab.</p>
+    <p class="cue"><span><kbd>Ctrl</kbd> + <kbd>O</kbd></span> Open a file</p>
+  </div>
+  <img src="images/chapters.svg#open-logs" alt="A folder of log files ready to open.">
+</header>
 
-<h2 id="open-a-file">Open a file</h2>
-<ol class="steps">
-  <li>Start Logsy. With nothing open, it shows the ways in. Click <span class="ui">Open file…</span>, or press <kbd>Ctrl</kbd> + <kbd>O</kbd> at any time.</li>
-  <li>Type or paste the path of the file, for example <code>C:\logs\payments.log</code>.</li>
-  <li>Press <kbd>Enter</kbd> or click <span class="ui">Open</span>. The file opens in a new tab, from its first line.</li>
+<h2 id="open-the-sample-logs">Open the sample logs</h2>
+<p>Save the three <a href="index.html#try-it-with-the-sample-logs">sample logs</a> in one folder, then open them together.</p>
+<ol class="steps path">
+  <li>
+    <p>Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd>, or click <span class="ui">Open folder…</span> on the welcome screen.</p>
+    <figure class="shot"><a href="images/open-folder-button.png"><img src="images/open-folder-button.png" alt="The welcome screen with Open folder ringed, beside its keys Ctrl+Shift+O."></a></figure>
+  </li>
+  <li>
+    <p>In <span class="ui">Folder</span>, enter the folder where you saved the logs. Leave <span class="ui">Files to open</span> as it is to open every file in it.</p>
+    <figure class="shot"><a href="images/open-folder-dialog.png"><img src="images/open-folder-dialog.png" alt="The Open folder dialog with the path of the sample folder in Folder, marked 2, and Open files, marked 3."></a></figure>
+  </li>
+  <li>
+    <p>Click <span class="ui">Open files</span>, or press <kbd>Enter</kbd>. Each file opens in its own tab, and the Sources sidebar lists them with their size and lines. A tab starts at the newest lines and follows its file as it grows.</p>
+    <figure class="shot"><a href="images/open-folder-tabs.png"><img src="images/open-folder-tabs.png" alt="Tabs for payments.log, shop-api.log and worker.log, ringed, with the three files listed in the Sources sidebar."></a></figure>
+  </li>
+  <li>
+    <p>In <code>payments.log</code>, press <kbd>Ctrl</kbd> + <kbd>G</kbd>, type <code>267</code> and press <kbd>Enter</kbd>. The log moves to line 267, the first gateway timeout, and following pauses so it stays in view.</p>
+    <figure class="shot"><a href="images/go-to-line.png"><img src="images/go-to-line.png" alt="The Go to dialog with 267 typed in its field."></a></figure>
+    <figure class="shot"><a href="images/go-to-line-267.png"><img src="images/go-to-line-267.png" alt="Line 267 of payments.log at the top of the log: 10:18:02.799 ERROR, order 4263, gateway timeout after 5000ms."></a></figure>
+  </li>
 </ol>
 
-<figure class="shot">
-  <a href="images/welcome.png"><img src="images/welcome.png" alt="The welcome screen: Open file, Open folder and Open workspace buttons with their keys, and a line saying files can be dropped anywhere."></a>
-  <figcaption>The welcome screen. <b>1</b> Open file…</figcaption>
-</figure>
+<h2 id="more-ways-to-open">More ways to open</h2>
+<dl class="rows">
+  <dt>One file</dt>
+  <dd>Press <kbd>Ctrl</kbd> + <kbd>O</kbd> or click <span class="ui">Open file…</span>, type the path and press <kbd>Enter</kbd>. A folder opened this way opens the files directly in it, without subfolders.</dd>
+  <dt>Drag and drop</dt>
+  <dd>Drop files or folders anywhere on the window. While you drag, Logsy says what will open.</dd>
+  <dt>A file from before</dt>
+  <dd>Press <kbd>Ctrl</kbd> + <kbd>R</kbd> to list the files you opened before, then <kbd>Enter</kbd> on one.</dd>
+  <dt>Only some files of a folder</dt>
+  <dd>In <span class="ui">Open folder</span>, masks such as <code>*.log; *.txt</code> choose the files to open, others such as <code>*.gz</code> leave files out, and you can look into subfolders and set the most files to open (<a href="troubleshooting.html#folder-files">change where it starts</a>). Files that were skipped are listed under <span class="ui">Skipped files</span>, with the reason.</dd>
+</dl>
 
-<figure class="shot">
-  <a href="images/open-file.png"><img src="images/open-file.png" alt="The Open a file or folder dialog with the path of payments.log typed in."></a>
-  <figcaption><b>2</b> Type the path, <b>3</b> then Open.</figcaption>
-</figure>
-
-<div class="note"><strong>Faster: drag and drop.</strong>Drop files or folders anywhere on the window. While you drag, Logsy says what will open.</div>
-
-<h2 id="open-the-files-of-a-folder">Open the files of a folder</h2>
-<ol class="steps">
-  <li>Press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>O</kbd>, or choose <span class="ui">File ▸ Open folder…</span>.</li>
-  <li>Enter the folder. Under it, choose which files to open with masks such as <code>*.log; *.txt</code>, which to leave out, whether to look into subfolders, and the most files to open (<a href="troubleshooting.html#folder-files">change where it starts</a>).</li>
-  <li>Click <span class="ui">Open files</span>. Each file opens in its own tab. Anything that was skipped is listed under <span class="ui">Skipped files</span>, with the reason.</li>
-</ol>
-<p>Opening a folder with <span class="ui">Open file…</span> instead opens the files directly in it, without subfolders.</p>
-
-<h2 id="move-around-a-log">Move around a log</h2>
-<p>Scroll with the wheel, the scroll bars, the arrow keys, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd> and <kbd>End</kbd>. <kbd>Shift</kbd> with the wheel scrolls sideways.</p>
-<ul>
-  <li><kbd>Ctrl</kbd> + <kbd>G</kbd> goes to a line number or a byte offset.</li>
-  <li><kbd>Ctrl</kbd> + <kbd>Tab</kbd> and <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Tab</kbd> show the tab to the right and to the left.</li>
-  <li><kbd>Ctrl</kbd> + <kbd>W</kbd> closes the tab, and <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> brings back the one you closed last.</li>
-  <li><kbd>Ctrl</kbd> + <kbd>R</kbd> lists the files you opened before. Press <kbd>Enter</kbd> on one to open it again.</li>
-</ul>
-<p>The bar at the very bottom shows the file's encoding, its size, its number of lines and "read-only".</p>
+<h2 id="move-around-a-log">Get around</h2>
+<dl class="rows">
+  <dt>A line or byte offset</dt>
+  <dd><kbd>Ctrl</kbd> + <kbd>G</kbd>, then choose <span class="ui">Line</span> or <span class="ui">Byte offset</span>.</dd>
+  <dt>Scroll</dt>
+  <dd>The wheel, the scroll bars, the arrow keys, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd> and <kbd>End</kbd>. <kbd>Shift</kbd> with the wheel scrolls sideways.</dd>
+  <dt>The next tab</dt>
+  <dd><kbd>Ctrl</kbd> + <kbd>Tab</kbd> to the right, <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Tab</kbd> to the left.</dd>
+  <dt>Close a tab</dt>
+  <dd><kbd>Ctrl</kbd> + <kbd>W</kbd>. <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>T</kbd> brings back the one you closed last.</dd>
+  <dt>About the file</dt>
+  <dd>The bar at the very bottom shows its encoding, its size, its number of lines and "read-only".</dd>
+</dl>
 
 <h2 id="select-and-copy">Select and copy</h2>
-<p>Drag to select, double-click a word, or triple-click a line. <kbd>Shift</kbd> with the arrow keys selects from where you clicked, and <kbd>Ctrl</kbd> + <kbd>A</kbd> selects everything. <kbd>Ctrl</kbd> + <kbd>C</kbd> copies. A copy holds the whole text of each line, even the part of a long line that does not fit on screen, up to 16 MiB at a time.</p>
+<dl class="rows">
+  <dt>Select</dt>
+  <dd>Drag, double-click a word or triple-click a line. <kbd>Shift</kbd> with the arrow keys selects from where you clicked, and <kbd>Ctrl</kbd> + <kbd>A</kbd> selects everything.</dd>
+  <dt>Copy</dt>
+  <dd><kbd>Ctrl</kbd> + <kbd>C</kbd>. A copy holds the whole text of each line, even the part of a long line that does not fit on screen, up to 16 MiB at a time.</dd>
+</dl>
 
 <h2 id="make-the-text-easier-to-read">Make the text easier to read</h2>
-<ol class="steps">
-  <li>Click <span class="ui">Reader settings</span> above the log, or press <kbd>Ctrl</kbd> + <kbd>,</kbd>.</li>
-  <li>Choose the font, the text size and the space between lines. Turn on <span class="ui">Wrap long lines</span> to see long lines in full instead of scrolling sideways. Each change shows at once.</li>
-  <li>Click <span class="ui">Close</span>. Logsy keeps these choices for the next time it starts.</li>
-</ol>
-<figure class="shot">
-  <a href="images/reader-settings.png"><img src="images/reader-settings.png" alt="The Reader settings dialog: a choice of log fonts, sliders for text size and line spacing, and a Wrap long lines switch."></a>
-</figure>
-<p><kbd>Ctrl</kbd> with the wheel, or <kbd>Ctrl</kbd> + <kbd>+</kbd> and <kbd>Ctrl</kbd> + <kbd>-</kbd>, also change the size of the text.</p>
+<dl class="rows">
+  <dt>Font, size and spacing</dt>
+  <dd>Click <span class="ui">Reader settings</span> above the log, or press <kbd>Ctrl</kbd> + <kbd>,</kbd>. Each change shows at once, and Logsy keeps them for the next time it starts.</dd>
+  <dt>Long lines</dt>
+  <dd>Turn on <span class="ui">Wrap long lines</span> in Reader settings to see them in full instead of scrolling sideways.</dd>
+  <dt>Text size</dt>
+  <dd><kbd>Ctrl</kbd> with the wheel, or <kbd>Ctrl</kbd> + <kbd>+</kbd> and <kbd>Ctrl</kbd> + <kbd>-</kbd>.</dd>
+</dl>
 
 </main>
 <script src="nav.js"></script>

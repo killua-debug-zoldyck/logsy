@@ -1,0 +1,39 @@
+/* Task pages: one main path with a picture beside each step, then short rows
+   for everything else. Space separates the parts; pictures keep their frame. */
+.task h2 { margin-top: clamp(2.75rem, 4cqi, 3.5rem); }
+.task .chapter + h2 { margin-top: 0; }
+
+/* Each step reads on the left and shows its control on the right. */
+.task .path { margin: 20px 0 0; max-width: 72rem; }
+.task .path > li {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  column-gap: clamp(24px, 3cqi, 48px);
+  align-items: start;
+  padding-bottom: 32px;
+}
+.task .path > li > p { grid-column: 1; margin: 2px 0 0; }
+.task .path > li > .shot { grid-column: 2; margin: 0 0 12px; }
+.task .path > li > .shot + .shot { margin-top: 0; }
+
+/* Other ways to do the task: what, then how. */
+.task .rows {
+  display: grid;
+  grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+  gap: 14px 32px;
+  max-width: 72rem;
+  margin: 16px 0 0;
+}
+.task .rows dt { font-weight: 600; }
+.task .rows dd { margin: 0; color: var(--secondary); }
+
+@container (width < 48rem) {
+  .task .path > li, .task .rows { grid-template-columns: 1fr; }
+  .task .path > li > .shot { grid-column: 1; margin-top: 12px; }
+  .task .rows dd { margin-bottom: 8px; }
+}
+
+/* Messages are long; give them the wider column. */
+.task .rows.messages { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.task .rows.messages dt { font-weight: 400; }
+.task .rows + p { margin-top: 20px; }

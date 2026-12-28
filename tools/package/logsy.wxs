@@ -120,6 +120,8 @@
       <File Source="$(var.StageDir)\how-it-works\glossary.html" />
       <File Source="$(var.StageDir)\how-it-works\parser-profiles.html" />
       <File Source="$(var.StageDir)\how-it-works\performance.html" />
+      <File Source="$(var.StageDir)\how-it-works\reference.css" />
+      <File Source="$(var.StageDir)\how-it-works\reference.js" />
       <File Source="$(var.StageDir)\how-it-works\security.html" />
       <RemoveFolder Id="RemoveReferenceFolder" Directory="ReferenceFolder" On="uninstall" />
     </Component>
@@ -137,10 +139,13 @@
       <File Source="$(var.StageDir)\user-guide\keyboard.html" />
       <File Source="$(var.StageDir)\user-guide\metrics-chart.html" />
       <File Source="$(var.StageDir)\user-guide\nav.js" />
+      <File Source="$(var.StageDir)\user-guide\navigation.css" />
       <File Source="$(var.StageDir)\user-guide\open-logs.html" />
       <File Source="$(var.StageDir)\user-guide\own-profile.html" />
       <File Source="$(var.StageDir)\user-guide\search.html" />
       <File Source="$(var.StageDir)\user-guide\set-up-a-source.html" />
+      <File Source="$(var.StageDir)\user-guide\start.css" />
+      <File Source="$(var.StageDir)\user-guide\task.css" />
       <File Source="$(var.StageDir)\user-guide\timeline.html" />
       <File Source="$(var.StageDir)\user-guide\troubleshooting.html" />
       <File Source="$(var.StageDir)\user-guide\workspaces.html" />
@@ -150,35 +155,49 @@
     <Component Id="UserGuideImages" Directory="UserGuideImagesFolder" Guid="5B0C6B2E-6F0B-4B8E-9C2A-6A0B1D9E7C41">
       <RegistryValue Root="HKCU" Key="Software\Logsy\Installer" Name="UserGuideImages"
                      Type="integer" Value="1" KeyPath="yes" />
-      <File Source="$(var.StageDir)\user-guide\images\bookmark-edit-note.png" />
+      <File Source="$(var.StageDir)\user-guide\images\bookmark-list.png" />
+      <File Source="$(var.StageDir)\user-guide\images\bookmark-marked.png" />
       <File Source="$(var.StageDir)\user-guide\images\bookmark-note.png" />
-      <File Source="$(var.StageDir)\user-guide\images\bookmarks.png" />
+      <File Source="$(var.StageDir)\user-guide\images\bookmark-noted.png" />
+      <File Source="$(var.StageDir)\user-guide\images\chapters.svg" />
+      <File Source="$(var.StageDir)\user-guide\images\events-chosen.png" />
       <File Source="$(var.StageDir)\user-guide\images\events-expanded.png" />
-      <File Source="$(var.StageDir)\user-guide\images\events-numbers.png" />
-      <File Source="$(var.StageDir)\user-guide\images\events-spike.png" />
       <File Source="$(var.StageDir)\user-guide\images\events-strip.png" />
-      <File Source="$(var.StageDir)\user-guide\images\evidence.png" />
-      <File Source="$(var.StageDir)\user-guide\images\follow.png" />
-      <File Source="$(var.StageDir)\user-guide\images\help-menu.png" />
-      <File Source="$(var.StageDir)\user-guide\images\highlight-rules.png" />
-      <File Source="$(var.StageDir)\user-guide\images\highlighted.png" />
+      <File Source="$(var.StageDir)\user-guide\images\export-button.png" />
+      <File Source="$(var.StageDir)\user-guide\images\export-dialog.png" />
+      <File Source="$(var.StageDir)\user-guide\images\export-done.png" />
+      <File Source="$(var.StageDir)\user-guide\images\follow-following.png" />
+      <File Source="$(var.StageDir)\user-guide\images\follow-notice.png" />
+      <File Source="$(var.StageDir)\user-guide\images\follow-paused.png" />
+      <File Source="$(var.StageDir)\user-guide\images\go-to-line-267.png" />
+      <File Source="$(var.StageDir)\user-guide\images\go-to-line.png" />
+      <File Source="$(var.StageDir)\user-guide\images\highlight-button.png" />
+      <File Source="$(var.StageDir)\user-guide\images\highlight-result.png" />
+      <File Source="$(var.StageDir)\user-guide\images\highlight-rule.png" />
+      <File Source="$(var.StageDir)\user-guide\images\keyboard-menu.png" />
+      <File Source="$(var.StageDir)\user-guide\images\keyboard-menubar.png" />
       <File Source="$(var.StageDir)\user-guide\images\logsy-32.png" />
-      <File Source="$(var.StageDir)\user-guide\images\metrics-draw.png" />
-      <File Source="$(var.StageDir)\user-guide\images\metrics-setup.png" />
-      <File Source="$(var.StageDir)\user-guide\images\metrics.png" />
-      <File Source="$(var.StageDir)\user-guide\images\moment.png" />
-      <File Source="$(var.StageDir)\user-guide\images\note-editor.png" />
-      <File Source="$(var.StageDir)\user-guide\images\open-file.png" />
-      <File Source="$(var.StageDir)\user-guide\images\open-workspace.png" />
-      <File Source="$(var.StageDir)\user-guide\images\reader-settings.png" />
-      <File Source="$(var.StageDir)\user-guide\images\save-workspace.png" />
-      <File Source="$(var.StageDir)\user-guide\images\search.png" />
-      <File Source="$(var.StageDir)\user-guide\images\setup-apply.png" />
-      <File Source="$(var.StageDir)\user-guide\images\setup-drawer.png" />
-      <File Source="$(var.StageDir)\user-guide\images\sources-sidebar.png" />
-      <File Source="$(var.StageDir)\user-guide\images\timeline.png" />
-      <File Source="$(var.StageDir)\user-guide\images\welcome.png" />
+      <File Source="$(var.StageDir)\user-guide\images\metrics-chart.png" />
+      <File Source="$(var.StageDir)\user-guide\images\metrics-form.png" />
+      <File Source="$(var.StageDir)\user-guide\images\metrics-p95.png" />
+      <File Source="$(var.StageDir)\user-guide\images\open-folder-button.png" />
+      <File Source="$(var.StageDir)\user-guide\images\open-folder-dialog.png" />
+      <File Source="$(var.StageDir)\user-guide\images\open-folder-tabs.png" />
+      <File Source="$(var.StageDir)\user-guide\images\profile-applied.png" />
+      <File Source="$(var.StageDir)\user-guide\images\profile-copy.png" />
+      <File Source="$(var.StageDir)\user-guide\images\profile-field.png" />
+      <File Source="$(var.StageDir)\user-guide\images\profile-save.png" />
+      <File Source="$(var.StageDir)\user-guide\images\search-found.png" />
+      <File Source="$(var.StageDir)\user-guide\images\search-typed.png" />
+      <File Source="$(var.StageDir)\user-guide\images\source-applied.png" />
+      <File Source="$(var.StageDir)\user-guide\images\source-drawer.png" />
+      <File Source="$(var.StageDir)\user-guide\images\source-sidebar.png" />
+      <File Source="$(var.StageDir)\user-guide\images\timeline-filters.png" />
+      <File Source="$(var.StageDir)\user-guide\images\timeline-marked.png" />
+      <File Source="$(var.StageDir)\user-guide\images\timeline-moment.png" />
       <File Source="$(var.StageDir)\user-guide\images\window.png" />
+      <File Source="$(var.StageDir)\user-guide\images\workspace-path.png" />
+      <File Source="$(var.StageDir)\user-guide\images\workspace-review.png" />
       <File Source="$(var.StageDir)\user-guide\images\workspace-saved.png" />
       <RemoveFolder Id="RemoveUserGuideImagesFolder" Directory="UserGuideImagesFolder" On="uninstall" />
     </Component>

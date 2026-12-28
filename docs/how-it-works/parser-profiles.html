@@ -7,45 +7,51 @@
 <link rel="stylesheet" href="../user-guide/guide.css">
 <link rel="stylesheet" href="diagrams.css">
 <link rel="icon" href="../user-guide/images/logsy-32.png">
+<link rel="stylesheet" href="reference.css">
+<link rel="stylesheet" href="../user-guide/task.css">
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
 <nav class="tasks"><a href="index.html">How Logsy works</a></nav>
-<main id="content" tabindex="-1">
-<h1>Parser profiles</h1>
-<p class="lead">A short TOML file tells Logsy how to read timestamps, levels, fields and event boundaries for one log format.</p>
+<main id="content" class="task" tabindex="-1">
+<header class="chapter">
+  <div>
+    <h1>Parser profiles</h1>
+    <p class="lead">A short TOML file tells Logsy how to read timestamps, levels, fields and event boundaries for one log format.</p>
+  </div>
+  <img src="../user-guide/images/chapters.svg#parser-profiles" alt="A profile that identifies fields in a log entry.">
+</header>
 
 <h2 id="one-line">What a profile reads</h2>
-<div class="annotated" role="img" aria-label="The line 2026-03-01 09:15:00.123 ERROR Payment failed CorrelationId=7f3a ProcessingTime=412ms, with the timestamp, the level ERROR, the correlation id 7f3a and the processing time 412 underlined and numbered 1 to 4.">
-<div class="line"><span class="cap c1">2026-03-01 09:15:00.123<sup>1</sup></span> <span class="cap c2">ERROR<sup>2</sup></span> Payment failed CorrelationId=<span class="cap c3">7f3a<sup>3</sup></span> ProcessingTime=<span class="cap c4">412<sup>4</sup></span>ms</div>
+<p>The shop API's first failed checkout in the <a href="../user-guide/index.html#try-it-with-the-sample-logs">sample logs</a>, line 1,125 of <code>shop-api.log</code>, read by the profile made in <a href="../user-guide/own-profile.html">Read a log format of your own</a>. Choose a part to see the rule that captures it.</p>
+<div class="annotated">
+  <div class="line"><span class="cap c1">2026-12-24T10:18:00.399Z<sup>1</sup></span> <span class="cap c2">ERROR<sup>2</sup></span> [api] GET /checkout status=502 took=<span class="cap c3">904<sup>3</sup></span>ms</div>
+  <ol class="parts">
+    <li class="c1" data-capture="timestamp"><strong>Timestamp</strong><br>Read with <code>%Y-%m-%dT%H:%M:%S.%f%z</code>. The <code>Z</code> is its offset, so no time zone is needed, and it is placed on the UTC timeline.</li>
+    <li class="c2" data-capture="severity"><strong>Severity</strong><br>One of six levels. Here the level is <code>ERROR</code>.</li>
+    <li class="c3" data-capture="took"><strong>Response time</strong><br>An integer in milliseconds, <code>904</code>, ready to chart.</li>
+  </ol>
+  <div class="capture-rule" hidden>
+    <span>Capture pattern</span>
+    <code aria-live="polite"></code>
+  </div>
 </div>
-<ol class="parts">
-  <li class="c1"><b>Timestamp</b>, read with the format <code>%Y-%m-%d %H:%M:%S.%f</code> and placed on the UTC timeline.</li>
-  <li class="c2"><b>Severity</b>, one of six levels: trace, debug, info, warning, error, critical.</li>
-  <li class="c3"><b>Field</b> <code>correlation_id</code>, text, for following one request across files.</li>
-  <li class="c4"><b>Field</b> <code>processing_time</code>, an integer in <code>ms</code>, ready to chart.</li>
-</ol>
 
-<details class="fold">
-<summary>Shop services · TOML profile and capture rules</summary>
+<details class="fold" id="shop-profile">
+<summary>Shop API · TOML profile and capture rules</summary>
 <pre><code>schema_version = 1
-name = "Shop services"
+name = "Shop API"
 
 [timestamp]
-pattern = '^(?&lt;timestamp&gt;\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})'
-format = "%Y-%m-%d %H:%M:%S.%f"
-timezone = "UTC"
+pattern = '^(?&lt;timestamp&gt;\d{4}-\d{2}-\d{2}T\S+)'
+format = "%Y-%m-%dT%H:%M:%S.%f%z"
 
 [severity]
-pattern = '^\S+ \S+ (?&lt;severity&gt;[A-Z]+)'
+pattern = '^\S+ (?&lt;severity&gt;[A-Za-z]+)'
 
 [[fields]]
-name = "correlation_id"
-pattern = 'CorrelationId=(?&lt;correlation_id&gt;[0-9a-f]+)'
-
-[[fields]]
-name = "processing_time"
-pattern = 'ProcessingTime=(?&lt;processing_time&gt;\d+)ms'
+name = "took"
+pattern = 'took=(?&lt;took&gt;\d+)ms'
 type = "integer"
 unit = "ms"
 
@@ -193,5 +199,6 @@ strategy = "timestamp_boundary"</code></pre>
 <p>Write and test a profile in the window: <a href="../user-guide/own-profile.html">Read a log format of your own</a>.</p>
 </main>
 <script src="../user-guide/nav.js"></script>
+<script src="reference.js"></script>
 </body>
 </html>
