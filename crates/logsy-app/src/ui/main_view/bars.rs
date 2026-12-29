@@ -21,12 +21,10 @@ impl MainView {
             ui.spacing_mut().item_spacing.y = 0.0;
             draw_bar(ui, bar, |ui| self.draw_menus(ui));
             self.workspace.act(ui, actions, &mut self.workbench);
+            self.workspace.draw_path(ui, &palette, &mut self.workbench);
             let has_tabs = !self.workbench.session().tabs().is_empty();
             if has_tabs || self.workspace.has_row(&self.workbench) {
-                draw_bar(ui, bar, |ui| {
-                    self.draw_tab_row(ui);
-                    self.workspace.draw_path(ui, &palette, &mut self.workbench);
-                });
+                draw_bar(ui, bar, |ui| self.draw_tab_row(ui));
             }
             if !self.notices.is_empty() {
                 let done = draw_bar(ui, bar, |ui| self.notices.draw(ui));

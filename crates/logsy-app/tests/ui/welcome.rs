@@ -67,7 +67,7 @@ fn each_way_in_runs_its_command() {
     for (button, shows) in [
         ("Open file…", "Open a file or folder"),
         ("Open folder…", "Which files"),
-        ("Open workspace…", "Workspace path"),
+        ("Open workspace…", "Opens the files of a saved workspace"),
         ("Keyboard shortcuts", "Close Logsy"),
     ] {
         let mut window = Window::new();
