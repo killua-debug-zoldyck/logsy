@@ -375,6 +375,28 @@ fn enter_in_a_field_charts_and_does_not_move_the_cursor() {
 }
 
 #[test]
+fn chart_is_in_view_without_scrolling_when_the_tab_opens() {
+    let mut window = Window::with_config(quick());
+    let a = open(&mut window, "a.log", &values_log(100, 600));
+    choose(&mut window, a, timed_profile());
+    window.send(vec![key_with(Key::L, Modifiers::CTRL)]);
+    let output = window.settle();
+    let text = seen(&window, &output);
+    assert!(text.iter().any(|one| one == "Chart"), "{text:?}");
+    assert!(text.iter().any(|one| one == "Add a metric"), "{text:?}");
+    // Charted, the form keeps Chart in view above the chart.
+    window.main.workbench_mut().set_metrics_choice(MetricsTab {
+        series: vec![field("took")],
+        ..MetricsTab::default()
+    });
+    read(&mut window);
+    window.size = vec2(1280.0, 760.0);
+    let output = window.settle();
+    let text = seen(&window, &output);
+    assert!(text.iter().any(|one| one == "Chart"), "{text:?}");
+}
+
+#[test]
 fn many_sources_and_a_small_window_keep_the_plot_in_view() {
     let mut window = Window::with_config(quick());
     for index in 0..37 {

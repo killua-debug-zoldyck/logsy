@@ -159,10 +159,13 @@ pub const MOMENT_NAME_SHARE: f32 = 0.35;
 pub const MOMENT_NOTES: f32 = 64.0;
 /// Rows that the answers to a moment keep below their notes.
 pub const MOMENT_LIST_ROWS: f32 = 2.0;
-/// The share of a chart tab that the chart and its numbers keep, at least.
-pub const CHART_SHARE: f32 = 0.7;
+/// The share of a chart tab that the chart and its numbers keep, at least:
+/// what is left is room for the form above, with Chart in view.
+pub const CHART_SHARE: f32 = 0.55;
 /// Height that the chart and its numbers keep also in a small window.
 pub const CHART_MIN: f32 = 200.0;
+/// The share of the chart's height that the numbers under it may take.
+pub const CHART_BELOW_SHARE: f32 = 0.4;
 /// Most height of the legend, the numbers and the pointer's line below a
 /// chart; they scroll in it.
 pub const CHART_BELOW: f32 = 100.0;
