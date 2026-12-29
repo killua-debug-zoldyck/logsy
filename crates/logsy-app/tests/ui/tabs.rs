@@ -54,17 +54,18 @@ pub fn click_on(window: &mut Window, text: &str, nth: usize) {
     click(window, at);
 }
 
-/// Clicks the button that screen readers call `name`: the drawn crosses
-/// have no text to find.
+/// Clicks the button or list that screen readers call `name`: the drawn
+/// crosses have no text to find, and a list's text can be drawn elsewhere
+/// too.
 pub fn click_named(window: &mut Window, name: &str) {
     use eframe::egui::accesskit::Role;
     window.ctx.enable_accesskit();
     window.settle();
     let output = window.settle();
     let tree = crate::accessible::Tree::of(&output);
-    let bounds = tree
-        .all(Role::Button)
+    let bounds = [Role::Button, Role::ComboBox]
         .into_iter()
+        .flat_map(|role| tree.all(role))
         .find(|node| crate::accessible::name(node) == name)
         .and_then(|node| node.bounds())
         .unwrap_or_else(|| panic!("no button {name:?}"));

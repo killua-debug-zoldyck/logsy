@@ -80,7 +80,7 @@ fn without_a_profile_the_dialog_asks_how_sources_are_read() {
     window.send(vec![key_with(Key::E, Modifiers::CTRL)]);
     says(
         &mut window,
-        "Sources without a profile are left out of the timeline and charts.",
+        "A file that is not read is left out of the timeline and charts.",
     );
     let stage = window
         .main

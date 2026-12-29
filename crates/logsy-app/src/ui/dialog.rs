@@ -129,7 +129,7 @@ pub(super) fn show_framed<R>(
 
 /// A dialog with the header of the shared frame, then `content` as it lays
 /// itself out, for dialogs whose buttons belong among their fields (Export
-/// evidence, How sources are read).
+/// evidence).
 pub(super) fn show_titled<R>(
     ui: &Ui,
     palette: &Palette,
