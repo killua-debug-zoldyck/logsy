@@ -157,7 +157,7 @@ fn in_a_window_with_room_for_the_strip_tab_reaches_both_actions_in_view() {
 
 #[test]
 fn a_timeline_that_cannot_be_opened_is_said() {
-    let mut config = crate::timeline_support::quick();
+    let mut config = crate::timeline_support::fine();
     config.session.tabs = crate::support::must(logsy_app::TabLimit::new(2));
     let (mut window, ..) = crate::timeline_support::two_logs(config, 20);
     window.ctx.enable_accesskit();

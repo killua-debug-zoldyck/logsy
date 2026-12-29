@@ -93,8 +93,14 @@ pub struct Bench {
 }
 
 impl Bench {
+    /// A bench whose counts take the finer buckets these tests were written
+    /// for: up to 240, as the Metrics chart does. The window's own limit is
+    /// tested in `tests/ui`.
     pub fn new() -> Self {
-        Self::with(WorkbenchConfig::default())
+        Self::with(WorkbenchConfig {
+            events_buckets: logsy_app::EventsBuckets(240),
+            ..WorkbenchConfig::default()
+        })
     }
 
     pub fn with(config: WorkbenchConfig) -> Self {

@@ -42,7 +42,7 @@ fn focus(window: &mut Window) -> (Role, String) {
 
 #[test]
 fn ctrl_e_from_the_log_shows_the_chart_above_it_without_a_tab_and_gives_it_the_keyboard() {
-    let (mut window, ..) = two_logs(crate::timeline_support::quick(), 20);
+    let (mut window, ..) = two_logs(crate::timeline_support::fine(), 20);
     window.ctx.enable_accesskit();
     let tabs = window.main.workbench().session().tabs().len();
     let active = window.main.workbench().session().active();
@@ -81,7 +81,7 @@ fn ctrl_e_from_a_list_moves_the_keyboard_to_the_chart() {
 
 #[test]
 fn ctrl_e_does_nothing_behind_a_dialog() {
-    let (mut window, ..) = two_logs(crate::timeline_support::quick(), 20);
+    let (mut window, ..) = two_logs(crate::timeline_support::fine(), 20);
     window.ctx.enable_accesskit();
     window.send(vec![key_with(Key::G, CTRL)]);
     says(&mut window, "Go to");

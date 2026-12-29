@@ -48,7 +48,7 @@ pub fn counted(window: &mut Window) {
 /// three or two text events (INFO, WARN, ERROR, DEBUG in turn) and two or
 /// three JSON events (INFO).
 pub fn events_window() -> Window {
-    let (mut window, ..) = two_logs(crate::timeline_support::quick(), 500);
+    let (mut window, ..) = two_logs(crate::timeline_support::fine(), 500);
     window.ctx.enable_accesskit();
     show_events(&mut window);
     window
@@ -440,4 +440,20 @@ fn expanded_the_plot_takes_the_width_and_the_numbers_are_under_it() {
         "the plot ends at {} of {width}",
         plot.x1
     );
+}
+
+#[test]
+fn the_window_counts_in_fewer_wider_buckets_so_that_patterns_read() {
+    let (mut window, ..) = two_logs(crate::timeline_support::quick(), 500);
+    window.ctx.enable_accesskit();
+    show_events(&mut window);
+    expand(&mut window);
+    // 1,000 s: 200 buckets of 5 s, 100 of 10 s, 67 of 15 s.
+    says(&mut window, "1,000 events in 67 buckets of 15 s.");
+    let plot = Tree::of(&window.settle()).one(Role::Figure).bounds();
+    let Some(plot) = plot else {
+        panic!("the plot is nowhere");
+    };
+    let bar = (plot.x1 - plot.x0) / 67.0;
+    assert!(bar >= 12.0, "bars of {bar} px");
 }

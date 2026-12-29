@@ -9,7 +9,8 @@ mod chart_window;
 mod time_ticks;
 mod value_ticks;
 
-pub(crate) use bucket_width::{Span, choose_buckets};
+pub use bucket_width::EventsBuckets;
+pub(crate) use bucket_width::{CHOSEN_BUCKETS, Span, choose_buckets};
 pub use chart_selection::ChartSelection;
 pub use chart_window::ChartWindow;
 pub use time_ticks::{TimeTick, time_ticks};

@@ -6,10 +6,25 @@ use std::time::Duration;
 use logsy_analytics::{AggregationLimits, EventExtent, TimeBuckets};
 use logsy_parser::{TimeRange, UtcTimestamp};
 
-/// The most buckets that Logsy picks a width for: about one bar per 5 pixels
-/// of a wide chart. **Provisional**, until it is measured against real
-/// screens.
+/// The most buckets that Logsy picks a width for in the Metrics chart: about
+/// one point per 5 pixels of a wide chart. **Provisional**, until it is
+/// measured against real screens.
 pub(crate) const CHOSEN_BUCKETS: u128 = 240;
+/// The most buckets of the Events chart: its stacked bars carry fill
+/// patterns, which shimmer in bars much narrower than 12 pixels (P36), so
+/// it has fewer, wider bars, about 12 pixels each in a window 1,440 wide.
+pub(crate) const EVENTS_BUCKETS: u128 = 90;
+
+/// The most buckets that Logsy picks a width for in the Events chart,
+/// 90 unless a test of the counting asks for others.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct EventsBuckets(pub u32);
+
+impl Default for EventsBuckets {
+    fn default() -> Self {
+        Self(EVENTS_BUCKETS as u32)
+    }
+}
 
 const MILLISECOND: u64 = 1;
 const SECOND: u64 = 1_000;
@@ -71,8 +86,8 @@ pub(crate) enum Span {
 }
 
 /// Buckets over `span` of the shortest round width that gives at most
-/// [`CHOSEN_BUCKETS`]; if even 366 days gives more, of 366 days, up to what
-/// `limits` allow.
+/// `most`, such as [`CHOSEN_BUCKETS`]; if even 366 days gives more, of 366
+/// days, up to what `limits` allow.
 ///
 /// # Errors
 ///
@@ -80,6 +95,7 @@ pub(crate) enum Span {
 pub(crate) fn choose_buckets(
     span: Span,
     limits: &AggregationLimits,
+    most: u128,
 ) -> Result<TimeBuckets, String> {
     let (start, end, aligned) = match span {
         // The last event is in: up to the instant after it.
@@ -103,7 +119,7 @@ pub(crate) fn choose_buckets(
     let (start, end, width, _) = WIDTHS
         .into_iter()
         .map(fitted)
-        .find(|(_, _, _, count)| *count <= CHOSEN_BUCKETS)
+        .find(|(_, _, _, count)| *count <= most)
         .unwrap_or_else(|| fitted(longest));
     let too_long = || {
         format!(
@@ -148,7 +164,8 @@ mod tests {
     }
 
     fn chosen(span: Span) -> TimeBuckets {
-        choose_buckets(span, &AggregationLimits::default()).unwrap_or_else(|why| panic!("{why}"))
+        choose_buckets(span, &AggregationLimits::default(), CHOSEN_BUCKETS)
+            .unwrap_or_else(|why| panic!("{why}"))
     }
 
     fn year(year: i64) -> UtcTimestamp {
@@ -179,6 +196,18 @@ mod tests {
     }
 
     #[test]
+    fn the_events_chart_takes_fewer_wider_buckets() {
+        // 35 minutes: 210 buckets of 10 s, 140 of 15 s, 70 of 30 s.
+        let span = events(at(0, 0), at(2_099, 0));
+        let limits = AggregationLimits::default();
+        let buckets =
+            choose_buckets(span, &limits, EVENTS_BUCKETS).unwrap_or_else(|why| panic!("{why}"));
+        assert_eq!(buckets.len(), 70);
+        assert_eq!(buckets.range(0), Some((at(0, 0), at(30, 0))));
+        assert_eq!(chosen(span).len(), 210);
+    }
+
+    #[test]
     fn a_range_keeps_its_start_and_end() {
         let range = TimeRange::new(at(3, 0), at(63, 0)).unwrap_or_else(|why| panic!("{why}"));
         let buckets = chosen(Span::Range(range));
@@ -200,11 +229,11 @@ mod tests {
     #[test]
     fn a_range_too_wide_is_an_error_not_a_panic() {
         let limits = AggregationLimits::default();
-        let refused = choose_buckets(events(year(0), year(9999)), &limits);
+        let refused = choose_buckets(events(year(0), year(9999)), &limits, CHOSEN_BUCKETS);
         assert!(refused.is_err_and(|why| why.contains("shorter range")));
         let first = UtcTimestamp::from_unix(i64::MIN, 0).unwrap_or_else(|| panic!("min"));
         let last = UtcTimestamp::from_unix(i64::MAX, 999_999_999).unwrap_or_else(|| panic!("max"));
-        let refused = choose_buckets(events(first, last), &limits);
+        let refused = choose_buckets(events(first, last), &limits, CHOSEN_BUCKETS);
         assert!(refused.is_err_and(|why| why.contains("shorter range")));
     }
 }

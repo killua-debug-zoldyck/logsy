@@ -38,6 +38,8 @@ pub(crate) struct CountRequest {
     pub(crate) profiles: ProfileLimits,
     pub(crate) regex: RegexLimits,
     pub(crate) buckets: AggregationLimits,
+    /// The most buckets to pick a width for.
+    pub(crate) most_buckets: u32,
     /// The field whose top occurrences are counted too, if one is given.
     pub(crate) top_field: Option<String>,
 }
@@ -124,6 +126,7 @@ pub(crate) fn run(
             query,
             search: &request.search,
             buckets: &request.buckets,
+            most_buckets: request.most_buckets,
             top_field: top_field.as_deref(),
         },
         &mut failed,
@@ -163,6 +166,7 @@ struct Counting<'r> {
     query: Option<Query>,
     search: &'r SearchConfig,
     buckets: &'r AggregationLimits,
+    most_buckets: u32,
     top_field: Option<&'r str>,
 }
 
@@ -204,7 +208,7 @@ fn count_frozen(
             }
         }
     };
-    let buckets = choose_buckets(span, counting.buckets)?;
+    let buckets = choose_buckets(span, counting.buckets, u128::from(counting.most_buckets))?;
     let queries: Vec<Query> = counting.query.into_iter().collect();
     // Each round leaves out at least one source, or is the last.
     loop {

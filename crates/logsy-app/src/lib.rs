@@ -118,7 +118,9 @@ pub use bookmarks::{
     Bookmark, BookmarkError, BookmarkLimit, Bookmarks, DEFAULT_MAX_BOOKMARKS, ListedBookmark,
     MAX_BOOKMARKS_CEILING, Marked, RestoredBookmark, Toggled, mark_digest,
 };
-pub use chart::{ChartSelection, ChartWindow, TimeTick, number_ticks, time_ticks, value_ticks};
+pub use chart::{
+    ChartSelection, ChartWindow, EventsBuckets, TimeTick, number_ticks, time_ticks, value_ticks,
+};
 pub use chart_export::{ChartExportStage, ChartExportStatus, ChartShot, ChartStamp, ExportedChart};
 pub use chart_records::{ChartRecords, RecordsStage};
 pub use contrast_watch::{CONTRAST_CHECK_INTERVAL, ContrastWatch};
