@@ -135,7 +135,7 @@ impl MetricsForm {
         draw_source_boxes(
             ui,
             palette,
-            "metrics sources",
+            ("metrics sources", "Sources:"),
             choice.sources.as_ref(),
             &sources,
             &mut self.toggled,

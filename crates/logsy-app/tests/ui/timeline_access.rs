@@ -35,6 +35,7 @@ fn the_timeline_is_a_list_of_the_rows_in_view() {
 fn tab_reaches_every_control_of_the_timeline_and_shows_where_it_is() {
     let (mut window, ..) = two_logs(WorkbenchConfig::default(), 500);
     show_timeline(&mut window);
+    crate::timeline_support::show_filters(&mut window);
     let mut window = spoken(window);
     let reached = reached_by_tab(&mut window);
     let from = "Events from this time on, in UTC: YYYY-MM-DD HH:MM";
@@ -56,6 +57,12 @@ fn tab_reaches_every_control_of_the_timeline_and_shows_where_it_is() {
         (Role::Button, "Close Timeline"),
         (Role::Button, "Build again"),
         (Role::Button, "How sources are read"),
+        (Role::TextInput, "Text in the event"),
+        (Role::CheckBox, "Match case"),
+        (Role::CheckBox, "Regex"),
+        (Role::Button, "Apply filters"),
+        (Role::Button, "Clear filters"),
+        (Role::Button, "Hide the sources, levels and times"),
         (Role::CheckBox, "a.log"),
         (Role::CheckBox, "b.log"),
         (Role::CheckBox, "trace"),
@@ -67,11 +74,6 @@ fn tab_reaches_every_control_of_the_timeline_and_shows_where_it_is() {
         (Role::CheckBox, "no level"),
         (Role::TextInput, from),
         (Role::TextInput, before),
-        (Role::TextInput, "Text in the event"),
-        (Role::CheckBox, "Match case"),
-        (Role::CheckBox, "Regex"),
-        (Role::Button, "Apply filters"),
-        (Role::Button, "Clear filters"),
     ];
     assert_reached(&reached, &expected);
 }
@@ -80,6 +82,7 @@ fn tab_reaches_every_control_of_the_timeline_and_shows_where_it_is() {
 fn the_filters_work_by_keyboard() {
     let (mut window, ..) = two_logs(WorkbenchConfig::default(), 10);
     show_timeline(&mut window);
+    crate::timeline_support::show_filters(&mut window);
     let mut window = spoken(window);
     let tab_to = |window: &mut Window, wanted: &str| {
         for _ in 0..50 {
@@ -96,6 +99,13 @@ fn the_filters_work_by_keyboard() {
     tab_to(&mut window, "b.log");
     assert_eq!(tree(&mut window).focus().0, Role::CheckBox);
     window.act(vec![key(Key::Space)]);
+    window.act(vec![key_with(Key::Tab, Modifiers::SHIFT)]);
+    for _ in 0..8 {
+        if tree(&mut window).focus().1 == "Text in the event" {
+            break;
+        }
+        window.act(vec![key_with(Key::Tab, Modifiers::SHIFT)]);
+    }
     tab_to(&mut window, "Text in the event");
     window.act(vec![eframe::egui::Event::Text("text 1".to_owned())]);
     window.act(vec![key(Key::Enter)]);

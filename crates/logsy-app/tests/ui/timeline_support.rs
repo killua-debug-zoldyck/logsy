@@ -152,6 +152,12 @@ pub fn place(window: &mut Window, text: &str) -> Pos2 {
     }
 }
 
+/// Shows the timeline's filters of sources, levels and times, which wait
+/// behind one line that says them.
+pub fn show_filters(window: &mut Window) {
+    click(window, "Change…");
+}
+
 /// A click where `text` is drawn.
 pub fn click(window: &mut Window, text: &str) {
     let at = place(window, text);

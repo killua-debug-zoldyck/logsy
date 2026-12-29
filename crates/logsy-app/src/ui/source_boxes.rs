@@ -17,12 +17,13 @@ fn is_chosen(chosen: Option<&BTreeSet<SourceId>>, source: SourceId) -> bool {
 }
 
 /// One box for each of `sources`, ticked if it is chosen by `chosen` unless
-/// the user changed it, which `toggled` keeps. They scroll in an area of
-/// their own height, which follows the keyboard.
+/// the user changed it, which `toggled` keeps, after `label` unless it is
+/// empty. They scroll in an area of their own height, which follows the
+/// keyboard.
 pub(super) fn draw_source_boxes(
     ui: &mut Ui,
     palette: &Palette,
-    salt: &str,
+    (salt, label): (&str, &str),
     chosen: Option<&BTreeSet<SourceId>>,
     sources: &[(SourceId, String)],
     toggled: &mut BTreeSet<SourceId>,
@@ -38,7 +39,9 @@ pub(super) fn draw_source_boxes(
         .show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.0 * sizes::SPACE;
-                ui.label("Sources:");
+                if !label.is_empty() {
+                    ui.label(label);
+                }
                 for (source, title) in sources {
                     let was = is_chosen(chosen, *source);
                     let mut is_on = was != toggled.contains(source);

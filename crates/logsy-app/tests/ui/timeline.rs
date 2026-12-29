@@ -12,7 +12,8 @@ use crate::log_window::{Window, key, key_with, rows, wheel};
 use crate::support::{append, must, rotate, texts};
 use crate::tabs::click_on;
 use crate::timeline_support::{
-    built, choice, choose, click, open, quick, says, show_timeline, timeline_rows, two_logs,
+    built, choice, choose, click, open, quick, says, show_filters, show_timeline, timeline_rows,
+    two_logs,
 };
 
 /// The timeline of two logs of ten events each, on screen.
@@ -193,6 +194,7 @@ fn a_source_without_a_profile_is_named_and_hostile_text_is_made_safe() {
 fn each_filter_says_what_it_hides() {
     let (mut window, ..) = two_logs(WorkbenchConfig::default(), 20);
     show_timeline(&mut window);
+    show_filters(&mut window);
     // b.log off, and INFO off.
     click_on(&mut window, "b.log", 1);
     click(&mut window, "info");
@@ -217,6 +219,7 @@ fn each_filter_says_what_it_hides() {
 fn what_is_no_time_is_said_and_nothing_is_built() {
     let (mut window, ..) = two_logs(WorkbenchConfig::default(), 5);
     show_timeline(&mut window);
+    show_filters(&mut window);
     field(&mut window, "From (UTC)", "yesterday");
     click(&mut window, "Apply filters");
     says(&mut window, "\"yesterday\" is not a time");
@@ -315,6 +318,7 @@ fn scrolling_moves_the_place_that_is_kept() {
 fn enter_in_a_filter_field_picks_no_row() {
     let mut window = window_with_timeline();
     window.act(vec![key(Key::ArrowDown)]);
+    show_filters(&mut window);
     field(&mut window, "From (UTC)", "yesterday");
     window.act(vec![key(Key::Enter)]);
     says(&mut window, "is not a time");
@@ -434,4 +438,23 @@ fn the_rows_are_a_table_under_the_names_of_its_columns() {
         sources[0],
         "the heading is not over its column"
     );
+}
+
+#[test]
+fn the_text_filter_comes_first_and_the_others_are_said_in_one_line() {
+    let mut window = window_with_timeline();
+    let text = window.text();
+    assert!(text.contains("Text in the event"), "{text}");
+    assert!(!text.contains("From (UTC)"), "the times are shown at first");
+    says(&mut window, "All sources · all levels · any time");
+    show_filters(&mut window);
+    click_on(&mut window, "b.log", 1);
+    click(&mut window, "trace");
+    field(&mut window, "From (UTC)", "2026-03-01 09:00");
+    says(
+        &mut window,
+        "1 of 2 sources · 6 of 7 levels · from 2026-03-01 09:00",
+    );
+    click(&mut window, "Hide");
+    assert!(!window.text().contains("From (UTC)"));
 }

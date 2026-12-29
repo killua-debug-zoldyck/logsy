@@ -61,6 +61,9 @@ fn a_restored_timeline_opens_with_its_filters_on_screen() {
     built(&mut window);
     says(&mut window, "5 entries of 40 events");
     says(&mut window, "A saved text filter is on.");
+    // The line over the filters says the time; Change… shows its field.
+    says(&mut window, "from 2026-03-01 09:00:00");
+    crate::timeline_support::show_filters(&mut window);
     assert!(
         texts(&window.settle())
             .iter()

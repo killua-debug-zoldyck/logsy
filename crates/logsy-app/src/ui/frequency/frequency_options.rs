@@ -36,7 +36,7 @@ impl OptionsForm {
         draw_source_boxes(
             ui,
             palette,
-            salt,
+            (salt, "Sources:"),
             choice.sources.as_ref(),
             &sources,
             &mut self.toggled,
