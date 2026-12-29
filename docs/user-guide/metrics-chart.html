@@ -38,14 +38,14 @@
     <p>Press <kbd>Ctrl</kbd> + <kbd>L</kbd>, or choose <span class="ui">Analyze ▸ Metrics chart</span>. A <span class="ui">Metrics</span> tab opens.</p>
   </li>
   <li>
-    <p>Name the metric: <code>response_ms</code>. A name is lowercase letters, digits and underscores, starting with a letter.</p>
+    <p>Under <span class="ui">Name</span>, name the metric: <code>response_ms</code>. A name is lowercase letters, digits and underscores, starting with a letter.</p>
     <figure class="shot"><a href="images/metrics-form.png"><img src="images/metrics-form.png" alt="Metric 1: the name response_ms, marked 2, From a capture with the pattern took=(?&lt;ms&gt;\d+)ms and the group ms, marked 3, the type integer and the unit ms, marked 4, and Chart, marked 5."></a></figure>
   </li>
   <li>
-    <p>Switch <span class="ui">From a field</span> to <span class="ui">From a capture</span>. Write a pattern with a named group around the number, <code>took=(?&lt;ms&gt;\d+)ms</code>, and type the group's name, <code>ms</code>, under <span class="ui">Group</span>.</p>
+    <p>Switch <span class="ui">From a field</span> to <span class="ui">From a capture</span>. Write a pattern with a named group around the number, <code>took=(?&lt;ms&gt;\d+)ms</code>, and type the group's name, <code>ms</code>, in the <span class="ui">Group</span> box beside it.</p>
   </li>
   <li>
-    <p>Choose the type, <span class="ui">integer</span>, and type its unit, <code>ms</code>.</p>
+    <p>Under <span class="ui">Type</span>, choose <span class="ui">integer</span>, and under <span class="ui">Unit</span> type <code>ms</code>.</p>
   </li>
   <li>
     <p>Click <span class="ui">Chart</span>. The response time sits around 50 ms, then jumps past a second from 10:18 to 10:22.</p>

@@ -55,7 +55,7 @@ pub(super) fn stage_text(active: &ActiveMetrics, workbench: &Workbench) -> Strin
                 .is_some_and(|choice| !choice.series.is_empty());
             let sources = workbench.session().sources().iter();
             if !has_metric {
-                "Define a metric below, then choose Chart.".to_owned()
+                "A metric is a number in each event, such as took=12ms. Name one below, then choose Chart.".to_owned()
             } else if sources.clone().any(|one| one.reading().profile.is_some()) {
                 "Waiting for the sources to be opened.".to_owned()
             } else {

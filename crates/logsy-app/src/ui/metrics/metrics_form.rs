@@ -6,7 +6,9 @@
 use std::collections::BTreeSet;
 
 use eframe::egui::accesskit::Live;
-use eframe::egui::{Button, ComboBox, Id, Response, TextEdit, Ui};
+use eframe::egui::{
+    Button, ComboBox, Grid, Id, Response, RichText, ScrollArea, TextEdit, Ui, vec2,
+};
 use logsy_analytics::{MetricSourceSpec, MetricSpec};
 use logsy_model::SourceId;
 
@@ -14,12 +16,29 @@ use crate::ui::buttons::add_primary;
 use crate::ui::chart::safe;
 use crate::ui::entered::is_entered;
 use crate::ui::focus_mark::{follow_focus, mark_focus};
+use crate::ui::form::{form, row as form_row};
+use crate::ui::icons::cross_button;
 use crate::ui::source_boxes::{applied_sources, chosen_sources, draw_source_boxes};
 use crate::ui::{Palette, sizes};
 use crate::{
     MAX_SERIES, MetricInput, MetricsStage, MetricsTab, TabId, Workbench, parse_time_range,
     time_range_input,
 };
+
+/// The names of the columns of the table of metrics: the number, then one
+/// for each input, then the cross that removes it.
+const HEADINGS: [&str; 7] = [
+    "",
+    "Name",
+    "Read from",
+    "Field or pattern",
+    "Type",
+    "Unit",
+    "",
+];
+/// The labels of the options under the table.
+const SOURCES: &str = "Sources";
+const TIME: &str = "Time";
 
 /// Where a metric's values come from, as the form chooses it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -111,16 +130,41 @@ impl MetricsForm {
         self.load(tab, &choice);
         let mut applies = false;
         let mut removed = None;
-        for (index, row) in self.rows.iter_mut().enumerate() {
-            let error = refused
-                .as_ref()
-                .filter(|problem| problem.series == index)
-                .map(|problem| (problem.input, safe(&problem.message)));
-            let asked = draw_row(ui, palette, index, row, error.as_ref());
-            applies |= asked.applies;
-            if asked.removes {
-                removed = Some(index);
-            }
+        let mut errors = Vec::new();
+        // The metrics are one table under the names of its columns, which
+        // stay when something is typed (P40).
+        // A narrow window scrolls the table across instead of widening the
+        // tab.
+        ScrollArea::horizontal()
+            .id_salt("metrics table across")
+            .auto_shrink([false, true])
+            .show(ui, |ui| {
+                Grid::new("metrics table")
+                    .num_columns(HEADINGS.len())
+                    .spacing(vec2(sizes::GAP, sizes::GAP))
+                    .show(ui, |ui| {
+                        for heading in HEADINGS {
+                            ui.label(RichText::new(heading).color(palette.secondary_text));
+                        }
+                        ui.end_row();
+                        for (index, row) in self.rows.iter_mut().enumerate() {
+                            let error = refused
+                                .as_ref()
+                                .filter(|problem| problem.series == index)
+                                .map(|problem| (problem.input, safe(&problem.message)));
+                            let asked = draw_row(ui, palette, index, row, error.as_ref());
+                            applies |= asked.applies;
+                            if asked.removes {
+                                removed = Some(index);
+                            }
+                            if let Some(error) = error {
+                                errors.push((index + 1, error));
+                            }
+                        }
+                    });
+            });
+        for (number, error) in &errors {
+            draw_error(ui, palette, *number, error);
         }
         if let Some(index) = removed {
             self.rows.remove(index);
@@ -131,38 +175,50 @@ impl MetricsForm {
         if add.clicked() {
             self.rows.push(Row::default());
         }
+        ui.add_space(sizes::GROUP_GAP - ui.spacing().item_spacing.y);
         let sources = chosen_sources(workbench);
-        draw_source_boxes(
-            ui,
-            palette,
-            ("metrics sources", "Sources:"),
-            choice.sources.as_ref(),
-            &sources,
-            &mut self.toggled,
-        );
+        form(ui, "metrics options", &[SOURCES, TIME], |ui, _| {
+            if !sources.is_empty() {
+                form_row(ui, SOURCES, |ui| {
+                    draw_source_boxes(
+                        ui,
+                        palette,
+                        ("metrics sources", ""),
+                        choice.sources.as_ref(),
+                        &sources,
+                        &mut self.toggled,
+                    );
+                });
+            }
+            form_row(ui, TIME, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    let mut field = |ui: &mut Ui, text: &mut String, hint: &str, name: &str| {
+                        let field = TextEdit::singleline(text)
+                            .id(Id::unique(("metrics option", hint)))
+                            .hint_text(hint)
+                            .desired_width(sizes::TIME_FIELD);
+                        let response = ui.add(field).accessible_name(name);
+                        follow_focus(ui, &response, palette);
+                        applies |= is_entered(ui, &response);
+                    };
+                    field(
+                        ui,
+                        &mut self.from,
+                        "From (UTC)",
+                        "Chart from this time on, in UTC: YYYY-MM-DD HH:MM",
+                    );
+                    field(
+                        ui,
+                        &mut self.to,
+                        "Before (UTC)",
+                        "Chart before this time, in UTC: YYYY-MM-DD HH:MM",
+                    );
+                });
+            });
+        });
         let mut new = None;
+        ui.add_space(sizes::GROUP_GAP - ui.spacing().item_spacing.y);
         ui.horizontal_wrapped(|ui| {
-            let mut field = |ui: &mut Ui, text: &mut String, hint: &str, name: &str| {
-                let field = TextEdit::singleline(text)
-                    .id(Id::unique(("metrics option", hint)))
-                    .hint_text(hint)
-                    .desired_width(sizes::TIME_FIELD);
-                let response = ui.add(field).accessible_name(name);
-                follow_focus(ui, &response, palette);
-                applies |= is_entered(ui, &response);
-            };
-            field(
-                ui,
-                &mut self.from,
-                "From (UTC)",
-                "Chart from this time on, in UTC: YYYY-MM-DD HH:MM",
-            );
-            field(
-                ui,
-                &mut self.to,
-                "Before (UTC)",
-                "Chart before this time, in UTC: YYYY-MM-DD HH:MM",
-            );
             let chart = add_primary(ui, palette, true, "Chart");
             follow_focus(ui, &chart, palette);
             applies |= chart.clicked();
@@ -255,14 +311,19 @@ fn draw_row(
 ) -> RowAsked {
     let mut asked = RowAsked::default();
     let number = index + 1;
-    ui.horizontal_wrapped(|ui| {
-        ui.label(format!("Metric {number}:"));
+    // One row of the table: a cell for each column.
+    {
+        ui.label(format!("{number}."));
         let mut text = |ui: &mut Ui, text: &mut String, input, hint: &str, name: String, width| {
             let field = TextEdit::singleline(text)
                 .id(Id::unique(("metric", index, hint)))
                 .hint_text(hint)
-                .desired_width(width);
-            let response = ui.add(field).accessible_name(name);
+                .desired_width(f32::INFINITY);
+            // Its own width, also in a table that scrolls across, where
+            // egui would make it as narrow as it can.
+            let response = ui
+                .add_sized([width, sizes::CONTROL_HEIGHT], field)
+                .accessible_name(name);
             follow_focus(ui, &response, palette);
             asked.applies |= is_entered(ui, &response);
             describe(ui, error, input, &response);
@@ -271,7 +332,7 @@ fn draw_row(
             ui,
             &mut row.name,
             MetricInput::Name,
-            "Name",
+            "such as Took",
             format!("Name of metric {number}"),
             sizes::TIME_FIELD,
         );
@@ -293,21 +354,21 @@ fn draw_row(
         ui.ctx()
             .accesskit_node_builder(kind.response.id, |node| node.set_label(name));
         follow_focus(ui, &kind.response, palette);
-        match row.kind {
+        ui.horizontal(|ui| match row.kind {
             Kind::Field => text(
                 ui,
                 &mut row.field,
                 MetricInput::Field,
-                "Profile field",
+                "such as took",
                 format!("Profile field of metric {number}"),
-                sizes::TIME_FIELD,
+                sizes::SEARCH_FIELD,
             ),
             Kind::Capture => {
                 text(
                     ui,
                     &mut row.pattern,
                     MetricInput::Pattern,
-                    "Pattern, such as took=(?<ms>\\d+)",
+                    "such as took=(?<ms>\\d+)",
                     format!("Regular expression of metric {number}"),
                     sizes::SEARCH_FIELD,
                 );
@@ -320,15 +381,15 @@ fn draw_row(
                     sizes::TIME_FIELD / 2.0,
                 );
             }
-        }
+        });
         let types = ComboBox::from_id_salt(("metric type", index))
             .selected_text(match row.value_type.as_str() {
-                "" => "Type of the field",
+                "" => "As the field",
                 other => other,
             })
             .show_ui(ui, |ui| {
                 for (value, name) in [
-                    ("", "Type of the field"),
+                    ("", "As the field"),
                     ("integer", "integer"),
                     ("float", "float"),
                 ] {
@@ -345,19 +406,13 @@ fn draw_row(
             ui,
             &mut row.unit,
             MetricInput::Unit,
-            "Unit, such as ms",
+            "such as ms",
             format!("Unit of metric {number}"),
             sizes::TIME_FIELD / 2.0,
         );
-        let remove = ui.button("Remove");
-        ui.ctx().accesskit_node_builder(remove.id, |node| {
-            node.set_label(format!("Remove metric {number}"));
-        });
-        mark_focus(ui, &remove, palette);
+        let remove = cross_button(ui, palette, &format!("Remove metric {number}"));
         asked.removes = remove.clicked();
-    });
-    if let Some(error) = error {
-        draw_error(ui, palette, number, error);
+        ui.end_row();
     }
     asked
 }

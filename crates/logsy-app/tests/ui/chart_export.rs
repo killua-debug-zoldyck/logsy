@@ -314,7 +314,9 @@ fn the_metrics_picture_says_that_its_values_are_downsampled() {
             .map(|one| one.chart()),
         Some(ExportedChart::Metrics)
     );
-    // The Events chart does not claim it.
+    // The Events chart does not claim it; it is shown over a log, not on
+    // the Metrics tab.
+    crate::tabs::click_on(&mut window, "a.log", 0);
     crate::frequency::show_events(&mut window);
     expand(&mut window);
     click(&mut window, "Export…");

@@ -297,7 +297,9 @@ impl MainView {
                 self.draw_drawer_in_place(ui);
                 return;
             }
-            if self.workbench.is_frequency_shown() {
+            // The Metrics tab is a chart of its own: the Events strip
+            // waits for the other tabs (P39).
+            if self.workbench.is_frequency_shown() && !shows_metrics {
                 self.draw_events(ui, log);
             }
             match self.workbench.view() {
