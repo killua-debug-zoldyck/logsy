@@ -38,9 +38,9 @@ fn ctrl_t_shows_the_events_of_all_logs_by_time() {
     assert_eq!(
         shown[..2],
         [
-            "2026-03-01T09:00:00Z | a.log | INFO | 2026-03-01 09:00:00.000 INFO text 0",
+            "2026-03-01T09:00:00.000Z | a.log | INFO | 2026-03-01 09:00:00.000 INFO text 0",
             concat!(
-                "2026-03-01T09:00:01Z | b.log | INFO | ",
+                "2026-03-01T09:00:01.000Z | b.log | INFO | ",
                 r#"{"timestamp":"2026-03-01T09:00:01.000Z","level":"INFO","message":"json 0"}"#
             ),
         ]
@@ -69,7 +69,7 @@ fn only_the_rows_in_view_are_drawn_and_read() {
     events[0] = Event::PointerMoved(eframe::egui::pos2(500.0, 500.0));
     window.send(events);
     let next = timeline_rows(&window.settle());
-    assert!(next[0].contains("2026-03-01T09:00:03Z"), "{next:?}");
+    assert!(next[0].contains("2026-03-01T09:00:03.000Z"), "{next:?}");
 }
 
 #[test]
@@ -135,7 +135,7 @@ fn rows_of_a_replaced_file_say_so_and_lead_nowhere() {
     let shown = timeline_rows(&window.settle());
     assert_eq!(
         shown[0],
-        "2026-03-01T09:00:00Z | a.log | INFO | from the old file"
+        "2026-03-01T09:00:00.000Z | a.log | INFO | from the old file"
     );
     click(&mut window, "from the old file");
     says(&mut window, "Not gone to:");
@@ -258,7 +258,10 @@ fn the_place_is_kept_in_time_and_shown_again() {
     window.main.workbench_mut().set_timeline_at(300);
     window.main.workbench_mut().build_timeline_now();
     let shown = timeline_rows(&built(&mut window));
-    assert!(shown[0].starts_with("2026-03-01T09:05:00Z"), "{shown:?}");
+    assert!(
+        shown[0].starts_with("2026-03-01T09:05:00.000Z"),
+        "{shown:?}"
+    );
 }
 
 #[test]
@@ -403,4 +406,32 @@ fn a_wrong_expression_is_said_in_one_line() {
     let text = window.text();
     assert!(text.contains("is not valid: regex parse error"), "{text}");
     assert!(!text.contains("\u{240a}") && !text.contains("LF"), "{text}");
+}
+
+#[test]
+fn the_rows_are_a_table_under_the_names_of_its_columns() {
+    let mut window = window_with_timeline();
+    let drawn = texts(&window.settle());
+    let place_of = |text: &str| {
+        let found = drawn.iter().find(|(_, one)| one == text);
+        found
+            .map(|(rect, _)| *rect)
+            .unwrap_or_else(|| panic!("no {text:?}"))
+    };
+    let headings = place_of("Time (UTC)");
+    // Whole seconds are written to the millisecond, as the others are, so
+    // that the sources start at one edge.
+    let sources: Vec<f32> = drawn
+        .iter()
+        .filter(|(_, text)| text == "a.log" || text == "b.log")
+        .filter(|(rect, _)| rect.min.y > headings.max.y)
+        .map(|(rect, _)| rect.min.x)
+        .collect();
+    assert!(sources.len() >= 4, "{sources:?}");
+    assert!(sources.iter().all(|x| *x == sources[0]), "{sources:?}");
+    assert_eq!(
+        place_of("Source").min.x,
+        sources[0],
+        "the heading is not over its column"
+    );
 }

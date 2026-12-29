@@ -21,7 +21,7 @@ fn the_timeline_is_a_list_of_the_rows_in_view() {
     let items = tree_now.all(Role::ListBoxOption);
     assert_eq!(
         name(items[0]),
-        "2026-03-01T09:00:00Z, a.log, info, 2026-03-01 09:00:00.000 INFO text 0"
+        "2026-03-01T09:00:00.000Z, a.log, info, 2026-03-01 09:00:00.000 INFO text 0"
     );
     assert!(items.len() < 40, "{}", items.len());
     window.act(vec![key(Key::End)]);

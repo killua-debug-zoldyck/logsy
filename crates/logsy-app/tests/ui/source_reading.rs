@@ -167,7 +167,10 @@ fn choosing_again_builds_the_timeline_again() {
     window.act(vec![Event::Text("UTC".to_owned())]);
     click(&mut window, "Apply");
     let shown = timeline_rows(&built(&mut window));
-    assert!(shown[0].starts_with("2026-03-01T09:00:00Z"), "{shown:?}");
+    assert!(
+        shown[0].starts_with("2026-03-01T09:00:00.000Z"),
+        "{shown:?}"
+    );
     click(&mut window, "How sources are read");
     crate::live::wait_for(&mut window, "Use all suggestions");
     click(&mut window, "UTC");
@@ -181,7 +184,7 @@ fn choosing_again_builds_the_timeline_again() {
     window.act(vec![key(Key::Enter)]);
     let shown = timeline_rows(&built(&mut window));
     assert!(
-        shown[0].starts_with("2026-03-01T08:00:00Z"),
+        shown[0].starts_with("2026-03-01T08:00:00.000Z"),
         "{shown:?} {}",
         all_text(&window.settle())
     );
