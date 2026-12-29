@@ -216,3 +216,24 @@ fn an_unchecked_box_has_an_edge_that_can_be_seen() {
     let ratio = (a.max(b) + 0.05) / (a.min(b) + 0.05);
     assert!(ratio >= 3.0, "edge {edge:?} is {ratio}:1");
 }
+
+#[test]
+fn the_sample_shows_the_text_as_the_log_draws_it() {
+    let mut window = with_dialog();
+    let long = |window: &mut Window| {
+        let drawn = crate::support::texts(&window.settle());
+        let found = drawn
+            .iter()
+            .find(|(_, text)| text.starts_with("09:00:02.875 ERROR"))
+            .map(|(rect, _)| *rect);
+        found.unwrap_or_else(|| panic!("no sample: {drawn:?}"))
+    };
+    let cut = long(&mut window);
+    tab_to(&mut window, "Wrap long lines");
+    window.act(vec![key(Key::Space)]);
+    let wrapped = long(&mut window);
+    assert!(
+        wrapped.height() > 1.5 * cut.height(),
+        "the long line does not wrap: {cut:?} {wrapped:?}"
+    );
+}

@@ -1,6 +1,6 @@
 use std::ops::RangeInclusive;
 
-use eframe::egui::{ComboBox, Slider, Ui};
+use eframe::egui::{ComboBox, FontId, Frame, Label, Margin, RichText, Slider, Ui};
 
 use super::dialog::{DialogFrame, show_framed};
 use super::focus_mark::{mark_focus, name_control};
@@ -48,7 +48,8 @@ impl ReaderDialog {
         let frame = DialogFrame {
             title: READER_SETTINGS,
             purpose: "How log text looks, in every log. Kept for next time.",
-            width: sizes::DIALOG,
+            // Room for the sample's short line whole.
+            width: sizes::FOLDER_DIALOG,
         };
         let takes_focus = std::mem::take(&mut self.takes_focus);
         let modal = show_framed(
@@ -82,7 +83,7 @@ fn draw_choices(
     takes_focus: bool,
 ) -> Chosen {
     let mut chosen = Chosen::default();
-    let labels = [FONT, TEXT_SIZE, LINE_SPACING, LINES];
+    let labels = [FONT, TEXT_SIZE, LINE_SPACING, LINES, SAMPLE];
     form(ui, "reader settings", &labels, |ui, shape| {
         // One choice, one control: the list opens only when it is wanted.
         row(ui, FONT, |ui| {
@@ -123,14 +124,50 @@ fn draw_choices(
                 reader.set_wraps(wraps);
             }
         });
+        row(ui, SAMPLE, |ui| {
+            draw_sample(ui, palette, reader, shape.control)
+        });
     });
     chosen
+}
+
+/// Two lines of log text as the log draws them with `reader`, on the log's
+/// background (P45): the font, its size, the room between lines, and
+/// whether a long line wraps or is cut.
+fn draw_sample(ui: &mut Ui, palette: &Palette, reader: &ReaderSettings, width: f32) {
+    let font = FontId::monospace(reader.font_size());
+    let wraps = reader.wraps();
+    Frame::new()
+        .fill(palette.background)
+        .inner_margin(Margin::same(sizes::SPACE as i8))
+        .show(ui, |ui| {
+            let inside = width - 2.0 * sizes::SPACE;
+            ui.set_width(inside);
+            ui.spacing_mut().item_spacing.y = reader.line_gap();
+            for line in SAMPLE_LINES {
+                let text = RichText::new(line)
+                    .font(font.clone())
+                    .color(palette.primary_text);
+                let label = if wraps {
+                    Label::new(text).wrap()
+                } else {
+                    Label::new(text).truncate()
+                };
+                ui.add(label);
+            }
+        });
 }
 
 const FONT: &str = "Font";
 const TEXT_SIZE: &str = "Text size";
 const LINE_SPACING: &str = "Line spacing";
 const LINES: &str = "Long lines";
+const SAMPLE: &str = "Sample";
+/// What the sample shows: a short line and one longer than the dialog.
+const SAMPLE_LINES: [&str; 2] = [
+    "09:00:01.250 INFO  Request started",
+    "09:00:02.875 ERROR Payment gateway timed out after 30000 ms for order 4711",
+];
 /// The widest value a slider writes after it.
 const WIDEST_VALUE: &str = "24 px";
 
