@@ -158,3 +158,32 @@ fn in_the_smallest_window_tab_brings_each_welcome_control_into_view() {
         assert!(found, "{control:?} is not in {reached:?}");
     }
 }
+
+#[test]
+fn every_key_is_seen_at_once_in_two_columns_of_menus() {
+    let mut window = Window::new();
+    window.size = vec2(1440.0, 900.0);
+    click_on(&mut window, "Keyboard shortcuts", 0);
+    let output = window.settle();
+    let drawn = texts(&output);
+    let place = |text: &str| {
+        // The last one drawn: the dialog is over the menu bar's titles.
+        let found = drawn.iter().rfind(|(_, one)| one == text);
+        found
+            .map(|(rect, _)| *rect)
+            .unwrap_or_else(|| panic!("no {text:?}"))
+    };
+    let (file, search) = (place("File"), place("Search"));
+    let help = place("Open the user guide");
+    let last = place("Ctrl+Comma");
+    // Search heads the second column, beside File.
+    assert!(search.min.x > file.max.x + 200.0, "{file:?} {search:?}");
+    assert!(
+        (search.min.y - file.min.y).abs() < 2.0,
+        "{file:?} {search:?}"
+    );
+    let close = place("Close");
+    for seen in [help, last] {
+        assert!(seen.max.y < close.min.y, "{seen:?} is under the buttons");
+    }
+}

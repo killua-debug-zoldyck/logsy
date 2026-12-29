@@ -65,6 +65,10 @@ pub const ROOMY_DIALOG_WINDOW: f32 = 560.0;
 /// The width of the keys in the Keyboard shortcuts dialog, so that the
 /// descriptions of every menu start at the same place.
 pub const KEYS_COLUMN: f32 = 130.0;
+/// Size of a section heading in a dialog: 14 Semibold (DESIGN.md).
+pub const SECTION_TITLE: f32 = 14.0;
+/// Width of the dialog that lists every key, in two columns.
+pub const KEYS_DIALOG: f32 = 900.0;
 /// How strong the shadow under a dialog is, of the palette's shadow colour.
 pub const WINDOW_SHADOW: f32 = 0.55;
 /// How strong the shadow under a menu or tooltip is.
