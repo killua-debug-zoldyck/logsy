@@ -1,13 +1,15 @@
 use std::path::{Path, PathBuf};
 
 use eframe::egui::{Id, TextEdit, Ui};
-use logsy_platform::{FileMask, WalkError, WalkOptions};
+use logsy_platform::{FileMask, PickKind, PickRequest, WalkError, WalkOptions};
 
 use super::dialog::{DialogFrame, say_check, show_framed};
 use super::entered::is_entered;
 use super::focus_mark::{follow_focus, mark_focus};
 use super::form;
 use super::number_text::{grouped, whole_number};
+use super::path_field::browse_button;
+use super::picker::{self, PickFor};
 use super::{Palette, sizes};
 use crate::Session;
 use crate::ui::buttons::add_primary;
@@ -35,6 +37,8 @@ pub(super) struct FolderDialog {
     shows_files: bool,
     /// Whether the first of them takes the keyboard in the next frame.
     files_take_focus: bool,
+    /// Browse… takes the keyboard back after a picker that was cancelled.
+    browse_takes_focus: bool,
 }
 
 const FOLDER: &str = "Folder";
@@ -142,9 +146,21 @@ impl FolderDialog {
         {
             self.shows_files = true;
         }
+        // The folder chosen in the picker goes in the field, which takes the
+        // keyboard; after a cancel, Browse… has it again.
+        match picker::answer(ui, PickFor::Folder) {
+            Some(Some(path)) => {
+                self.folder = path.display().to_string();
+                self.check = None;
+                self.takes_focus = true;
+            }
+            Some(None) => self.browse_takes_focus = true,
+            None => {}
+        }
         let check = self.check.as_ref();
         let labels = [FOLDER, WHICH_FILES, FILES_TO_OPEN, LEAVE_OUT, MOST_FILES];
         let takes_focus = std::mem::take(&mut self.takes_focus);
+        let browse_focus = std::mem::take(&mut self.browse_takes_focus);
         let files_take_focus = std::mem::take(&mut self.files_take_focus);
         let summary = self.summary();
         let Self {
@@ -164,11 +180,37 @@ impl FolderDialog {
                              hint: &str,
                              text: &mut String| {
                 form::row(ui, label, |ui| {
-                    let field = TextEdit::singleline(text)
-                        .id(Id::unique(("folder dialog", which as u8)))
-                        .hint_text(hint)
-                        .desired_width(shape.control);
-                    let response = ui.add(field).accessible_name(name);
+                    // The folder has Browse… beside it.
+                    let browses = which == Field::Folder;
+                    let width = if browses {
+                        shape.control - sizes::BROWSE_BUTTON - sizes::GAP
+                    } else {
+                        shape.control
+                    };
+                    let row = ui.horizontal(|ui| {
+                        let field = TextEdit::singleline(&mut *text)
+                            .id(Id::unique(("folder dialog", which as u8)))
+                            .hint_text(hint)
+                            .desired_width(width);
+                        let response = ui.add(field).accessible_name(name);
+                        if browses {
+                            let browse = browse_button(ui, palette, "Browse for a folder");
+                            if browse_focus {
+                                browse.request_focus();
+                            }
+                            if browse.clicked() {
+                                let typed = text.trim().trim_matches('"');
+                                let request = PickRequest {
+                                    kind: PickKind::Folder,
+                                    title: "Open folder".to_owned(),
+                                    start: (!typed.is_empty()).then(|| typed.into()),
+                                };
+                                picker::ask(ui, PickFor::Folder, request);
+                            }
+                        }
+                        response
+                    });
+                    let response = row.inner;
                     follow_focus(ui, &response, palette);
                     entered |= is_entered(ui, &response);
                     if let Some(check) = check.filter(|check| check.field == which) {

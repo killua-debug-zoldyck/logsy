@@ -85,6 +85,8 @@ pub const BOOKMARK: [f32; 2] = [8.0, 14.0];
 pub const SEARCH_FIELD: f32 = 300.0;
 /// Width of the field for a path.
 pub const PATH_FIELD: f32 = 360.0;
+/// Width of the Browse… button beside a path field.
+pub const BROWSE_BUTTON: f32 = 80.0;
 /// Width of a dialog.
 pub const DIALOG: f32 = 320.0;
 /// Width of the dialog that opens a folder.

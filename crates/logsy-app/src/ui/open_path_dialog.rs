@@ -1,12 +1,14 @@
 use std::path::PathBuf;
 
 use eframe::egui::Ui;
+use logsy_platform::{PickKind, PickRequest};
 
 use super::buttons::add_primary;
 use super::dialog::{DialogFrame, show_framed};
 use super::focus_mark::mark_focus;
 use super::form::{form, row as form_row};
-use super::path_field::{OPEN_PATH, PathField};
+use super::path_field::{OPEN_PATH, PathField, browse_button};
+use super::picker::{self, PickFor};
 use super::{Palette, sizes};
 
 const NAME: &str = "Open a file or folder";
@@ -17,6 +19,8 @@ const PATH: &str = "Path";
 pub(super) struct OpenPathDialog {
     is_open: bool,
     takes_focus: bool,
+    /// Browse… takes the keyboard back after a picker that was cancelled.
+    browse_takes_focus: bool,
     field: PathField,
 }
 
@@ -25,6 +29,7 @@ impl Default for OpenPathDialog {
         Self {
             is_open: false,
             takes_focus: false,
+            browse_takes_focus: false,
             field: PathField::new(&OPEN_PATH),
         }
     }
@@ -44,10 +49,21 @@ impl OpenPathDialog {
         if !self.is_open {
             return None;
         }
+        // A file chosen in the picker opens at once.
+        match picker::answer(ui, PickFor::OpenPath) {
+            Some(Some(path)) => {
+                self.is_open = false;
+                ui.ctx().request_repaint();
+                return Some(path);
+            }
+            Some(None) => self.browse_takes_focus = true,
+            None => {}
+        }
         let take_focus = std::mem::take(&mut self.takes_focus);
+        let browse_focus = std::mem::take(&mut self.browse_takes_focus);
         let frame = DialogFrame {
             title: NAME,
-            purpose: "Each file opens in a tab of its own; nothing is changed.",
+            purpose: "Type its path or browse for it. Each file opens in a tab of its own.",
             width: sizes::FOLDER_DIALOG,
         };
         let button = self.field.button();
@@ -62,7 +78,24 @@ impl OpenPathDialog {
                 // edge.
                 let entered = form(ui, "open path form", &[PATH], |ui, shape| {
                     form_row(ui, PATH, |ui| {
-                        field.draw_field(ui, palette, take_focus, shape.control)
+                        ui.horizontal(|ui| {
+                            let width = shape.control - sizes::BROWSE_BUTTON - sizes::GAP;
+                            let entered = field.draw_field(ui, palette, take_focus, width);
+                            let browse = browse_button(ui, palette, "Browse for a file to open");
+                            if browse_focus {
+                                browse.request_focus();
+                            }
+                            if browse.clicked() {
+                                let request = PickRequest {
+                                    kind: PickKind::File,
+                                    title: "Open a log file".to_owned(),
+                                    start: field.typed(),
+                                };
+                                picker::ask(ui, PickFor::OpenPath, request);
+                            }
+                            entered
+                        })
+                        .inner
                     })
                 });
                 (entered, false)

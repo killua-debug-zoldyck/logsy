@@ -65,8 +65,9 @@ fn masks_subfolders_and_the_limit_are_entered_by_keys_alone() {
     says(&mut window, "All files, at most 200");
     assert!(!window.text().contains("Leave out"), "it waits");
     enter(&mut window, &format!("\"{}\"", folder.display()));
-    // Also files in subfolders, then Change… gives the first file field
-    // the keyboard.
+    // Past Browse…, Also files in subfolders, then Change… gives the first
+    // file field the keyboard.
+    window.act(vec![key(Key::Tab)]);
     window.act(vec![key(Key::Space)]);
     window.act(vec![key(Key::Tab)]);
     window.act(vec![key(Key::Space)]);
@@ -102,14 +103,17 @@ fn a_wrong_choice_shows_its_reason_and_keeps_what_was_entered() {
     window.act(vec![key(Key::Enter)]);
     says(&mut window, "Enter the path of a folder");
     enter(&mut window, &folder.display().to_string());
+    // Past Browse… and the check box to Change….
+    window.act(vec![key(Key::Tab)]);
     window.act(vec![key(Key::Tab)]);
     window.act(vec![key(Key::Space)]);
     enter(&mut window, r"sub\*.log");
     click_on(&mut window, "Open files", 0);
     says(&mut window, "a mask matches file names only");
     assert!(titles(&window).is_empty());
-    // The first field has the keyboard again; past the check box are the
-    // fields of which files, shown for the check.
+    // The first field has the keyboard again; past Browse… and the check
+    // box are the fields of which files, shown for the check.
+    window.act(vec![key(Key::Tab)]);
     window.act(vec![key(Key::Tab)]);
     window.act(vec![key(Key::Tab)]);
     enter(&mut window, "*.log");
@@ -117,7 +121,7 @@ fn a_wrong_choice_shows_its_reason_and_keeps_what_was_entered() {
     enter(&mut window, "0");
     click_on(&mut window, "Open files", 0);
     says(&mut window, "must be between 1 and");
-    for _ in 0..4 {
+    for _ in 0..5 {
         window.act(vec![key(Key::Tab)]);
     }
     enter(&mut window, "7");

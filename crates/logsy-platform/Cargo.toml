@@ -1,6 +1,6 @@
 [package]
 name = "logsy-platform"
-description = "Windows integration for Logsy: source file handles opened read-only, with positioned reads, and folder walks."
+description = "Windows integration for Logsy: source file handles opened read-only, with positioned reads, folder walks and the file pickers."
 version = "0.0.0"
 edition.workspace = true
 publish.workspace = true
@@ -10,6 +10,11 @@ rust-version.workspace = true
 [dependencies]
 logsy-document = { path = "../logsy-document" }
 logsy-model = { path = "../logsy-model" }
+# The Windows file and folder pickers (UI polish D5): `rfd` holds the COM
+# code, so Logsy has none of its own; `raw-window-handle` names the window
+# that owns a picker. Without default features rfd brings no async runtime.
+raw-window-handle = "0.6.2"
+rfd = { version = "0.18.0", default-features = false }
 
 # Win32 bindings for the `file_id` module (FILE_ID_INFO, remote-file
 # detection), the `directory_watch` module (ReadDirectoryChangesW,

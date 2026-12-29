@@ -231,8 +231,9 @@ fn a_check_is_said_under_the_field_it_is_about() {
     // fields below it.
     let folder = window.folder.0.display().to_string();
     window.act(vec![Event::Text(folder)]);
-    // Past the check box, Change… shows the fields of which files; the
-    // most files are the third of them.
+    // Past Browse… and the check box, Change… shows the fields of which
+    // files; the most files are the third of them.
+    window.act(vec![key(Key::Tab)]);
     window.act(vec![key(Key::Tab)]);
     window.act(vec![key(Key::Tab)]);
     window.act(vec![key(Key::Space)]);

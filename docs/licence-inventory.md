@@ -9,14 +9,14 @@ The licence is the expression that the package declares. "Compiled" is for `x86_
 - **Tools and tests only:** used by the workspace's tools, tests or benchmarks.
 - **No:** locked for another system or for a feature that is off; never compiled.
 
-362 third-party packages are locked:
+364 third-party packages are locked:
 
 | Compiled | Packages |
 |---|---|
-| Yes | 122 |
+| Yes | 123 |
 | Build time only | 35 |
 | Tools and tests only | 3 |
-| No | 202 |
+| No | 203 |
 
 | Package | Version | Licence | Pulled in by | Compiled |
 |---|---|---|---|---|
@@ -54,7 +54,7 @@ The licence is the expression that the package declares. "Compiled" is for `x86_
 | bitflags | 1.3.2 | MIT/Apache-2.0 | core-graphics, core-graphics-types, redox_syscall | No |
 | bitflags | 2.13.2 | MIT OR Apache-2.0 | android-activity, calloop, dispatch2, egui, glutin, harfrust, libredox, ndk, objc2-app-kit, objc2-cloud-kit, objc2-core-data, objc2-core-foundation, objc2-core-graphics, objc2-foundation, objc2-io-surface, objc2-metal, objc2-quartz-core, objc2-ui-kit, objc2-user-notifications, png, redox_syscall, rusqlite, rustix, smithay-client-toolkit, wayland-client, wayland-csd-frame, wayland-protocols, wayland-protocols-experimental, wayland-protocols-misc, wayland-protocols-plasma, wayland-protocols-wlr, winit, xkbcommon-dl | Yes |
 | block2 | 0.5.1 | MIT | objc2-app-kit, objc2-cloud-kit, objc2-contacts, objc2-core-data, objc2-core-image, objc2-core-location, objc2-foundation, objc2-link-presentation, objc2-metal, objc2-quartz-core, objc2-ui-kit, objc2-uniform-type-identifiers, objc2-user-notifications, winit | No |
-| block2 | 0.6.2 | MIT | egui-winit, objc2-app-kit, objc2-foundation | No |
+| block2 | 0.6.2 | MIT | dispatch2, egui-winit, objc2-app-kit, objc2-foundation, rfd | No |
 | blocking | 1.7.0 | Apache-2.0 OR MIT | async-process, zbus | No |
 | bumpalo | 3.20.4 | MIT OR Apache-2.0 | wasm-bindgen-macro-support | No |
 | bytemuck | 1.25.2 | Zlib OR Apache-2.0 OR MIT | color, ecolor, eframe, egui-winit, egui_glow, emath, epaint, font-types, glifo, harfrust, image, peniko, read-fonts, skrifa, vello_common, vello_cpu, winit | Yes |
@@ -82,7 +82,7 @@ The licence is the expression that the package declares. "Compiled" is for `x86_
 | crunchy | 0.2.4 | MIT | half | No |
 | cursor-icon | 1.2.0 | MIT OR Apache-2.0 OR Zlib | smithay-client-toolkit, wayland-csd-frame, winit | Yes |
 | dispatch | 0.2.0 | MIT | objc2-foundation | No |
-| dispatch2 | 0.3.1 | Zlib OR Apache-2.0 OR MIT | glutin, objc2-core-foundation, objc2-core-graphics | No |
+| dispatch2 | 0.3.1 | Zlib OR Apache-2.0 OR MIT | glutin, objc2-core-foundation, objc2-core-graphics, rfd | No |
 | dlib | 0.5.3 | MIT | wayland-sys, xkbcommon-dl | No |
 | document-features | 0.2.12 | MIT OR Apache-2.0 | eframe | Build time only |
 | downcast-rs | 1.2.1 | MIT/Apache-2.0 | wayland-backend | No |
@@ -154,10 +154,10 @@ The licence is the expression that the package declares. "Compiled" is for `x86_
 | jni-sys | 0.4.1 | MIT OR Apache-2.0 | jni, jni-sys | No |
 | jni-sys-macros | 0.4.1 | MIT OR Apache-2.0 | jni-sys | No |
 | jobserver | 0.1.36 | MIT OR Apache-2.0 | cc | No |
-| js-sys | 0.3.107 | MIT OR Apache-2.0 | eframe, getrandom, glow, uuid, wasm-bindgen-futures, web-sys, web-time, winit | No |
+| js-sys | 0.3.107 | MIT OR Apache-2.0 | eframe, getrandom, glow, rfd, uuid, wasm-bindgen-futures, web-sys, web-time, winit | No |
 | khronos_api | 3.1.0 | Apache-2.0 | gl_generator | Build time only |
 | kurbo | 0.13.2 | Apache-2.0 OR MIT | peniko | Yes |
-| libc | 0.2.191 | MIT OR Apache-2.0 | android-activity, android_system_properties, cc, cgl, core-foundation, core-graphics, core-graphics-types, errno, getrandom, jobserver, libredox, memmap2, objc2-app-kit, objc2-foundation, orbclient, parking_lot_core, rustix, signal-hook-registry, smithay-client-toolkit, smithay-clipboard, vswhom, vswhom-sys, winit, x11-dl, x11rb, zbus | Build time only |
+| libc | 0.2.191 | MIT OR Apache-2.0 | android-activity, android_system_properties, cc, cgl, core-foundation, core-graphics, core-graphics-types, dispatch2, errno, getrandom, jobserver, libredox, memmap2, objc2-app-kit, objc2-foundation, orbclient, parking_lot_core, rfd, rustix, signal-hook-registry, smithay-client-toolkit, smithay-clipboard, vswhom, vswhom-sys, winit, x11-dl, x11rb, zbus | Build time only |
 | libloading | 0.8.9 | ISC | dlib, glutin, x11rb | Yes |
 | libredox | 0.1.25 | MIT | orbclient | No |
 | libsqlite3-sys | 0.41.0 | MIT | rusqlite | Yes |
@@ -166,7 +166,7 @@ The licence is the expression that the package declares. "Compiled" is for `x86_
 | linux-raw-sys | 0.4.15 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | rustix | No |
 | litrs | 1.1.0 | MIT OR Apache-2.0 | document-features | Build time only |
 | lock_api | 0.4.14 | MIT OR Apache-2.0 | parking_lot | Yes |
-| log | 0.4.35 | MIT OR Apache-2.0 | android-activity, arboard, calloop, eframe, egui, egui-winit, egui_glow, epaint, gl_generator, glifo, jiff, jiff-core, jni, ndk, smithay-client-toolkit, tracing, vello_common, wayland-sys, xkbcommon-dl | Yes |
+| log | 0.4.35 | MIT OR Apache-2.0 | android-activity, arboard, calloop, eframe, egui, egui-winit, egui_glow, epaint, gl_generator, glifo, jiff, jiff-core, jni, ndk, rfd, smithay-client-toolkit, tracing, vello_common, wayland-sys, xkbcommon-dl | Yes |
 | memchr | 2.8.4 | Unlicense OR MIT | aho-corasick, embed-resource, quick-xml, regex, regex-automata, serde_json, winnow | Yes |
 | memmap2 | 0.9.12 | MIT OR Apache-2.0 | smithay-client-toolkit, winit | No |
 | memoffset | 0.9.1 | MIT | uds_windows | No |
@@ -182,19 +182,19 @@ The licence is the expression that the package declares. "Compiled" is for `x86_
 | num_enum_derive | 0.7.6 | BSD-3-Clause OR MIT OR Apache-2.0 | num_enum | No |
 | objc-sys | 0.3.5 | MIT | objc2 | No |
 | objc2 | 0.5.3 | MIT | accesskit_ios, accesskit_macos, block2, objc2-app-kit, objc2-cloud-kit, objc2-contacts, objc2-core-data, objc2-core-image, objc2-core-location, objc2-foundation, objc2-link-presentation, objc2-metal, objc2-quartz-core, objc2-symbols, objc2-ui-kit, objc2-uniform-type-identifiers, objc2-user-notifications, winit | No |
-| objc2 | 0.6.5 | MIT | arboard, block2, dispatch2, eframe, egui-winit, glutin, objc2-app-kit, objc2-core-foundation, objc2-core-graphics, objc2-foundation, objc2-io-surface, objc2-ui-kit | No |
+| objc2 | 0.6.5 | MIT | arboard, block2, dispatch2, eframe, egui-winit, glutin, objc2-app-kit, objc2-core-foundation, objc2-core-graphics, objc2-foundation, objc2-io-surface, objc2-ui-kit, objc2-uniform-type-identifiers, rfd | No |
 | objc2-app-kit | 0.2.2 | MIT | accesskit_macos, objc2-link-presentation, winit | No |
-| objc2-app-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT | arboard, eframe, egui-winit, glutin | No |
+| objc2-app-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT | arboard, eframe, egui-winit, glutin, rfd | No |
 | objc2-cloud-kit | 0.2.2 | MIT | objc2-ui-kit | No |
 | objc2-contacts | 0.2.2 | MIT | objc2-core-location | No |
 | objc2-core-data | 0.2.2 | MIT | objc2-app-kit, objc2-ui-kit | No |
-| objc2-core-foundation | 0.3.2 | Zlib OR Apache-2.0 OR MIT | arboard, glutin, objc2-app-kit, objc2-core-graphics, objc2-foundation, objc2-io-surface, objc2-ui-kit | No |
+| objc2-core-foundation | 0.3.2 | Zlib OR Apache-2.0 OR MIT | arboard, glutin, objc2-app-kit, objc2-core-graphics, objc2-foundation, objc2-io-surface, objc2-ui-kit, rfd | No |
 | objc2-core-graphics | 0.3.2 | Zlib OR Apache-2.0 OR MIT | arboard, objc2-app-kit | No |
 | objc2-core-image | 0.2.2 | MIT | objc2-app-kit, objc2-ui-kit | No |
 | objc2-core-location | 0.2.2 | MIT | objc2-cloud-kit, objc2-ui-kit, objc2-user-notifications | No |
 | objc2-encode | 4.1.0 | MIT | objc2 | No |
 | objc2-foundation | 0.2.2 | MIT | accesskit_ios, accesskit_macos, objc2-app-kit, objc2-cloud-kit, objc2-contacts, objc2-core-data, objc2-core-image, objc2-core-location, objc2-link-presentation, objc2-metal, objc2-quartz-core, objc2-symbols, objc2-ui-kit, objc2-uniform-type-identifiers, objc2-user-notifications, winit | No |
-| objc2-foundation | 0.3.2 | MIT | arboard, eframe, egui-winit, glutin, objc2-app-kit, objc2-ui-kit | No |
+| objc2-foundation | 0.3.2 | MIT | arboard, eframe, egui-winit, glutin, objc2-app-kit, objc2-ui-kit, objc2-uniform-type-identifiers, rfd | No |
 | objc2-io-surface | 0.3.2 | Zlib OR Apache-2.0 OR MIT | objc2-core-graphics | No |
 | objc2-link-presentation | 0.2.2 | MIT | objc2-ui-kit | No |
 | objc2-metal | 0.2.2 | MIT | objc2-core-image, objc2-quartz-core | No |
@@ -203,6 +203,7 @@ The licence is the expression that the package declares. "Compiled" is for `x86_
 | objc2-ui-kit | 0.2.2 | MIT | accesskit_ios, winit | No |
 | objc2-ui-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT | egui-winit | No |
 | objc2-uniform-type-identifiers | 0.2.2 | MIT | objc2-ui-kit | No |
+| objc2-uniform-type-identifiers | 0.3.2 | Zlib OR Apache-2.0 OR MIT | objc2-app-kit, rfd | No |
 | objc2-user-notifications | 0.2.2 | MIT | objc2-ui-kit | No |
 | once_cell | 1.21.4 | MIT OR Apache-2.0 | ahash, glutin, read-fonts, skrifa, tempfile, wayland-sys, x11-dl, x11rb, xkbcommon-dl | Yes |
 | orbclient | 0.3.55 | MIT | winit | No |
@@ -211,7 +212,7 @@ The licence is the expression that the package declares. "Compiled" is for `x86_
 | parking_lot | 0.12.5 | MIT OR Apache-2.0 | arboard, eframe, epaint | Yes |
 | parking_lot_core | 0.9.12 | MIT OR Apache-2.0 | parking_lot | Yes |
 | peniko | 0.6.1 | Apache-2.0 OR MIT | glifo, vello_common | Yes |
-| percent-encoding | 2.3.2 | MIT OR Apache-2.0 | arboard, eframe, winit | No |
+| percent-encoding | 2.3.2 | MIT OR Apache-2.0 | arboard, eframe, rfd, winit | No |
 | phf | 0.14.0 | MIT | accesskit_atspi_common | No |
 | phf_generator | 0.14.0 | MIT | phf_macros | No |
 | phf_macros | 0.14.0 | MIT | phf | No |
@@ -235,7 +236,7 @@ The licence is the expression that the package declares. "Compiled" is for `x86_
 | quick-xml | 0.41.0 | MIT | wayland-scanner | No |
 | quote | 1.0.47 | MIT OR Apache-2.0 | async-recursion, async-trait, bytemuck_derive, enumflags2_derive, fearless_simd_macros, foreign-types-macros, futures-macro, jiff-static, jni-macros, jni-sys-macros, num_enum_derive, phf_macros, pin-project-internal, serde_derive, serde_repr, syn, synstructure, thiserror-impl, tracing-attributes, wasm-bindgen-macro, wasm-bindgen-macro-support, wayland-scanner, windows-implement, windows-interface, yoke-derive, zbus-lockstep-macros, zbus_macros, zerocopy-derive, zerofrom-derive, zvariant_derive, zvariant_utils | Build time only |
 | r-efi | 7.2.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | getrandom | No |
-| raw-window-handle | 0.6.2 | MIT OR Apache-2.0 OR Zlib | accesskit_winit, eframe, egui-winit, glutin, glutin-winit, ndk, winit | Yes |
+| raw-window-handle | 0.6.2 | MIT OR Apache-2.0 OR Zlib | accesskit_winit, eframe, egui-winit, glutin, glutin-winit, logsy-platform, ndk, rfd, winit | Yes |
 | rayon | 1.12.0 | MIT OR Apache-2.0 | logsy-search | Yes |
 | rayon-core | 1.13.0 | MIT OR Apache-2.0 | rayon | Yes |
 | read-fonts | 0.46.0 | MIT OR Apache-2.0 | harfrust, skrifa | Yes |
@@ -245,6 +246,7 @@ The licence is the expression that the package declares. "Compiled" is for `x86_
 | regex | 1.13.2 | MIT OR Apache-2.0 | logsy-parser, logsy-search | Yes |
 | regex-automata | 0.4.19 | MIT OR Apache-2.0 | regex | Yes |
 | regex-syntax | 0.8.12 | MIT OR Apache-2.0 | logsy-search, regex, regex-automata | Yes |
+| rfd | 0.18.0 | MIT | logsy-platform | Yes |
 | rusqlite | 0.44.0 | MIT | logsy-workspace | Yes |
 | rustc_version | 0.4.1 | MIT OR Apache-2.0 | embed-resource, jni-macros | Build time only |
 | rustix | 0.38.44 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | calloop, calloop-wayland-source, smithay-client-toolkit, winit | No |
@@ -307,8 +309,8 @@ The licence is the expression that the package declares. "Compiled" is for `x86_
 | version_check | 0.9.5 | MIT/Apache-2.0 | ahash, slotmap | Build time only |
 | vswhom | 0.1.0 | MIT | embed-resource | Build time only |
 | vswhom-sys | 0.1.3 | MIT | vswhom | Build time only |
-| wasm-bindgen | 0.2.130 | MIT OR Apache-2.0 | eframe, getrandom, glow, js-sys, uuid, wasm-bindgen-futures, web-sys, web-time, winit | No |
-| wasm-bindgen-futures | 0.4.80 | MIT OR Apache-2.0 | winit | No |
+| wasm-bindgen | 0.2.130 | MIT OR Apache-2.0 | eframe, getrandom, glow, js-sys, rfd, uuid, wasm-bindgen-futures, web-sys, web-time, winit | No |
+| wasm-bindgen-futures | 0.4.80 | MIT OR Apache-2.0 | rfd, winit | No |
 | wasm-bindgen-macro | 0.2.130 | MIT OR Apache-2.0 | wasm-bindgen | No |
 | wasm-bindgen-macro-support | 0.2.130 | MIT OR Apache-2.0 | wasm-bindgen-macro | No |
 | wasm-bindgen-shared | 0.2.130 | MIT OR Apache-2.0 | wasm-bindgen, wasm-bindgen-macro-support | No |
@@ -323,7 +325,7 @@ The licence is the expression that the package declares. "Compiled" is for `x86_
 | wayland-protocols-wlr | 0.3.12 | MIT | smithay-client-toolkit | No |
 | wayland-scanner | 0.31.11 | MIT | smithay-client-toolkit, wayland-client, wayland-protocols, wayland-protocols-experimental, wayland-protocols-misc, wayland-protocols-plasma, wayland-protocols-wlr | No |
 | wayland-sys | 0.31.11 | MIT | wayland-backend | No |
-| web-sys | 0.3.107 | MIT OR Apache-2.0 | eframe, egui, glow, winit | No |
+| web-sys | 0.3.107 | MIT OR Apache-2.0 | eframe, egui, glow, rfd, winit | No |
 | web-time | 1.1.0 | MIT OR Apache-2.0 | eframe, egui-winit, winit | Yes |
 | weezl | 0.1.12 | MIT OR Apache-2.0 | tiff | No |
 | windows | 0.62.2 | MIT OR Apache-2.0 | accesskit_windows | Yes |
@@ -341,7 +343,7 @@ The licence is the expression that the package declares. "Compiled" is for `x86_
 | windows-sys | 0.101.0 | MIT OR Apache-2.0 | async-io, async-signal, logsy-platform, polling | Yes |
 | windows-sys | 0.52.0 | MIT OR Apache-2.0 | glutin, glutin_egl_sys, winit | Yes |
 | windows-sys | 0.59.0 | MIT OR Apache-2.0 | rustix | No |
-| windows-sys | 0.61.2 | MIT OR Apache-2.0 | arboard, eframe, egui-winit, errno, rustix, tempfile, uds_windows, winreg, zbus | Yes |
+| windows-sys | 0.61.2 | MIT OR Apache-2.0 | arboard, eframe, egui-winit, errno, rfd, rustix, tempfile, uds_windows, winreg, zbus | Yes |
 | windows-targets | 0.52.6 | MIT OR Apache-2.0 | windows-sys | Yes |
 | windows-threading | 0.2.1 | MIT OR Apache-2.0 | windows-future | Yes |
 | windows_aarch64_gnullvm | 0.52.6 | MIT OR Apache-2.0 | windows-targets | No |

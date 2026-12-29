@@ -79,6 +79,12 @@ impl PathField {
         response.lost_focus() && ui.input(|input| input.key_pressed(Key::Enter))
     }
 
+    /// What is typed, as a path to start a picker from; `None` if nothing.
+    pub(super) fn typed(&self) -> Option<PathBuf> {
+        let path = self.text.trim().trim_matches('"');
+        (!path.is_empty()).then(|| PathBuf::from(path))
+    }
+
     /// The name of the button that uses the path, such as Open.
     pub(super) fn button(&self) -> &'static str {
         self.purpose.button
@@ -96,3 +102,17 @@ impl PathField {
         Some(PathBuf::from(path))
     }
 }
+
+/// The button beside a path field that shows the Windows picker, as wide
+/// in every dialog; `name` says for screen readers what it picks.
+pub(super) fn browse_button(ui: &mut Ui, palette: &Palette, name: &str) -> eframe::egui::Response {
+    let button = ui.add_sized(
+        [sizes::BROWSE_BUTTON, sizes::CONTROL_HEIGHT],
+        eframe::egui::Button::new(BROWSE),
+    );
+    super::focus_mark::name_control(ui, palette, &button, name.to_owned());
+    button
+}
+
+/// The text of the button that shows a picker.
+pub(super) const BROWSE: &str = "Browse…";

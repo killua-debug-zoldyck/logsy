@@ -5,7 +5,10 @@ use crate::ui::buttons::add_primary;
 use crate::ui::dialog::{DialogFrame, show_framed};
 use crate::ui::focus_mark::mark_focus;
 use crate::ui::form::{form, row as form_row};
+use crate::ui::path_field::browse_button;
+use crate::ui::picker::{self, PickFor};
 use crate::{DisplayText, Workbench};
+use logsy_platform::{PickKind, PickRequest};
 
 #[derive(Default)]
 pub(super) struct WorkspaceBar {
@@ -166,6 +169,19 @@ impl WorkspaceBar {
     pub(super) fn draw_path(&mut self, ui: &Ui, palette: &Palette, workbench: &mut Workbench) {
         let Some(action) = self.field else { return };
         let new = action == Action::SaveAs;
+        let pick_for = if new {
+            PickFor::SaveWorkspace
+        } else {
+            PickFor::OpenWorkspace
+        };
+        // A file chosen in the picker is saved to or opened at once.
+        let mut picked = None;
+        let mut browse_focus = false;
+        match picker::answer(ui, pick_for) {
+            Some(Some(path)) => picked = Some(path),
+            Some(None) => browse_focus = true,
+            None => {}
+        }
         let (title, purpose, name, button) = if new {
             (
                 "Save as new workspace",
@@ -195,10 +211,36 @@ impl WorkspaceBar {
             |ui| {
                 form(ui, "workspace path", &[FILE], |ui, shape| {
                     form_row(ui, FILE, |ui| {
-                        let field = TextEdit::singleline(path)
-                            .hint_text("Such as C:\\cases\\payments.logsy")
-                            .desired_width(shape.control);
-                        let field = ui.add(field).accessible_name(name);
+                        let width = shape.control - sizes::BROWSE_BUTTON - sizes::GAP;
+                        let row = ui.horizontal(|ui| {
+                            let field = TextEdit::singleline(&mut *path)
+                                .hint_text("Such as C:\\cases\\payments.logsy")
+                                .desired_width(width);
+                            let field = ui.add(field).accessible_name(name);
+                            let browse = browse_button(ui, palette, BROWSE_NAME[usize::from(new)]);
+                            if browse_focus {
+                                browse.request_focus();
+                            }
+                            if browse.clicked() {
+                                let typed = path.trim().trim_matches('"');
+                                let kind = if new {
+                                    PickKind::NewFile {
+                                        kind_name: "Logsy workspace".to_owned(),
+                                        extension: "logsy".to_owned(),
+                                    }
+                                } else {
+                                    PickKind::File
+                                };
+                                let request = PickRequest {
+                                    kind,
+                                    title: title.to_owned(),
+                                    start: (!typed.is_empty()).then(|| typed.into()),
+                                };
+                                picker::ask(ui, pick_for, request);
+                            }
+                            field
+                        });
+                        let field = row.inner;
                         if takes_focus {
                             field.request_focus();
                         }
@@ -220,7 +262,14 @@ impl WorkspaceBar {
         );
         let closes = modal.should_close();
         let (asks, cancels, field) = modal.inner;
-        if cancels || closes {
+        if let Some(path) = picked {
+            if new {
+                workbench.save_workspace_as(path);
+            } else {
+                workbench.open_workspace(path);
+            }
+            self.field = None;
+        } else if cancels || closes {
             self.field = None;
         } else if asks {
             let path = self.path.trim().trim_matches('"');
@@ -243,6 +292,11 @@ impl WorkspaceBar {
 
 /// The label of the field for the workspace file.
 const FILE: &str = "File";
+/// What Browse… picks, for screen readers: a workspace to open, a new one.
+const BROWSE_NAME: [&str; 2] = [
+    "Browse for a workspace to open",
+    "Browse for a new workspace file",
+];
 
 /// What the user chose when closing with unsaved notes.
 enum Guard {

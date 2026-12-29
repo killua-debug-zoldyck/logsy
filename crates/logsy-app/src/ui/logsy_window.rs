@@ -6,6 +6,7 @@ use eframe::{Frame, glow};
 
 use super::closing::{CLOSING_LIMIT, within};
 use super::contrast_follower::ContrastFollower;
+use super::picker::{answer_pick, take_pick};
 use super::{FrameLoop, MainView, load_fonts};
 use crate::user_guide::find_user_guide;
 use crate::{ContrastWatch, UpdateSignal};
@@ -49,7 +50,7 @@ impl LogsyWindow {
 }
 
 impl eframe::App for LogsyWindow {
-    fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) {
+    fn ui(&mut self, ui: &mut Ui, frame: &mut Frame) {
         self.frames.begin_frame(ui.ctx());
         let palette = self.contrast.follow(ui.ctx());
         if let Some(main) = &mut self.main {
@@ -71,6 +72,12 @@ impl eframe::App for LogsyWindow {
             if main.take_guide_request() {
                 open_user_guide(main);
                 ui.ctx().request_repaint();
+            }
+            // A picker asked for in this frame, over the window, which owns
+            // it: Windows keeps it in front and gives the keyboard back.
+            if let Some(request) = take_pick(ui.ctx()) {
+                let path = logsy_platform::pick_path(&request, frame);
+                answer_pick(ui.ctx(), path);
             }
         }
     }
