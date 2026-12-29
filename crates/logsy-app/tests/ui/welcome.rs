@@ -187,3 +187,22 @@ fn every_key_is_seen_at_once_in_two_columns_of_menus() {
         assert!(seen.max.y < close.min.y, "{seen:?} is under the buttons");
     }
 }
+
+#[test]
+fn open_file_asks_for_the_path_in_a_labelled_row() {
+    let mut window = Window::new();
+    click_on(&mut window, "Open file…", 0);
+    let drawn = texts(&window.settle());
+    let place = |text: &str| {
+        let found = drawn.iter().rfind(|(_, one)| one == text);
+        found
+            .map(|(rect, _)| *rect)
+            .unwrap_or_else(|| panic!("no {text:?}: {drawn:?}"))
+    };
+    let (label, field) = (place("Path"), place("Path of a file or folder"));
+    assert!(label.max.x < field.min.x, "{label:?} {field:?}");
+    assert!(
+        (label.center().y - field.center().y).abs() < 3.0,
+        "{label:?} {field:?}"
+    );
+}

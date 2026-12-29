@@ -5,10 +5,13 @@ use eframe::egui::Ui;
 use super::buttons::add_primary;
 use super::dialog::{DialogFrame, show_framed};
 use super::focus_mark::mark_focus;
+use super::form::{form, row as form_row};
 use super::path_field::{OPEN_PATH, PathField};
 use super::{Palette, sizes};
 
 const NAME: &str = "Open a file or folder";
+/// The label of the field.
+const PATH: &str = "Path";
 
 /// Asks for the path of a file or folder to open (File ▸ Open file…).
 pub(super) struct OpenPathDialog {
@@ -44,7 +47,7 @@ impl OpenPathDialog {
         let take_focus = std::mem::take(&mut self.takes_focus);
         let frame = DialogFrame {
             title: NAME,
-            purpose: "Type its path. Each file opens in a tab of its own; nothing is changed.",
+            purpose: "Each file opens in a tab of its own; nothing is changed.",
             width: sizes::FOLDER_DIALOG,
         };
         let button = self.field.button();
@@ -55,8 +58,13 @@ impl OpenPathDialog {
             frame,
             |ui| {
                 ui.set_min_width(ui.available_width());
-                // To the body's right edge, as every field of a dialog.
-                let entered = field.draw_field(ui, palette, take_focus, f32::INFINITY);
+                // One labelled row, as in every dialog; to the body's right
+                // edge.
+                let entered = form(ui, "open path form", &[PATH], |ui, shape| {
+                    form_row(ui, PATH, |ui| {
+                        field.draw_field(ui, palette, take_focus, shape.control)
+                    })
+                });
                 (entered, false)
             },
             |ui, asked| {
