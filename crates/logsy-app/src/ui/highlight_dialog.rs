@@ -13,6 +13,8 @@ use crate::{HighlightDraft, Workbench};
 
 /// The dialog's name, which screen readers say.
 const NAME: &str = "Highlight rules";
+/// The label of the field that names the rules.
+const NAME_LABEL: &str = "Name";
 
 /// Edits a copy of the rules in use; nothing changes until they are applied.
 #[derive(Default)]
@@ -102,24 +104,33 @@ impl HighlightDialog {
 
     fn draw_content(&mut self, ui: &mut Ui, palette: &Palette, is_applying: bool) -> Asked {
         let mut asked = Asked::default();
-        let field = TextEdit::singleline(&mut self.draft.name)
-            .id(Id::unique("highlight rules name"))
-            .hint_text("Name")
-            .desired_width(sizes::SEARCH_FIELD);
-        let name = ui.add(field).accessible_name("Name of the rules");
-        follow_focus(ui, &name, palette);
-        asked.applies |= is_entered(ui, &name);
+        super::form::form(ui, "highlight rules form", &[NAME_LABEL], |ui, shape| {
+            super::form::row(ui, NAME_LABEL, |ui| {
+                let field = TextEdit::singleline(&mut self.draft.name)
+                    .id(Id::unique("highlight rules name"))
+                    .hint_text("Such as Payments")
+                    .desired_width(shape.control);
+                let name = ui.add(field).accessible_name("Name of the rules");
+                follow_focus(ui, &name, palette);
+                asked.applies |= is_entered(ui, &name);
+            });
+        });
 
         // What a small window has no room for scrolls; the buttons stay.
         let room = ui.ctx().content_rect().max.y - ui.cursor().min.y - sizes::DIALOG_CHROME;
         let focus = self.focus.take();
+        let count = self.draft.rules.len();
         let mut change = None;
+        ui.add_space(sizes::GROUP_GAP - ui.spacing().item_spacing.y);
         ScrollArea::vertical()
             .max_height(room.max(sizes::CONTROL_HEIGHT))
             .min_scrolled_height(sizes::CONTROL_HEIGHT)
             .show(ui, |ui| {
+                // The rules are rows of a list, 8 apart.
+                ui.spacing_mut().item_spacing.y = sizes::GAP;
                 for (index, rule) in self.draft.rules.iter_mut().enumerate() {
-                    let row = draw_rule(ui, palette, index, rule, focus == Some(index));
+                    let at = (index, count);
+                    let row = draw_rule(ui, palette, at, rule, focus == Some(index));
                     asked.applies |= row.applies;
                     if row.moves_up {
                         change = Some(Change::Up(index));
@@ -143,6 +154,7 @@ impl HighlightDialog {
             None => {}
         }
 
+        ui.add_space(sizes::GAP - ui.spacing().item_spacing.y);
         let can_add = self.draft.rules.len() < logsy_search::MAX_HIGHLIGHT_RULES;
         if ui.add_enabled(can_add, Button::new("Add rule")).clicked() && self.draft.add() {
             self.focus = Some(self.draft.rules.len() - 1);

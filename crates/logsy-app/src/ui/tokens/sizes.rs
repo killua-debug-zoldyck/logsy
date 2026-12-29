@@ -129,6 +129,9 @@ pub const DIALOG_CHROME: f32 = 90.0;
 /// Width of the dialog that edits highlight rules: a pattern and its
 /// options on one line.
 pub const HIGHLIGHT_DIALOG: f32 = 760.0;
+/// Width of the list that chooses a highlight rule's style, which holds its
+/// longest name, "Critical, double underline".
+pub const STYLE_FIELD: f32 = 200.0;
 /// Width of the parser preview.
 pub const PREVIEW_DIALOG: f32 = 900.0;
 /// Most height of what the preview shows.
