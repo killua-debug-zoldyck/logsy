@@ -1,5 +1,5 @@
 //! The plot of the Events chart, as a strip or expanded, and what is under
-//! it: the legend and the numbers of the chosen buckets when expanded, then
+//! it: the legend when expanded, the numbers of the chosen buckets, then
 //! the bar with what to do with them. Choosing reads no file.
 
 use std::ops::Range;
@@ -49,7 +49,6 @@ pub(super) fn draw_plot(
     let below = (rows * sizes::CONTROL_HEIGHT).min(ui.available_height() / 2.0);
     let height = (ui.available_height() - below).max(sizes::EVENTS_PLOT_MIN);
     let width = ui.available_width();
-    let side = expanded && width >= sizes::CHART_SIDE_WINDOW;
     let mut window = *active.window();
     let mut selection = *active.selection();
     let shown = &*active;
@@ -57,29 +56,18 @@ pub(super) fn draw_plot(
         || vec!["Choose a bucket with the arrow keys or a click to see its numbers.".to_owned()],
         |stretch| numbers(shown, stretch, query.as_deref()),
     );
-    let plot_width = if side {
-        width - sizes::CHART_SIDE
-    } else {
-        width
-    };
+    // The plot takes the whole width; the numbers of the chosen buckets
+    // are a row under it (owner: one focus, P38).
     let (now, changed, area) = ui
-        .horizontal(|ui| {
-            let drawn = ui
-                .allocate_ui(vec2(plot_width, height), |ui| {
-                    plot(
-                        ui,
-                        palette,
-                        shown,
-                        query.as_deref(),
-                        height,
-                        (&mut window, &mut selection),
-                    )
-                })
-                .inner;
-            if side {
-                side_numbers(ui, &lines, height);
-            }
-            drawn
+        .allocate_ui(vec2(width, height), |ui| {
+            plot(
+                ui,
+                palette,
+                shown,
+                query.as_deref(),
+                height,
+                (&mut window, &mut selection),
+            )
         })
         .inner;
     let entered = ui.memory(|memory| memory.has_focus(plot_id()))
@@ -99,13 +87,11 @@ pub(super) fn draw_plot(
             if expanded {
                 picture = area.union(draw_legend(ui, palette, &entries));
             }
-            if !side {
-                ui.horizontal_wrapped(|ui| {
-                    for line in &lines {
-                        ui.label(line);
-                    }
-                });
-            }
+            ui.horizontal_wrapped(|ui| {
+                for line in &lines {
+                    ui.label(line);
+                }
+            });
             let lists = ["List these events".to_owned()];
             let chosen = selection.stretch().is_some();
             action = draw_chart_actions(ui, palette, &lists, (chosen, true));
@@ -167,20 +153,4 @@ fn plot(
             draw_marks(painter, palette, geometry, shown);
         },
     )
-}
-
-/// The numbers of the chosen buckets beside the plot.
-fn side_numbers(ui: &mut Ui, lines: &[String], height: f32) {
-    ui.vertical(|ui| {
-        ui.set_width(sizes::CHART_SIDE - sizes::SPACE);
-        ScrollArea::vertical()
-            .id_salt("beside the events chart")
-            .max_height(height)
-            .auto_shrink([false, true])
-            .show(ui, |ui| {
-                for line in lines {
-                    ui.label(line);
-                }
-            });
-    });
 }

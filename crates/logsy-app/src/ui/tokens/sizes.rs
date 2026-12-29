@@ -179,11 +179,6 @@ pub const EVENTS_PLOT_SHARE: f32 = 0.5;
 pub const EVENTS_PLOT_MIN: f32 = 40.0;
 /// Height of the splitter under the Events chart.
 pub const SPLITTER: f32 = 6.0;
-/// Width of the numbers beside the expanded Events chart.
-pub const CHART_SIDE: f32 = 260.0;
-/// Least width of the expanded Events chart for its numbers to go beside
-/// it; in a narrower one they go under it.
-pub const CHART_SIDE_WINDOW: f32 = 760.0;
 /// Width of the labels of a chart's count axis.
 pub const CHART_VALUE_AXIS: f32 = 64.0;
 /// Height of the labels of a chart's time axis.

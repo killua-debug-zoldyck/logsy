@@ -410,3 +410,34 @@ fn the_keys_of_the_plot_do_nothing_behind_a_dialog() {
     assert_eq!(active.and_then(|one| one.selection().cursor()), Some(0));
     assert_eq!(active.map(|one| one.window().range()), Some(0..200));
 }
+
+#[test]
+fn expanded_the_plot_takes_the_width_and_the_numbers_are_under_it() {
+    let mut window = events_window();
+    expand(&mut window);
+    focus_plot(&mut window);
+    window.send(vec![key(Key::Home)]);
+    let output = window.settle();
+    let plot = Tree::of(&output).one(Role::Figure).bounds();
+    let Some(plot) = plot else {
+        panic!("the plot is nowhere");
+    };
+    let drawn = crate::support::texts(&output);
+    let bucket = drawn
+        .iter()
+        .find(|(_, text)| text.starts_with("Bucket 1 of 200"))
+        .map(|(rect, _)| *rect);
+    let Some(bucket) = bucket else {
+        panic!("no numbers: {drawn:?}");
+    };
+    assert!(
+        f64::from(bucket.min.y) > plot.y1,
+        "the numbers are beside the plot"
+    );
+    let width = f64::from(window.size.x);
+    assert!(
+        plot.x1 > width - 60.0,
+        "the plot ends at {} of {width}",
+        plot.x1
+    );
+}
