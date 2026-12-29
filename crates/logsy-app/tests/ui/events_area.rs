@@ -149,12 +149,20 @@ fn the_strip_expands_and_shrinks_and_the_splitter_keys_change_its_height() {
     assert_eq!(focus(&mut window).0, Role::Splitter);
     window.send(vec![key(Key::ArrowDown)]);
     let (taller, _) = splitter(&mut window);
-    assert_eq!(before.as_deref(), Some("200 pixels"));
-    assert_eq!(taller.as_deref(), Some("224 pixels"));
+    // The strip is as tall as what it holds, less than its old 200, and
+    // the splitter changes it by 24 from there.
+    let pixels = |said: Option<String>| -> u32 {
+        let said = said.unwrap_or_default();
+        let number = said.trim_end_matches(" pixels").parse();
+        number.unwrap_or_else(|_| panic!("{said:?}"))
+    };
+    let fit = pixels(before);
+    assert!(fit < 200, "the strip keeps room it does not use: {fit}");
+    assert_eq!(pixels(taller), fit + 24);
     window.send(vec![key(Key::ArrowUp)]);
     window.send(vec![key(Key::ArrowUp)]);
     let (shorter, _) = splitter(&mut window);
-    assert_eq!(shorter.as_deref(), Some("176 pixels"));
+    assert_eq!(pixels(shorter), fit - 24);
 }
 
 /// The first row of the log in view.

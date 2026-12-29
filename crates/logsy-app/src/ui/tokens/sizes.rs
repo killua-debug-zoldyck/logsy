@@ -177,6 +177,8 @@ pub const EVENTS_PLOT_SHARE: f32 = 0.5;
 /// Least height of the plot of the Events chart; with less room the chart
 /// area shows only its header.
 pub const EVENTS_PLOT_MIN: f32 = 40.0;
+/// Most height of the plot in the strip, which is as tall as what it holds.
+pub const EVENTS_STRIP_PLOT: f32 = 72.0;
 /// Height of the splitter under the Events chart.
 pub const SPLITTER: f32 = 6.0;
 /// Width of the labels of a chart's count axis.

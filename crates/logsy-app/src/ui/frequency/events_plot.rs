@@ -48,6 +48,12 @@ pub(super) fn draw_plot(
     let rows = if expanded { 4.0 } else { 3.0 };
     let below = (rows * sizes::CONTROL_HEIGHT).min(ui.available_height() / 2.0);
     let height = (ui.available_height() - below).max(sizes::EVENTS_PLOT_MIN);
+    // A strip's plot has one height, and the strip is as tall as it.
+    let height = if expanded {
+        height
+    } else {
+        height.min(sizes::EVENTS_STRIP_PLOT)
+    };
     let width = ui.available_width();
     let mut window = *active.window();
     let mut selection = *active.selection();
