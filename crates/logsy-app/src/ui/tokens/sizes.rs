@@ -137,8 +137,6 @@ pub const STYLE_FIELD: f32 = 200.0;
 pub const PREVIEW_DIALOG: f32 = 900.0;
 /// Most height of what the preview shows.
 pub const PREVIEW_HEIGHT: f32 = 640.0;
-/// Height of its dialog around that: margins, and room around it.
-pub const PREVIEW_CHROME: f32 = 60.0;
 /// The shares of the preview below its heading that the totals and the marked
 /// record have at most; the list has the rest.
 pub const PREVIEW_TOTALS_SHARE: f32 = 0.3;

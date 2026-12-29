@@ -7,10 +7,9 @@ mod preview_text;
 mod preview_text_tests;
 
 use eframe::egui::accesskit::Live;
-use eframe::egui::{Label, Sense, Ui, UiBuilder, vec2};
+use eframe::egui::{Sense, Ui, UiBuilder, vec2};
 
 use self::preview_list::PreviewList;
-use super::focus_mark::mark_focus;
 use super::scrolled_lines::ScrolledLines;
 use super::{Palette, sizes};
 use crate::{PreviewStage, Workbench};
@@ -36,14 +35,25 @@ impl PreviewView {
         }
     }
 
-    /// Draws it. Returns whether the user goes back.
-    pub(super) fn draw(&mut self, ui: &mut Ui, palette: &Palette, workbench: &Workbench) -> bool {
-        let room = ui.ctx().content_rect().height() - sizes::PREVIEW_CHROME;
+    /// The name of the source previewed.
+    pub(super) fn title(&self) -> &str {
+        &self.title
+    }
+
+    /// Whether Back takes the keyboard in this frame, once.
+    pub(super) fn takes_focus(&mut self) -> bool {
+        std::mem::take(&mut self.takes_focus)
+    }
+
+    /// Draws it into the body of its dialog, whose footer holds Back.
+    pub(super) fn draw(&mut self, ui: &mut Ui, palette: &Palette, workbench: &Workbench) {
+        // What can be seen of the dialog's body, so that nothing of the
+        // preview scrolls out of it: its own parts scroll instead.
+        let room = ui.clip_rect().bottom() - ui.cursor().top();
         let height = room.clamp(sizes::CONTROL_HEIGHT, sizes::PREVIEW_HEIGHT);
         // Said at once, or the dialog keeps the height of its first frame.
         ui.set_height(height);
         let top = ui.cursor().top();
-        let back = self.draw_heading(ui, palette);
         match workbench.preview_state().map(|preview| &preview.stage) {
             None => said(ui, "The source was closed."),
             Some(PreviewStage::Reading) => said(ui, "Reading..."),
@@ -68,23 +78,6 @@ impl PreviewView {
                 self.record.draw(ui, palette, record, &lines);
             }
         }
-        back
-    }
-
-    /// The button that leads back and what is previewed.
-    fn draw_heading(&mut self, ui: &mut Ui, palette: &Palette) -> bool {
-        ui.horizontal(|ui| {
-            let back = ui.button("Back");
-            mark_focus(ui, &back, palette);
-            if std::mem::take(&mut self.takes_focus) {
-                back.request_focus();
-                ui.ctx().request_repaint();
-            }
-            let name = format!("Preview of {}", self.title);
-            ui.add(Label::new(eframe::egui::RichText::new(name).heading()).truncate());
-            back.clicked()
-        })
-        .inner
     }
 }
 

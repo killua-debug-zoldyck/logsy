@@ -18,26 +18,16 @@ pub(super) fn is_open(ui: &Ui) -> bool {
     modal.is_some()
 }
 
-/// Draws a dialog that has to be answered before anything else. `name` is what
-/// screen readers call it; it also tells it from other dialogs.
-pub(super) fn show_dialog<R>(
-    ui: &Ui,
-    palette: &Palette,
-    name: &str,
-    width: f32,
-    content: impl FnOnce(&mut Ui) -> R,
-) -> ModalResponse<R> {
-    show_modal(ui, palette, name, width, None, content)
-}
-
-/// The modal under every dialog. `frame` replaces egui's popup frame, as the
-/// shared frame does to draw its parts edge to edge.
+/// The modal under every dialog, which has to be answered before anything
+/// else. `name` is what screen readers call it; it also tells it from other
+/// dialogs. `frame` replaces egui's popup frame, so that the shared frame
+/// draws its parts edge to edge.
 fn show_modal<R>(
     ui: &Ui,
     palette: &Palette,
     name: &str,
     width: f32,
-    frame: Option<Frame>,
+    frame: Frame,
     content: impl FnOnce(&mut Ui) -> R,
 ) -> ModalResponse<R> {
     // Black dims the log behind; in a contrast theme its own background.
@@ -45,10 +35,9 @@ fn show_modal<R>(
         .shadow
         .unwrap_or(palette.background)
         .gamma_multiply(BEHIND);
-    let mut modal = Modal::new(Id::unique(("dialog", name))).backdrop_color(behind);
-    if let Some(frame) = frame {
-        modal = modal.frame(frame);
-    }
+    let modal = Modal::new(Id::unique(("dialog", name)))
+        .backdrop_color(behind)
+        .frame(frame);
     modal.show(ui.ctx(), |ui| {
         // No wider than a small window has room for.
         let room = ui.ctx().content_rect().width() - 6.0 * sizes::SPACE;
@@ -85,7 +74,7 @@ pub(super) fn show_framed<R>(
     footer: impl FnOnce(&mut Ui, &mut R),
 ) -> ModalResponse<R> {
     let outer = Frame::popup(ui.style()).inner_margin(Margin::ZERO);
-    show_modal(ui, palette, frame.title, frame.width, Some(outer), |ui| {
+    show_modal(ui, palette, frame.title, frame.width, outer, |ui| {
         let pad = draw_header(ui, palette, frame);
         // What a small window has no room for scrolls; the header and the
         // footer stay.

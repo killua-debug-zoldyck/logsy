@@ -26,8 +26,9 @@ use self::profile_cards::{CardAsked, CardId, CardsInput, ProfileCards, YourCard}
 use self::profile_editor_view::{EditDone, EditPane};
 use self::sample_view::SampleView;
 use self::time_fields::{TimeFields, draw_time_fields};
-use super::dialog::show_dialog;
+use super::dialog::{DialogFrame, show_framed};
 use super::focus_mark::follow_focus;
+use super::focus_mark::mark_focus;
 use super::preview::PreviewView;
 use super::{Palette, sizes};
 use crate::source_reading::{DraftProfile, ReadingDraft};
@@ -638,10 +639,34 @@ impl Open {
         let Some(view) = &mut self.full else {
             return;
         };
-        let (name, width) = ("Parser preview", sizes::PREVIEW_DIALOG);
-        let modal = show_dialog(ui, palette, name, width, |ui| {
-            view.draw(ui, palette, workbench)
-        });
+        let purpose = format!(
+            "Preview of {}: what its profile makes of it, record by record.",
+            view.title()
+        );
+        let frame = DialogFrame {
+            title: "Parser preview",
+            purpose: &purpose,
+            width: sizes::PREVIEW_DIALOG,
+        };
+        let takes_focus = view.takes_focus();
+        let modal = show_framed(
+            ui,
+            palette,
+            frame,
+            |ui| {
+                view.draw(ui, palette, workbench);
+                false
+            },
+            |ui, back| {
+                let button = ui.button("Back");
+                mark_focus(ui, &button, palette);
+                if takes_focus {
+                    button.request_focus();
+                    ui.ctx().request_repaint();
+                }
+                *back = button.clicked();
+            },
+        );
         if modal.inner || modal.should_close() {
             self.full = None;
             self.takes_focus_back = true;
