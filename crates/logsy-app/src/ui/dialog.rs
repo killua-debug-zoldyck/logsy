@@ -91,8 +91,12 @@ pub(super) fn show_framed<R>(
         // footer stay.
         let header = ui.cursor().min.y - ui.min_rect().min.y;
         let room = ui.ctx().content_rect().height() - header - sizes::DIALOG_CHROME;
+        // The header and the body are one surface, no line and no room
+        // but the dialog's gap, so the little a dialog holds is not lost
+        // in its frame (owner, after phase 5).
+        let body_pad = Margin { top: 0, ..pad };
         let mut asked = Frame::new()
-            .inner_margin(pad)
+            .inner_margin(body_pad)
             .show(ui, |ui| {
                 ScrollArea::vertical()
                     .id_salt("body of the dialog")
@@ -111,7 +115,7 @@ pub(super) fn show_framed<R>(
         Frame::new()
             .fill(palette.sidebar)
             .corner_radius(bottom)
-            .inner_margin(pad)
+            .inner_margin(Margin::symmetric(pad.left, sizes::DIALOG_GAP as i8))
             .show(ui, |ui| {
                 ui.set_min_width(ui.available_width());
                 at_the_right(ui, |ui| footer(ui, &mut asked));
@@ -132,7 +136,8 @@ pub(super) fn show_titled<R>(
     let outer = Frame::popup(ui.style()).inner_margin(Margin::ZERO);
     show_modal(ui, palette, frame.title, frame.width, Some(outer), |ui| {
         let pad = draw_header(ui, palette, frame);
-        Frame::new().inner_margin(pad).show(ui, content).inner
+        let body_pad = Margin { top: 0, ..pad };
+        Frame::new().inner_margin(body_pad).show(ui, content).inner
     })
 }
 
@@ -150,7 +155,9 @@ fn draw_header(ui: &mut Ui, palette: &Palette, frame: DialogFrame<'_>) -> Margin
     } else {
         sizes::DIALOG_PAD
     } as i8);
-    Frame::new().inner_margin(pad).show(ui, |ui| {
+    // The body goes on under the purpose by the dialog's gap, as one part.
+    let header_pad = Margin { bottom: 0, ..pad };
+    Frame::new().inner_margin(header_pad).show(ui, |ui| {
         ui.horizontal(|ui| {
             // Larger than everything in the dialog, so the title reads
             // first (owner, after D3).
@@ -170,7 +177,6 @@ fn draw_header(ui: &mut Ui, palette: &Palette, frame: DialogFrame<'_>) -> Margin
         }
     });
     describe_dialog(ui, frame.purpose);
-    part_line(ui, palette);
     pad
 }
 

@@ -14,9 +14,9 @@ use eframe::egui::accesskit::{HasPopup, Role, Toggled};
 use eframe::egui::containers::menu::{MenuBar, MenuButton};
 use eframe::egui::{Button, Context, FocusDirection, Id, Key, Modifiers, Popup, Ui, UiKind};
 
-use super::Palette;
 use super::dialog;
 use super::focus_mark::mark_focus;
+use super::{Palette, sizes};
 
 /// What the bar remembers between frames. There is one bar in the window.
 #[derive(Clone, Default)]
@@ -135,6 +135,11 @@ pub(super) fn show_menu_bar(
     });
     MenuBar::new().ui(ui, |ui| {
         ctx.accesskit_node_builder(ui.unique_id(), |node| node.set_role(Role::MenuBar));
+        // Each title with the window's gap on either side inside its button
+        // and 4 between buttons: 20 between the words in a roomy window, as
+        // in Windows' own menu bars (owner: "way too tight").
+        ui.spacing_mut().button_padding.x = ui.spacing().item_spacing.x;
+        ui.spacing_mut().item_spacing.x = sizes::SPACE;
         for (index, title) in titles.iter().enumerate() {
             // The title of the open menu looks chosen, also when the keyboard
             // opened it.

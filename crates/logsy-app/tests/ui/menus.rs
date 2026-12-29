@@ -416,3 +416,29 @@ fn menus_are_grouped_and_sources_sidebar_is_checked_while_shown() {
     window.act(vec![key_with(Key::E, Modifiers::CTRL | Modifiers::SHIFT)]);
     assert_eq!(checked(&mut window), Some(Some(Toggled::True)));
 }
+
+/// The titles have Windows' room between them in a wide window, and all of
+/// them fit the narrowest one (owner: "way too tight").
+#[test]
+fn the_titles_have_room_in_a_wide_window_and_fit_a_narrow_one() {
+    let mut window = Window::showing(&lines(10));
+    let gap_and_end = |window: &mut Window| {
+        let drawn = texts(&window.settle());
+        let at = |name: &str| {
+            let found = drawn
+                .iter()
+                .find(|(rect, text)| text == name && rect.min.y < 30.0);
+            found
+                .map(|(rect, _)| *rect)
+                .unwrap_or_else(|| panic!("no {name:?}"))
+        };
+        (at("Edit").min.x - at("File").max.x, at("Help").max.x)
+    };
+    window.size = vec2(1440.0, 900.0);
+    let (gap, _) = gap_and_end(&mut window);
+    assert!(gap >= 2.0 * sizes::GAP, "{gap}");
+    window.size = vec2(480.0, 320.0);
+    let (narrow, end) = gap_and_end(&mut window);
+    assert!(narrow < gap, "{narrow}");
+    assert!(end <= 480.0, "{end}");
+}

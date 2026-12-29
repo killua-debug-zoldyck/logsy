@@ -212,3 +212,34 @@ fn the_cross_in_the_header_closes_the_dialog_without_going() {
     assert!(!window.text().contains("Shows a line or a byte offset"));
     assert_eq!(numbers(&mut window), before, "it went somewhere");
 }
+
+/// The header and the body are one surface: no line between them, and the
+/// first field follows the purpose by a part's room, not two (owner: too
+/// much room around little).
+#[test]
+fn the_body_follows_the_header_without_a_line() {
+    use eframe::egui::Shape;
+    use logsy_app::ui::sizes;
+    let mut window = Window::showing(&lines(200));
+    window.act(vec![key_with(Key::G, Modifiers::CTRL)]);
+    let output = window.settle();
+    let drawn = crate::support::texts(&output);
+    let at = |name: &str| {
+        let found = drawn.iter().find(|(_, text)| text == name);
+        found
+            .map(|(rect, _)| *rect)
+            .unwrap_or_else(|| panic!("no {name:?}"))
+    };
+    let purpose = at("Shows a line or a byte offset of the log.");
+    let line = at("Line");
+    let gap = line.min.y - purpose.max.y;
+    assert!(gap <= sizes::DIALOG_PAD + sizes::SPACE, "{gap}");
+    let lines_between = output.shapes.iter().filter(|clipped| match &clipped.shape {
+        Shape::LineSegment { points, .. } => {
+            let y = points[0].y;
+            points[0].y == points[1].y && purpose.max.y < y && y < line.min.y
+        }
+        _ => false,
+    });
+    assert_eq!(lines_between.count(), 0);
+}

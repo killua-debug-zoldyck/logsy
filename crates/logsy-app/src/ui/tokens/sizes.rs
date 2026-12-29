@@ -46,6 +46,9 @@ pub const LIST_STATE: f32 = 150.0;
 pub const WELCOME_LIST: f32 = 640.0;
 /// The most room above the welcome screen's column.
 pub const WELCOME_TOP: f32 = 96.0;
+/// A window at least this wide gives the things in a row their 8 apart;
+/// a narrower one keeps 4, so that its rows do not wrap.
+pub const ROOMY_WINDOW: f32 = 1024.0;
 /// The room between things that belong together, across and down.
 pub const GAP: f32 = 8.0;
 /// The room between groups of things, and around a part.

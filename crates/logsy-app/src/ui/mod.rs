@@ -113,5 +113,5 @@ pub use start::{WindowOptions, run, run_with};
 pub use start_error::StartError;
 pub use tokens::{
     FillInk, FillMark, FillPattern, HighlightTints, LEVEL_FILLS, LevelFills, NEUTRAL_VIOLET,
-    Palette, apply_tokens, sizes,
+    Palette, apply_tokens, fit_spacing, sizes,
 };
