@@ -66,7 +66,7 @@ fn the_welcome_shows_the_wordmark_and_the_tagline() {
 fn each_way_in_runs_its_command() {
     for (button, shows) in [
         ("Open file…", "Open a file or folder"),
-        ("Open folder…", "Files to open"),
+        ("Open folder…", "Which files"),
         ("Open workspace…", "Workspace path"),
         ("Keyboard shortcuts", "Close Logsy"),
     ] {

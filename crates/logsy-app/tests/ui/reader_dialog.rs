@@ -59,24 +59,22 @@ fn ctrl_comma_opens_a_named_dialog_whose_controls_tab_reaches() {
             .any(|dialog| name(dialog) == "Reader settings"),
         "no Reader settings dialog"
     );
-    let order = tab_order(&mut window, 7);
+    let order = tab_order(&mut window, 5);
     let names: Vec<&str> = order.iter().map(|(_, name)| name.as_str()).collect();
     assert_eq!(
         names,
         [
-            "Log font Consolas",
-            "Log font Cascadia Mono",
-            "Log font Courier New",
+            "Log font",
             "Text size",
             "Line spacing",
             "Wrap long lines",
             "Close"
         ]
     );
-    assert_eq!(order[0].0, Role::RadioButton);
-    assert_eq!(order[3].0, Role::Slider);
-    assert_eq!(order[5].0, Role::CheckBox);
-    assert_eq!(order[6].0, Role::Button);
+    assert_eq!(order[0].0, Role::ComboBox);
+    assert_eq!(order[1].0, Role::Slider);
+    assert_eq!(order[3].0, Role::CheckBox);
+    assert_eq!(order[4].0, Role::Button);
 }
 
 #[test]
@@ -102,8 +100,17 @@ fn the_keyboard_changes_size_and_spacing_at_once() {
 fn choosing_a_font_asks_for_it_once() {
     let mut window = with_dialog();
     assert_eq!(window.main.take_font_choice(), None);
-    window.act(vec![key(Key::Tab)]);
-    assert_eq!(tree(&mut window).focus().1, "Log font Cascadia Mono");
+    // One control for the font: it has the keyboard, and Space opens its
+    // list, in which Tab goes from font to font.
+    assert_eq!(tree(&mut window).focus().1, "Log font");
+    window.act(vec![key(Key::Space)]);
+    for _ in 0..4 {
+        if tree(&mut window).focus().1 == "Cascadia Mono" {
+            break;
+        }
+        window.act(vec![key(Key::Tab)]);
+    }
+    assert_eq!(tree(&mut window).focus().1, "Cascadia Mono");
     window.act(vec![key(Key::Space)]);
     assert_eq!(
         window.main.take_font_choice(),

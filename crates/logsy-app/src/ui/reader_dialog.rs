@@ -1,11 +1,12 @@
 use std::ops::RangeInclusive;
 
-use eframe::egui::{Slider, Ui};
+use eframe::egui::{ComboBox, Slider, Ui};
 
 use super::dialog::{DialogFrame, show_framed};
 use super::focus_mark::{mark_focus, name_control};
+use super::form::{form, row};
 use super::{Palette, ReaderSettings, sizes};
-use crate::ui::check_marks::{check_box, radio};
+use crate::ui::check_marks::check_box;
 
 /// The name of the dialog, of its button and of its shortcut's action.
 pub(super) const READER_SETTINGS: &str = "Reader settings";
@@ -71,7 +72,8 @@ impl ReaderDialog {
     }
 }
 
-/// The choices, each applied at once to `reader`.
+/// The choices, each applied at once to `reader`, as a form: the font as a
+/// list, the sizes as sliders with their values, then wrapping.
 fn draw_choices(
     ui: &mut Ui,
     palette: &Palette,
@@ -80,39 +82,60 @@ fn draw_choices(
     takes_focus: bool,
 ) -> Chosen {
     let mut chosen = Chosen::default();
-    ui.label("Log font");
-    if fonts.installed.is_empty() {
-        ui.label(fonts.current);
-    }
-    for (index, &font) in fonts.installed.iter().enumerate() {
-        let radio = radio(ui, palette, font == fonts.current, font);
-        name_control(ui, palette, &radio, format!("Log font {font}"));
-        if takes_focus && index == 0 {
-            radio.request_focus();
+    let labels = [FONT, TEXT_SIZE, LINE_SPACING, LINES];
+    form(ui, "reader settings", &labels, |ui, shape| {
+        // One choice, one control: the list opens only when it is wanted.
+        row(ui, FONT, |ui| {
+            if fonts.installed.is_empty() {
+                ui.label(fonts.current);
+                return;
+            }
+            let combo = ComboBox::from_id_salt("log font")
+                .selected_text(fonts.current)
+                .width(shape.control)
+                .show_ui(ui, |ui| {
+                    for &font in &fonts.installed {
+                        let item = ui.selectable_label(font == fonts.current, font);
+                        if item.clicked() && font != fonts.current {
+                            chosen.font = Some(font);
+                        }
+                    }
+                });
+            name_control(ui, palette, &combo.response, "Log font".to_owned());
+            if takes_focus {
+                combo.response.request_focus();
+            }
+        });
+        ui.spacing_mut().slider_width = shape.slider(ui, WIDEST_VALUE);
+        let size_range = sizes::LOG_TEXT_MIN..=sizes::LOG_TEXT_MAX;
+        if let Some(size) = pixels(ui, palette, TEXT_SIZE, reader.font_size(), size_range) {
+            reader.set_font_size(size);
         }
-        if radio.clicked() && font != fonts.current {
-            chosen.font = Some(font);
+        let gap_range = sizes::LINE_GAP_MIN..=sizes::LINE_GAP_MAX;
+        if let Some(gap) = pixels(ui, palette, LINE_SPACING, reader.line_gap(), gap_range) {
+            reader.set_line_gap(gap);
         }
-    }
-    let size_range = sizes::LOG_TEXT_MIN..=sizes::LOG_TEXT_MAX;
-    if let Some(size) = pixels(ui, palette, "Text size", reader.font_size(), size_range) {
-        reader.set_font_size(size);
-    }
-    let gap_range = sizes::LINE_GAP_MIN..=sizes::LINE_GAP_MAX;
-    if let Some(gap) = pixels(ui, palette, "Line spacing", reader.line_gap(), gap_range) {
-        reader.set_line_gap(gap);
-    }
-    let mut wraps = reader.wraps();
-    let wrap = check_box(ui, palette, &mut wraps, "Wrap long lines");
-    name_control(ui, palette, &wrap, "Wrap long lines".to_owned());
-    if wrap.changed() {
-        reader.set_wraps(wraps);
-    }
+        row(ui, LINES, |ui| {
+            let mut wraps = reader.wraps();
+            let wrap = check_box(ui, palette, &mut wraps, "Wrap long lines");
+            name_control(ui, palette, &wrap, "Wrap long lines".to_owned());
+            if wrap.changed() {
+                reader.set_wraps(wraps);
+            }
+        });
+    });
     chosen
 }
 
-/// A slider for whole pixels, named `name`, with its value written beside
-/// it. The arrow keys move it by one. Returns the new value if it moved.
+const FONT: &str = "Font";
+const TEXT_SIZE: &str = "Text size";
+const LINE_SPACING: &str = "Line spacing";
+const LINES: &str = "Long lines";
+/// The widest value a slider writes after it.
+const WIDEST_VALUE: &str = "24 px";
+
+/// One row of sizes: its name, a slider for whole pixels and its value.
+/// The arrow keys move it by one. Returns the new value if it moved.
 fn pixels(
     ui: &mut Ui,
     palette: &Palette,
@@ -121,10 +144,10 @@ fn pixels(
     range: RangeInclusive<f32>,
 ) -> Option<f32> {
     let mut value = value;
-    // Without egui's own field for the value: one stop for Tab, not two.
-    let response = ui
-        .horizontal(|ui| {
-            ui.label(name);
+    let response = row(ui, name, |ui| {
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = sizes::GAP;
+            // Without egui's own field for the value: one stop for Tab.
             let slider = Slider::new(&mut value, range)
                 .step_by(1.0)
                 .show_value(false);
@@ -132,7 +155,8 @@ fn pixels(
             ui.label(format!("{value} px"));
             response
         })
-        .inner;
+        .inner
+    });
     name_control(ui, palette, &response, name.to_owned());
     response.changed().then_some(value)
 }

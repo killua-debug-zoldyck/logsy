@@ -91,10 +91,13 @@ pub(super) fn show_framed<R>(
         // footer stay.
         let header = ui.cursor().min.y - ui.min_rect().min.y;
         let room = ui.ctx().content_rect().height() - header - sizes::DIALOG_CHROME;
-        // The header and the body are one surface, no line and no room
-        // but the dialog's gap, so the little a dialog holds is not lost
-        // in its frame (owner, after phase 5).
-        let body_pad = Margin { top: 0, ..pad };
+        // The header and the body are one surface with no line, 12 apart,
+        // so that the little a dialog holds is not lost in its frame and
+        // the purpose reads with the title (owner, after phase 5).
+        let body_pad = Margin {
+            top: (sizes::DIALOG_PAD - sizes::DIALOG_GAP) as i8,
+            ..pad
+        };
         let mut asked = Frame::new()
             .inner_margin(body_pad)
             .show(ui, |ui| {
@@ -136,7 +139,10 @@ pub(super) fn show_titled<R>(
     let outer = Frame::popup(ui.style()).inner_margin(Margin::ZERO);
     show_modal(ui, palette, frame.title, frame.width, Some(outer), |ui| {
         let pad = draw_header(ui, palette, frame);
-        let body_pad = Margin { top: 0, ..pad };
+        let body_pad = Margin {
+            top: (sizes::DIALOG_PAD - sizes::DIALOG_GAP) as i8,
+            ..pad
+        };
         Frame::new().inner_margin(body_pad).show(ui, content).inner
     })
 }

@@ -82,34 +82,38 @@ impl GoToDialog {
         }
     }
 
+    /// Draws the kind of place and the field as one part: the kind names
+    /// the field, as a label would.
     fn draw_field(&mut self, ui: &mut Ui, palette: &Palette) -> Asked {
-        ui.horizontal(|ui| {
-            radio_value(ui, palette, &mut self.by_offset, false, "Line");
-            radio_value(ui, palette, &mut self.by_offset, true, "Byte offset");
-        });
-        let hint = if self.by_offset {
-            "Byte offset, from 0"
-        } else {
-            "Line number, from 1"
-        };
-        let field = TextEdit::singleline(&mut self.text)
-            .id(Id::unique("place to go to"))
-            .hint_text(hint)
-            .desired_width(f32::INFINITY);
-        let response = ui.add(field).accessible_name(hint);
-        follow_focus(ui, &response, palette);
-        if std::mem::take(&mut self.takes_focus) {
-            response.request_focus();
-        }
-        if self.is_looking {
-            ui.label("Looking for it.");
-        } else if let Some(reason) = &self.reason {
-            say_check(ui, reason);
-        }
-        Asked {
-            go: is_entered(ui, &response),
-            cancel: false,
-        }
+        super::form::part(ui, |ui| {
+            ui.horizontal(|ui| {
+                radio_value(ui, palette, &mut self.by_offset, false, "Line");
+                radio_value(ui, palette, &mut self.by_offset, true, "Byte offset");
+            });
+            let hint = if self.by_offset {
+                "Byte offset, from 0"
+            } else {
+                "Line number, from 1"
+            };
+            let field = TextEdit::singleline(&mut self.text)
+                .id(Id::unique("place to go to"))
+                .hint_text(hint)
+                .desired_width(f32::INFINITY);
+            let response = ui.add(field).accessible_name(hint);
+            follow_focus(ui, &response, palette);
+            if std::mem::take(&mut self.takes_focus) {
+                response.request_focus();
+            }
+            if self.is_looking {
+                ui.label("Looking for it.");
+            } else if let Some(reason) = &self.reason {
+                say_check(ui, reason);
+            }
+            Asked {
+                go: is_entered(ui, &response),
+                cancel: false,
+            }
+        })
     }
 
     /// Where to go, or why it is not a place.

@@ -6,6 +6,7 @@ use logsy_platform::{FileMask, WalkError, WalkOptions};
 use super::dialog::{DialogFrame, say_check, show_framed};
 use super::entered::is_entered;
 use super::focus_mark::{follow_focus, mark_focus};
+use super::form;
 use super::number_text::{grouped, whole_number};
 use super::{Palette, sizes};
 use crate::Session;
@@ -29,7 +30,18 @@ pub(super) struct FolderDialog {
     /// Why nothing was opened, under the field it is about.
     check: Option<Check>,
     takes_focus: bool,
+    /// Whether the fields for which files are shown. Most folders are opened
+    /// whole, so they wait behind one line that says what will be opened.
+    shows_files: bool,
+    /// Whether the first of them takes the keyboard in the next frame.
+    files_take_focus: bool,
 }
+
+const FOLDER: &str = "Folder";
+const WHICH_FILES: &str = "Which files";
+const FILES_TO_OPEN: &str = "Files to open";
+const LEAVE_OUT: &str = "Leave out";
+const MOST_FILES: &str = "Most files";
 
 /// A field of the dialog.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -67,6 +79,7 @@ impl FolderDialog {
         self.is_open = true;
         self.takes_focus = true;
         self.check = None;
+        self.shows_files = false;
         if self.limit.is_empty() {
             self.limit = session.folder_file_limit().to_string();
         }
@@ -117,65 +130,133 @@ impl FolderDialog {
         }
     }
 
+    /// Draws the fields as a form: the folder first, alone with whether
+    /// its subfolders count, and which files in one line until the user
+    /// asks to change them. A check about one of those shows them.
     fn draw_fields(&mut self, ui: &mut Ui, palette: &Palette, session: &Session) -> Asked {
         let mut entered = false;
-        let check = self.check.as_ref();
-        let mut field = |ui: &mut Ui, which: Field, name: &str, hint: &str, text: &mut String| {
-            ui.label(name);
-            let field = TextEdit::singleline(text)
-                .id(Id::unique(("folder dialog", which as u8)))
-                .hint_text(hint)
-                .desired_width(f32::INFINITY);
-            let response = ui.add(field).accessible_name(name);
-            follow_focus(ui, &response, palette);
-            entered |= is_entered(ui, &response);
-            if let Some(check) = check.filter(|check| check.field == which) {
-                say_check(ui, &check.text);
-            }
-            response
-        };
-        let path = field(ui, Field::Folder, "Folder", r"C:\logs", &mut self.folder);
-        field(
-            ui,
-            Field::Include,
-            "Files to open, such as *.log; *.txt",
-            "all files",
-            &mut self.include,
-        );
-        field(
-            ui,
-            Field::Exclude,
-            "Files and subfolders to leave out, such as *.gz; archive",
-            "none",
-            &mut self.exclude,
-        );
-        field(
-            ui,
-            Field::Limit,
-            "At most so many files",
-            "",
-            &mut self.limit,
-        );
-        if std::mem::take(&mut self.takes_focus) {
-            path.request_focus();
+        if self
+            .check
+            .as_ref()
+            .is_some_and(|check| check.field != Field::Folder)
+        {
+            self.shows_files = true;
         }
-        let subfolders = check_box(
-            ui,
-            palette,
-            &mut self.with_subfolders,
-            "Also files in subfolders",
-        );
-        follow_focus(ui, &subfolders, palette);
-        let (open, most) = (session.tabs().len(), session.tab_limit().get());
-        ui.weak(format!(
-            "{} of {} possible tabs are open.",
-            grouped(open as u64),
-            grouped(most as u64)
-        ));
+        let check = self.check.as_ref();
+        let labels = [FOLDER, WHICH_FILES, FILES_TO_OPEN, LEAVE_OUT, MOST_FILES];
+        let takes_focus = std::mem::take(&mut self.takes_focus);
+        let files_take_focus = std::mem::take(&mut self.files_take_focus);
+        let summary = self.summary();
+        let Self {
+            folder,
+            include,
+            exclude,
+            limit,
+            with_subfolders,
+            shows_files,
+            files_take_focus: asks_focus,
+            ..
+        } = self;
+        form::form(ui, "open folder", &labels, |ui, shape| {
+            let mut field = |ui: &mut Ui,
+                             which: Field,
+                             (label, name): (&str, &str),
+                             hint: &str,
+                             text: &mut String| {
+                form::row(ui, label, |ui| {
+                    let field = TextEdit::singleline(text)
+                        .id(Id::unique(("folder dialog", which as u8)))
+                        .hint_text(hint)
+                        .desired_width(shape.control);
+                    let response = ui.add(field).accessible_name(name);
+                    follow_focus(ui, &response, palette);
+                    entered |= is_entered(ui, &response);
+                    if let Some(check) = check.filter(|check| check.field == which) {
+                        say_check(ui, &check.text);
+                    }
+                    response
+                })
+            };
+            let path = field(ui, Field::Folder, (FOLDER, FOLDER), r"C:\logs", folder);
+            if takes_focus {
+                path.request_focus();
+            }
+            form::row(ui, "", |ui| {
+                let subfolders =
+                    check_box(ui, palette, with_subfolders, "Also files in subfolders");
+                follow_focus(ui, &subfolders, palette);
+            });
+            if !*shows_files {
+                form::row(ui, WHICH_FILES, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.label(summary);
+                        let change = ui.button("Change…");
+                        follow_focus(ui, &change, palette);
+                        if change.clicked() {
+                            *shows_files = true;
+                            *asks_focus = true;
+                        }
+                    });
+                });
+                return;
+            }
+            let first = field(
+                ui,
+                Field::Include,
+                (FILES_TO_OPEN, "Files to open, such as *.log; *.txt"),
+                "All files, or such as *.log; *.txt",
+                include,
+            );
+            if files_take_focus {
+                first.request_focus();
+            }
+            field(
+                ui,
+                Field::Exclude,
+                (
+                    LEAVE_OUT,
+                    "Files and subfolders to leave out, such as *.gz; archive",
+                ),
+                "Nothing, or such as *.gz; archive",
+                exclude,
+            );
+            field(
+                ui,
+                Field::Limit,
+                (MOST_FILES, "At most so many files"),
+                "",
+                limit,
+            );
+            let (open, most) = (session.tabs().len(), session.tab_limit().get());
+            form::row(ui, "", |ui| {
+                ui.weak(format!(
+                    "{} of {} possible tabs are open.",
+                    grouped(open as u64),
+                    grouped(most as u64)
+                ));
+            });
+        });
         Asked {
             opens: entered,
             cancels: false,
         }
+    }
+
+    /// Which files will be opened, in words, for while their fields wait.
+    fn summary(&self) -> String {
+        let include = self.include.trim();
+        let files = if include.is_empty() {
+            "All files".to_owned()
+        } else {
+            include.to_owned()
+        };
+        let limit = whole_number(&self.limit).map_or_else(|| self.limit.clone(), grouped);
+        let mut summary = format!("{files}, at most {limit}");
+        let exclude = self.exclude.trim();
+        if !exclude.is_empty() {
+            summary.push_str(&format!(", not {exclude}"));
+        }
+        summary
     }
 
     /// What was entered, or what is wrong with it.
@@ -241,6 +322,15 @@ mod tests {
             1_000,
         );
         assert_eq!(Some(chosen.options), expected.ok());
+    }
+
+    #[test]
+    fn the_summary_says_which_files_in_words() {
+        assert_eq!(dialog("", "", "1000").summary(), "All files, at most 1,000");
+        assert_eq!(
+            dialog(" *.log ", "*.gz", "5").summary(),
+            "*.log, at most 5, not *.gz"
+        );
     }
 
     #[test]

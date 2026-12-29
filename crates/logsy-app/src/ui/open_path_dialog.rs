@@ -55,7 +55,8 @@ impl OpenPathDialog {
             frame,
             |ui| {
                 ui.set_min_width(ui.available_width());
-                let entered = field.draw_field(ui, palette, take_focus);
+                // To the body's right edge, as every field of a dialog.
+                let entered = field.draw_field(ui, palette, take_focus, f32::INFINITY);
                 (entered, false)
             },
             |ui, asked| {

@@ -37,6 +37,7 @@ mod folder_dialog;
 #[cfg(test)]
 mod folder_progress_tests;
 mod fonts;
+mod form;
 mod frame_loop;
 mod frequency;
 mod go_to_dialog;

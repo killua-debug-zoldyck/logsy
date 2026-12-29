@@ -47,7 +47,7 @@ impl PathField {
         take_focus: bool,
         enabled: bool,
     ) -> Option<PathBuf> {
-        let entered = self.draw_field(ui, palette, take_focus);
+        let entered = self.draw_field(ui, palette, take_focus, sizes::PATH_FIELD);
         let button = add_primary(ui, palette, enabled, self.purpose.button);
         follow_focus(ui, &button, palette);
         if !enabled || !(entered || button.clicked()) {
@@ -56,13 +56,19 @@ impl PathField {
         self.take_path()
     }
 
-    /// Draws only the field, for a dialog whose button is in its footer.
-    /// Returns whether Enter was pressed in it.
-    pub(super) fn draw_field(&mut self, ui: &mut Ui, palette: &Palette, take_focus: bool) -> bool {
+    /// Draws only the field, `width` wide, for a dialog whose button is in
+    /// its footer. Returns whether Enter was pressed in it.
+    pub(super) fn draw_field(
+        &mut self,
+        ui: &mut Ui,
+        palette: &Palette,
+        take_focus: bool,
+        width: f32,
+    ) -> bool {
         let field = TextEdit::singleline(&mut self.text)
             .id(Id::unique(self.purpose.id))
             .hint_text(self.purpose.hint)
-            .desired_width(sizes::PATH_FIELD);
+            .desired_width(width);
         let response = ui.add(field);
         let response = response.accessible_name(self.purpose.name);
         // A field under a chart is in a scrolled area, which follows it.
