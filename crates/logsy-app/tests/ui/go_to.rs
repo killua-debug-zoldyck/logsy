@@ -231,9 +231,15 @@ fn the_body_follows_the_header_without_a_line() {
             .unwrap_or_else(|| panic!("no {name:?}"))
     };
     let purpose = at("Shows a line or a byte offset of the log.");
-    let line = at("Line");
+    // The field comes first; its hint is its text while it is empty.
+    let line = at("Line number, from 1");
     let gap = line.min.y - purpose.max.y;
     assert!(gap <= sizes::DIALOG_PAD + sizes::SPACE, "{gap}");
+    // What the number counts is under the field, a choice made less often.
+    assert!(
+        at("Line").min.y > line.max.y,
+        "the kinds are above the field"
+    );
     let lines_between = output.shapes.iter().filter(|clipped| match &clipped.shape {
         Shape::LineSegment { points, .. } => {
             let y = points[0].y;

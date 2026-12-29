@@ -82,14 +82,10 @@ impl GoToDialog {
         }
     }
 
-    /// Draws the kind of place and the field as one part: the kind names
-    /// the field, as a label would.
+    /// Draws the field first, which is what the dialog is for, then what
+    /// its number counts, then what is wrong: one part, 4 apart.
     fn draw_field(&mut self, ui: &mut Ui, palette: &Palette) -> Asked {
         super::form::part(ui, |ui| {
-            ui.horizontal(|ui| {
-                radio_value(ui, palette, &mut self.by_offset, false, "Line");
-                radio_value(ui, palette, &mut self.by_offset, true, "Byte offset");
-            });
             let hint = if self.by_offset {
                 "Byte offset, from 0"
             } else {
@@ -104,6 +100,10 @@ impl GoToDialog {
             if std::mem::take(&mut self.takes_focus) {
                 response.request_focus();
             }
+            ui.horizontal(|ui| {
+                radio_value(ui, palette, &mut self.by_offset, false, "Line");
+                radio_value(ui, palette, &mut self.by_offset, true, "Byte offset");
+            });
             if self.is_looking {
                 ui.label("Looking for it.");
             } else if let Some(reason) = &self.reason {
