@@ -6,12 +6,14 @@
 use std::path::PathBuf;
 
 use eframe::egui::accesskit::Live;
-use eframe::egui::{Button, ScrollArea, Ui};
+use eframe::egui::{Button, Ui};
 use logsy_search::MAX_QUERY_PATTERNS;
 
-use super::dialog::{DialogFrame, show_titled};
+use super::buttons::add_primary;
+use super::dialog::{DialogFrame, show_framed};
 use super::evidence_text::{pick_text, status_text};
 use super::focus_mark::{follow_focus, mark_focus};
+use super::form::{form, row as form_row};
 use super::path_field::{PathField, PathPurpose};
 use super::redaction_preview_view::{PreviewAsked, draw_preview};
 use super::redaction_rule_row::draw_redaction_rule;
@@ -21,6 +23,11 @@ use crate::{EvidenceChoice, EvidenceStage, RedactionDraft, RedactionStage, Workb
 
 /// The dialog's name, which screen readers say, and its heading.
 const NAME: &str = "Export evidence";
+
+/// The labels of the dialog's rows.
+const CONTENT: &str = "Content";
+const RULES: &str = "Rules";
+const FOLDER_LABEL: &str = "Folder";
 
 const RAW: &str = "Raw: exactly as logged, secrets included";
 const REDACTED: &str = "Redacted: every match of the rules replaced";
@@ -77,6 +84,10 @@ impl Default for EvidenceDialog {
 #[derive(Default)]
 struct Asked {
     export: Option<PathBuf>,
+    /// Export or Enter in the folder was pressed.
+    exports: bool,
+    /// Whether an export can be made now.
+    can_export: bool,
     preview: PreviewAsked,
     cancels: bool,
     closes: bool,
@@ -108,11 +119,37 @@ impl EvidenceDialog {
             purpose: "Writes the bookmarked lines and their notes to a folder, raw or redacted.",
             width: sizes::EVIDENCE_DIALOG,
         };
-        let modal = show_titled(ui, palette, frame, |ui| {
-            self.draw_content(ui, palette, workbench)
-        });
+        let exporting = workbench
+            .evidence_export()
+            .filter(|_| self.asked)
+            .is_some_and(|one| one.stage() == &EvidenceStage::Exporting);
+        let modal = show_framed(
+            ui,
+            palette,
+            frame,
+            |ui| self.draw_content(ui, palette, workbench),
+            |ui, asked| {
+                let export = add_primary(ui, palette, asked.can_export, FOLDER.button);
+                mark_focus(ui, &export, palette);
+                asked.exports |= export.clicked();
+                let text = if exporting {
+                    "Cancel the export"
+                } else {
+                    "Close"
+                };
+                let button = ui.add(Button::new(text));
+                mark_focus(ui, &button, palette);
+                if button.clicked() {
+                    asked.cancels = exporting;
+                    asked.closes = !exporting;
+                }
+            },
+        );
         let escaped = modal.should_close();
-        let asked = modal.inner;
+        let mut asked = modal.inner;
+        if asked.exports && asked.can_export {
+            asked.export = self.path.take_path();
+        }
         if asked.preview.revealed {
             self.reveals_preview = false;
         }
@@ -146,6 +183,8 @@ impl EvidenceDialog {
         }
     }
 
+    /// The choice first, which nothing is exported without, then the rules
+    /// of a redacted export, then the folder: a form of labelled rows.
     fn draw_content(&mut self, ui: &mut Ui, palette: &Palette, workbench: &Workbench) -> Asked {
         let mut asked = Asked::default();
         let pick = workbench.evidence_pick();
@@ -155,66 +194,54 @@ impl EvidenceDialog {
         let previewing = workbench
             .redaction_preview()
             .is_some_and(|one| one.stage() == &RedactionStage::Previewing);
-
-        // What a small window has no room for scrolls; the folder, what was
-        // done and the last button stay.
-        let room = ui.ctx().content_rect().max.y - ui.cursor().min.y - sizes::EVIDENCE_CHROME;
-        ScrollArea::vertical()
-            .id_salt("evidence choices")
-            .max_height(room.max(sizes::CONTROL_HEIGHT))
-            .min_scrolled_height(sizes::CONTROL_HEIGHT)
-            .show(ui, |ui| {
-                ui.label("What leaves Logsy:");
-                for (kind, text) in [(Kind::Raw, RAW), (Kind::Redacted, REDACTED)] {
-                    let option = radio(ui, palette, self.choice == Some(kind), text);
-                    follow_focus(ui, &option, palette);
-                    if option.clicked() {
-                        self.choice = Some(kind);
-                    }
-                }
-                if self.choice == Some(Kind::Redacted) {
-                    let can_preview = pick.records > 0 && !exporting && !previewing;
-                    asked.preview = self.draw_rules(ui, palette, workbench, can_preview);
-                }
-            });
-
         let can_export = match self.choice {
-            None => {
-                ui.label("Choose raw or redacted first.");
-                false
-            }
+            None => false,
             Some(Kind::Raw) => pick.records > 0,
-            Some(Kind::Redacted) => {
-                let previewed = workbench.is_redaction_previewed(&self.draft);
-                if !previewed {
-                    ui.label("Preview the redaction before exporting it.");
-                }
-                previewed
-            }
+            Some(Kind::Redacted) => workbench.is_redaction_previewed(&self.draft),
         };
-        let can_export = can_export && !exporting && !previewing;
+        asked.can_export = can_export && !exporting && !previewing;
         let take_focus = std::mem::take(&mut self.takes_focus);
-        ui.horizontal_wrapped(|ui| {
-            asked.export = self.path.draw(ui, palette, take_focus, can_export);
-        });
-        if let Some(status) = status {
-            let label = ui.label(status_text(status));
-            ui.ctx()
-                .accesskit_node_builder(label.id, |node| node.set_live(Live::Polite));
-        }
-        ui.horizontal(|ui| {
-            let button = if exporting {
-                Button::new("Cancel the export")
-            } else {
-                Button::new("Close")
-            };
-            let button = ui.add(button);
-            mark_focus(ui, &button, palette);
-            if button.clicked() {
-                asked.cancels = exporting;
-                asked.closes = !exporting;
-            }
-        });
+        ui.add_space(sizes::GROUP_GAP - ui.spacing().item_spacing.y);
+        form(
+            ui,
+            "evidence form",
+            &[CONTENT, RULES, FOLDER_LABEL],
+            |ui, shape| {
+                form_row(ui, CONTENT, |ui| {
+                    for (kind, text) in [(Kind::Raw, RAW), (Kind::Redacted, REDACTED)] {
+                        let option = radio(ui, palette, self.choice == Some(kind), text);
+                        follow_focus(ui, &option, palette);
+                        if option.clicked() {
+                            self.choice = Some(kind);
+                        }
+                    }
+                });
+                if self.choice == Some(Kind::Redacted) {
+                    form_row(ui, RULES, |ui| {
+                        let can_preview = pick.records > 0 && !exporting && !previewing;
+                        asked.preview = self.draw_rules(ui, palette, workbench, can_preview);
+                    });
+                }
+                form_row(ui, FOLDER_LABEL, |ui| {
+                    let entered = self.path.draw_field(ui, palette, take_focus, shape.control);
+                    asked.exports |= entered;
+                    match self.choice {
+                        None => {
+                            ui.weak("Choose raw or redacted first.");
+                        }
+                        Some(Kind::Redacted) if !workbench.is_redaction_previewed(&self.draft) => {
+                            ui.weak("Preview the redaction before exporting it.");
+                        }
+                        Some(_) => {}
+                    }
+                    if let Some(status) = status {
+                        let label = ui.label(status_text(status));
+                        ui.ctx()
+                            .accesskit_node_builder(label.id, |node| node.set_live(Live::Polite));
+                    }
+                });
+            },
+        );
         asked
     }
 
@@ -227,7 +254,7 @@ impl EvidenceDialog {
         workbench: &Workbench,
         can_preview: bool,
     ) -> PreviewAsked {
-        ui.label("Rules, on each line of a record. A secret split over two lines is not found.");
+        ui.weak("On each line of a record; a secret split over two lines is not found.");
         let focus = self.rule_focus.take();
         let mut removed = None;
         let mut entered = false;

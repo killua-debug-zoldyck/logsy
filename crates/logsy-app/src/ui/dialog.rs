@@ -127,26 +127,6 @@ pub(super) fn show_framed<R>(
     })
 }
 
-/// A dialog with the header of the shared frame, then `content` as it lays
-/// itself out, for dialogs whose buttons belong among their fields (Export
-/// evidence).
-pub(super) fn show_titled<R>(
-    ui: &Ui,
-    palette: &Palette,
-    frame: DialogFrame<'_>,
-    content: impl FnOnce(&mut Ui) -> R,
-) -> ModalResponse<R> {
-    let outer = Frame::popup(ui.style()).inner_margin(Margin::ZERO);
-    show_modal(ui, palette, frame.title, frame.width, Some(outer), |ui| {
-        let pad = draw_header(ui, palette, frame);
-        let body_pad = Margin {
-            top: (sizes::DIALOG_PAD - sizes::DIALOG_GAP) as i8,
-            ..pad
-        };
-        Frame::new().inner_margin(body_pad).show(ui, content).inner
-    })
-}
-
 /// The header of the shared frame and the line under it: the title, the
 /// cross that closes the dialog as Escape does, and what it does. Returns
 /// the room inside each part.

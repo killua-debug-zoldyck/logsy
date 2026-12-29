@@ -50,7 +50,13 @@ pub(super) fn row<R>(ui: &mut Ui, label: &str, add: impl FnOnce(&mut Ui) -> R) -
     if label.is_empty() {
         ui.allocate_exact_size(vec2(0.0, 0.0), Sense::hover());
     } else {
-        ui.label(label);
+        // At the top, beside the first control of its row, not in the
+        // middle of a row of several.
+        ui.vertical(|ui| {
+            let text = ui.text_style_height(&TextStyle::Body);
+            ui.add_space(((sizes::CONTROL_HEIGHT - text) / 2.0).max(0.0));
+            ui.label(label);
+        });
     }
     let added = ui
         .vertical(|ui| {

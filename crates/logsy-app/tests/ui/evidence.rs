@@ -43,7 +43,7 @@ fn with_dialog() -> Window {
 }
 
 fn is_open(window: &mut Window) -> bool {
-    window.text().contains("What leaves Logsy")
+    window.text().contains("Raw: exactly as logged")
 }
 
 fn says(window: &mut Window, expected: &str) {
@@ -267,4 +267,40 @@ fn the_log_behind_the_dialog_never_takes_the_keyboard() {
         .view()
         .map(|view| view.rows.top());
     assert_eq!(now, scrolled, "End scrolled the log behind the dialog");
+}
+
+#[test]
+fn the_choice_comes_first_and_export_is_in_the_footer() {
+    let mut window = spoken(with_dialog());
+    let tree = tree(&mut window);
+    let bounds = |wanted: &str| {
+        let node = tree.all(Role::Button).into_iter();
+        let node = node
+            .into_iter()
+            .find(|node| crate::accessible::name(node) == wanted);
+        node.and_then(|node| node.bounds())
+            .unwrap_or_else(|| panic!("no {wanted}"))
+    };
+    let export = bounds("Export");
+    let close = bounds("Close");
+    let cross = bounds("Close Export evidence");
+    assert!(
+        (export.y0 - close.y0).abs() <= 1.0,
+        "Export is not beside Close"
+    );
+    assert!(
+        (close.x1 - cross.x1).abs() <= 1.0,
+        "the buttons are not at the right"
+    );
+    let drawn = crate::support::texts(&window.settle());
+    let top = |text: &str| {
+        let found = drawn.iter().find(|(_, one)| one == text);
+        found
+            .map(|(rect, _)| rect.min.y)
+            .unwrap_or_else(|| panic!("no {text:?}"))
+    };
+    assert!(
+        top("Content") < top("Folder"),
+        "the folder comes before the choice"
+    );
 }

@@ -88,9 +88,6 @@ pub const FOLDER_DIALOG: f32 = 460.0;
 /// Width of the dialog that exports evidence: room for a path field and its
 /// button.
 pub const EVIDENCE_DIALOG: f32 = 460.0;
-/// Height under the scrolled part of that dialog: the folder, what was done
-/// and the last button, with the dialog's frame.
-pub const EVIDENCE_CHROME: f32 = 110.0;
 /// Width of a field of a redaction rule.
 pub const REDACTION_FIELD: f32 = 160.0;
 /// Most height of the list of spans that a preview shows.
