@@ -26,29 +26,29 @@
 10000 press
 10050 release
 10800 picture {work}\out\b5-export.bmp
-11000 move 418 388
+11000 move 487 383
 11100 press
 11150 release
 11800 picture {work}\out\b6-redacted.bmp
-11900 move 668 328
+11900 move 745 309
 11950 press
 12000 release
 12200 text order \d+
-12400 move 759 328
+12400 move 487 338
 12450 press
 12500 release
-12700 move 474 415
+12700 move 547 396
 12750 press
 12800 release
-13000 move 440 474
+13000 move 510 455
 13050 press
 13100 release
 14000 picture {work}\out\b7-preview.bmp
-14100 move 590 545
+14100 move 668 547
 14150 press
 14200 release
 14400 text {work}\out\evidence
-14600 move 800 545
+14600 move 776 609
 14650 press
 14700 release
 15400 picture {work}\out\b8-exported.bmp

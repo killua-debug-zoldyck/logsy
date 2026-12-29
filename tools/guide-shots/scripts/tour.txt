@@ -1,0 +1,49 @@
+300 size 1280 760
+2200 move 50 112
+2250 press
+2300 release
+3100 move 1000 212
+3150 press
+3200 release
+3700 move 873 553
+3750 press
+3800 release
+4800 move 50 190
+4850 press
+4900 release
+5700 move 1000 212
+5750 press
+5800 release
+6300 move 873 553
+6350 press
+6400 release
+7400 move 50 268
+7450 press
+7500 release
+8300 move 1000 212
+8350 press
+8400 release
+8900 move 873 553
+8950 press
+9000 release
+10000 key G ctrl
+10400 text 265
+10700 key Enter
+11500 move 516 51
+11600 press
+11650 release
+12300 text SocketTimeoutException
+12700 move 768 384
+12800 press
+12850 release
+13300 move 756 416
+13400 press
+13450 release
+14300 move 921 480
+14400 press
+14450 release
+15500 key F ctrl
+15800 text gateway timeout
+16300 key Enter
+18500 picture {work}\out\tour.bmp
+18800 close

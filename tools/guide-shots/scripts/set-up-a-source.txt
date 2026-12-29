@@ -4,11 +4,11 @@
 2800 press
 2850 release
 3800 picture {work}\out\u2-drawer.bmp
-4000 move 1020 393
+4000 move 1000 212
 4050 press
 4100 release
 4700 picture {work}\out\u3-chosen.bmp
-4900 move 873 622
+4900 move 873 553
 4950 press
 5000 release
 6000 picture {work}\out\u4-applied.bmp

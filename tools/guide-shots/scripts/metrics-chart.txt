@@ -2,51 +2,51 @@
 2200 move 50 112
 2250 press
 2300 release
-3100 move 1020 393
+3100 move 1000 212
 3150 press
 3200 release
-3700 move 873 622
+3700 move 873 553
 3750 press
 3800 release
 4800 key L ctrl
 6000 picture {work}\out\m1-form.bmp
-6200 move 365 113
+6200 move 360 146
 6250 press
 6300 release
 6500 text response_ms
-6800 move 506 113
+6800 move 504 145
 6850 press
 6900 release
 7500 picture {work}\out\m2-kinds.bmp
-7600 move 515 174
+7600 move 512 206
 7650 press
 7700 release
 8300 picture {work}\out\m3-capture.bmp
-8400 move 730 113
+8400 move 732 146
 8450 press
 8500 release
 8700 text took=(?<ms>\d+)ms
-9000 move 928 113
+9000 move 933 147
 9050 press
 9100 release
 9300 text ms
-9600 move 1035 113
+9600 move 1033 145
 9650 press
 9700 release
 10300 picture {work}\out\m4-types.bmp
-10400 move 1010 174
+10400 move 1019 206
 10450 press
 10500 release
-10800 move 1145 113
+10800 move 1134 146
 10850 press
 10900 release
 11100 text ms
 11500 picture {work}\out\m5-filled.bmp
-11700 move 600 199
+11700 move 251 282
 11750 press
 11800 release
 13500 picture {work}\out\m6-chart.bmp
-13700 move 711 596
+13700 move 755 596
 13750 press
 13800 release
 14800 picture {work}\out\m7-p95.bmp
