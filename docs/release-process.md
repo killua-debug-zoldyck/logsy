@@ -2,7 +2,7 @@
 
 How a Logsy release is versioned, built, checked, signed and withdrawn. The packages themselves are described in [CONTRIBUTING.md](../CONTRIBUTING.md#packaging).
 
-**Status:** [v0.1.0](https://github.com/killua-debug-zoldyck/logsy/releases/tag/v0.1.0), the first release, was built by the release workflow from its tag and published on 2026-12-27, unsigned.
+**Status:** the latest release is [v0.2.0](https://github.com/killua-debug-zoldyck/logsy/releases/tag/v0.2.0), built by the release workflow from its tag and published on 2026-12-29, unsigned. The first, [v0.1.0](https://github.com/killua-debug-zoldyck/logsy/releases/tag/v0.1.0), was published on 2026-12-27.
 
 ## Versioning
 
