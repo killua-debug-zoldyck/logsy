@@ -235,3 +235,22 @@ fn a_file_that_grows_in_a_hidden_tab_is_up_to_date_when_it_is_shown() {
     wait_for(&mut window, "unseen");
     assert_eq!(last(&mut window).map(|row| row.0), Some(501));
 }
+
+/// Follow is as wide whether it follows or not, so the row does not move
+/// under the pointer (UI polish P12).
+#[test]
+fn follow_keeps_its_width_so_the_row_does_not_move() {
+    let mut window = live(&lines(500));
+    let highlights = |window: &mut Window| {
+        crate::support::texts(&window.settle())
+            .into_iter()
+            .find(|(_, text)| text == "Highlights")
+            .expect("Highlights")
+            .0
+    };
+    assert!(window.text().contains("Following"));
+    let following = highlights(&mut window);
+    window.act(wheel(1.0, Modifiers::NONE));
+    assert!(!window.text().contains("Following"));
+    assert_eq!(highlights(&mut window), following);
+}

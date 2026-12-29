@@ -45,19 +45,29 @@ fn the_welcome_says_what_to_try_next() {
         "Ctrl+F2",
         "Ctrl+T",
         "Ctrl+E",
-        "how each file is read",
         "Keyboard shortcuts",
     ] {
         says(&mut window, expected);
     }
+    // How files are set up is said in the setup drawer, where it applies
+    // (UI polish P9), not before any file is open.
+    assert!(!window.text().contains("how each file is read"));
+}
+
+/// The wordmark and the tagline head the welcome screen (owner decision D8).
+#[test]
+fn the_welcome_shows_the_wordmark_and_the_tagline() {
+    let mut window = Window::new();
+    says(&mut window, "logsy.");
+    says(&mut window, "Less noise. More signal.");
 }
 
 #[test]
 fn each_way_in_runs_its_command() {
     for (button, shows) in [
         ("Open file…", "Open a file or folder"),
-        ("Open folder…", "Files to open"),
-        ("Open workspace…", "Workspace path"),
+        ("Open folder…", "Which files"),
+        ("Open workspace…", "Opens the files of a saved workspace"),
         ("Keyboard shortcuts", "Close Logsy"),
     ] {
         let mut window = Window::new();
@@ -147,4 +157,52 @@ fn in_the_smallest_window_tab_brings_each_welcome_control_into_view() {
             .any(|(role, name)| *role == control.0 && name == control.1);
         assert!(found, "{control:?} is not in {reached:?}");
     }
+}
+
+#[test]
+fn every_key_is_seen_at_once_in_two_columns_of_menus() {
+    let mut window = Window::new();
+    window.size = vec2(1440.0, 900.0);
+    click_on(&mut window, "Keyboard shortcuts", 0);
+    let output = window.settle();
+    let drawn = texts(&output);
+    let place = |text: &str| {
+        // The last one drawn: the dialog is over the menu bar's titles.
+        let found = drawn.iter().rfind(|(_, one)| one == text);
+        found
+            .map(|(rect, _)| *rect)
+            .unwrap_or_else(|| panic!("no {text:?}"))
+    };
+    let (file, search) = (place("File"), place("Search"));
+    let help = place("Open the user guide");
+    let last = place("Ctrl+Comma");
+    // Search heads the second column, beside File.
+    assert!(search.min.x > file.max.x + 200.0, "{file:?} {search:?}");
+    assert!(
+        (search.min.y - file.min.y).abs() < 2.0,
+        "{file:?} {search:?}"
+    );
+    let close = place("Close");
+    for seen in [help, last] {
+        assert!(seen.max.y < close.min.y, "{seen:?} is under the buttons");
+    }
+}
+
+#[test]
+fn open_file_asks_for_the_path_in_a_labelled_row() {
+    let mut window = Window::new();
+    click_on(&mut window, "Open file…", 0);
+    let drawn = texts(&window.settle());
+    let place = |text: &str| {
+        let found = drawn.iter().rfind(|(_, one)| one == text);
+        found
+            .map(|(rect, _)| *rect)
+            .unwrap_or_else(|| panic!("no {text:?}: {drawn:?}"))
+    };
+    let (label, field) = (place("Path"), place("Path of a file or folder"));
+    assert!(label.max.x < field.min.x, "{label:?} {field:?}");
+    assert!(
+        (label.center().y - field.center().y).abs() < 3.0,
+        "{label:?} {field:?}"
+    );
 }

@@ -34,6 +34,7 @@ mod log_window;
 mod menus;
 mod metrics;
 mod moment;
+mod pickers;
 mod preview;
 mod preview_room;
 mod profile_editor;

@@ -1,9 +1,14 @@
 use eframe::egui::{Key, Label, TextEdit, Ui};
 
 use super::{Action, Palette, sizes};
+use crate::ui::buttons::add_primary;
 use crate::ui::dialog::{DialogFrame, show_framed};
 use crate::ui::focus_mark::mark_focus;
+use crate::ui::form::{form, row as form_row};
+use crate::ui::path_field::browse_button;
+use crate::ui::picker::{self, PickFor};
 use crate::{DisplayText, Workbench};
+use logsy_platform::{PickKind, PickRequest};
 
 #[derive(Default)]
 pub(super) struct WorkspaceBar {
@@ -86,7 +91,7 @@ impl WorkspaceBar {
     /// Whether the row of tabs has to be shown for the workspace, even with
     /// no tab open.
     pub(super) fn has_row(&self, workbench: &Workbench) -> bool {
-        self.field.is_some() || workbench.current_workspace().is_some() || is_busy(workbench)
+        workbench.current_workspace().is_some() || is_busy(workbench)
     }
 
     /// Does what the workspace commands of the menu or their keys ask. None
@@ -159,49 +164,139 @@ impl WorkspaceBar {
         }
     }
 
-    pub(super) fn draw_path(&mut self, ui: &mut Ui, palette: &Palette, workbench: &mut Workbench) {
+    /// Draws the dialog that asks for the workspace file to save to or to
+    /// open, while one of them is asked for.
+    pub(super) fn draw_path(&mut self, ui: &Ui, palette: &Palette, workbench: &mut Workbench) {
         let Some(action) = self.field else { return };
-        ui.horizontal_wrapped(|ui| {
-            let new = action == Action::SaveAs;
-            let name = if new {
-                "New workspace path"
+        let new = action == Action::SaveAs;
+        let pick_for = if new {
+            PickFor::SaveWorkspace
+        } else {
+            PickFor::OpenWorkspace
+        };
+        // A file chosen in the picker is saved to or opened at once.
+        let mut picked = None;
+        let mut browse_focus = false;
+        match picker::answer(ui, pick_for) {
+            Some(Some(path)) => picked = Some(path),
+            Some(None) => browse_focus = true,
+            None => {}
+        }
+        let (title, purpose, name, button) = if new {
+            (
+                "Save as new workspace",
+                "Keeps the open files, their bookmarks and notes in one file, to open later.",
+                "New workspace path",
+                "Save",
+            )
+        } else {
+            (
+                "Open workspace",
+                "Opens the files of a saved workspace, with their bookmarks and notes.",
+                "Workspace path",
+                "Open",
+            )
+        };
+        let frame = DialogFrame {
+            title,
+            purpose,
+            width: sizes::FOLDER_DIALOG,
+        };
+        let path = &mut self.path;
+        let takes_focus = std::mem::take(&mut self.focus);
+        let modal = show_framed(
+            ui,
+            palette,
+            frame,
+            |ui| {
+                form(ui, "workspace path", &[FILE], |ui, shape| {
+                    form_row(ui, FILE, |ui| {
+                        let width = shape.control - sizes::BROWSE_BUTTON - sizes::GAP;
+                        let row = ui.horizontal(|ui| {
+                            let field = TextEdit::singleline(&mut *path)
+                                .hint_text("Such as C:\\cases\\payments.logsy")
+                                .desired_width(width);
+                            let field = ui.add(field).accessible_name(name);
+                            let browse = browse_button(ui, palette, BROWSE_NAME[usize::from(new)]);
+                            if browse_focus {
+                                browse.request_focus();
+                            }
+                            if browse.clicked() {
+                                let typed = path.trim().trim_matches('"');
+                                let kind = if new {
+                                    PickKind::NewFile {
+                                        kind_name: "Logsy workspace".to_owned(),
+                                        extension: "logsy".to_owned(),
+                                    }
+                                } else {
+                                    PickKind::File
+                                };
+                                let request = PickRequest {
+                                    kind,
+                                    title: title.to_owned(),
+                                    start: (!typed.is_empty()).then(|| typed.into()),
+                                };
+                                picker::ask(ui, pick_for, request);
+                            }
+                            field
+                        });
+                        let field = row.inner;
+                        if takes_focus {
+                            field.request_focus();
+                        }
+                        mark_focus(ui, &field, palette);
+                        let entered =
+                            field.lost_focus() && ui.input(|input| input.key_pressed(Key::Enter));
+                        (entered, false, field)
+                    })
+                })
+            },
+            |ui, asked| {
+                let submit = add_primary(ui, palette, true, button);
+                mark_focus(ui, &submit, palette);
+                asked.0 |= submit.clicked();
+                let cancel = ui.button("Cancel");
+                mark_focus(ui, &cancel, palette);
+                asked.1 = cancel.clicked();
+            },
+        );
+        let closes = modal.should_close();
+        let (asks, cancels, field) = modal.inner;
+        if let Some(path) = picked {
+            if new {
+                workbench.save_workspace_as(path);
             } else {
-                "Workspace path"
-            };
-            ui.label(name);
-            let field = ui
-                .add(TextEdit::singleline(&mut self.path).desired_width(sizes::PATH_FIELD))
-                .accessible_name(name);
-            if std::mem::take(&mut self.focus) {
+                workbench.open_workspace(path);
+            }
+            self.field = None;
+        } else if cancels || closes {
+            self.field = None;
+        } else if asks {
+            let path = self.path.trim().trim_matches('"');
+            if path.is_empty() {
                 field.request_focus();
+                return;
             }
-            mark_focus(ui, &field, palette);
-            let entered = field.lost_focus() && ui.input(|input| input.key_pressed(Key::Enter));
-            let submit = ui.button(if new { "Create" } else { "Review paths" });
-            mark_focus(ui, &submit, palette);
-            let cancel = ui.button("Cancel");
-            mark_focus(ui, &cancel, palette);
-            if cancel.clicked() || ui.input(|i| i.key_pressed(Key::Escape)) {
-                self.field = None;
-            } else if entered || submit.clicked() {
-                let path = self.path.trim().trim_matches('"');
-                if path.is_empty() {
-                    field.request_focus();
-                    return;
-                }
-                if new {
-                    workbench.save_workspace_as(path.into())
-                } else {
-                    workbench.open_workspace(path.into())
-                }
-                self.field = None;
+            if new {
+                workbench.save_workspace_as(path.into());
+            } else {
+                workbench.open_workspace(path.into());
             }
-            if self.field.is_none() {
-                ui.ctx().request_repaint();
-            }
-        });
+            self.field = None;
+        }
+        if self.field.is_none() {
+            ui.ctx().request_repaint();
+        }
     }
 }
+
+/// The label of the field for the workspace file.
+const FILE: &str = "File";
+/// What Browse… picks, for screen readers: a workspace to open, a new one.
+const BROWSE_NAME: [&str; 2] = [
+    "Browse for a workspace to open",
+    "Browse for a new workspace file",
+];
 
 /// What the user chose when closing with unsaved notes.
 enum Guard {

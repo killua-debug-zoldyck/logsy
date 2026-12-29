@@ -45,6 +45,8 @@ impl Palette {
                 positive: background,
             },
             control_edge: Some(text),
+            // A contrast theme has only its own colours (ADR 0023).
+            shadow: None,
             // Markers and line patterns tell the series apart (DESIGN.md).
             series: [text; 6],
         }

@@ -3,7 +3,10 @@
 //! try next. It looks at no file: the recent paths are only shown, and they
 //! are checked only when the list of recent files is opened.
 
-use eframe::egui::{Button, Rect, RichText, ScrollArea, Ui, UiBuilder, pos2, vec2};
+use eframe::egui::text::{LayoutJob, TextFormat};
+use eframe::egui::{
+    Button, FontId, Rect, RichText, ScrollArea, TextStyle, Ui, UiBuilder, pos2, vec2,
+};
 
 use super::{MainView, sizes};
 use crate::command::Action;
@@ -72,6 +75,10 @@ impl MainView {
     fn draw_guide(&self, ui: &mut Ui) -> Option<Action> {
         let palette = &self.palette;
         let mut asked = None;
+        // A little room above, so the column does not hang from the menu.
+        ui.add_space((ui.available_height() * 0.1).min(sizes::WELCOME_TOP));
+        self.draw_wordmark(ui);
+        ui.add_space(3.0 * sizes::SPACE);
         ui.heading("Open a log");
         ui.label(
             RichText::new("Logsy only reads the files you open; it never changes them.")
@@ -94,12 +101,15 @@ impl MainView {
                 if let Some(keys) = command.keys.shortcut() {
                     ui.label(ui.ctx().format_shortcut(&keys));
                 }
-                ui.label(RichText::new(command.does).color(palette.secondary_text));
+                // Not what only repeats the button (UI polish P8).
+                if !repeats(command.does, command.label) {
+                    ui.label(RichText::new(command.does).color(palette.secondary_text));
+                }
             });
         }
         ui.label("Drop files or folders anywhere in this window: each file opens in its own tab.");
         ui.add_space(2.0 * sizes::SPACE);
-        ui.label(RichText::new("Next").strong());
+        ui.label(RichText::new("Next").heading());
         for action in NEXT {
             let Some(command) = command_of(action) else {
                 continue;
@@ -112,13 +122,6 @@ impl MainView {
                 ui.label(RichText::new(command.does).color(palette.secondary_text));
             });
         }
-        ui.label(
-            RichText::new(
-                "Charts and the timeline need the time of each line. The sources sidebar \
-                 beside a log says how each file is read; choose a file there to set it up.",
-            )
-            .color(palette.secondary_text),
-        );
         ui.add_space(sizes::SPACE);
         let keys = ui.button("Keyboard shortcuts");
         follow_focus(ui, &keys, palette);
@@ -126,5 +129,46 @@ impl MainView {
             asked = Some(Action::KeyboardShortcuts);
         }
         asked
+    }
+
+    /// The `logsy.` wordmark, its full stop in the accent (DESIGN.md "Brand
+    /// identity"), in the heading face, and the tagline.
+    fn draw_wordmark(&self, ui: &mut Ui) {
+        let palette = &self.palette;
+        let family = ui.style().text_styles[&TextStyle::Heading].family.clone();
+        let font = FontId::new(sizes::WORDMARK, family);
+        let mut job = LayoutJob::default();
+        job.append(
+            "logsy",
+            0.0,
+            TextFormat::simple(font.clone(), palette.primary_text),
+        );
+        job.append(".", 0.0, TextFormat::simple(font, palette.accent));
+        let mark = ui.label(job);
+        ui.ctx()
+            .accesskit_node_builder(mark.id, |node| node.set_label("Logsy"));
+        ui.label(RichText::new("Less noise. More signal.").color(palette.secondary_text));
+    }
+}
+
+/// Whether a command's description only says what its label does: "Open
+/// workspace" for "Open workspace…".
+fn repeats(does: &str, label: &str) -> bool {
+    does.trim_end_matches('…')
+        .eq_ignore_ascii_case(label.trim_end_matches('…'))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::repeats;
+
+    #[test]
+    fn a_description_that_only_names_the_command_repeats_it() {
+        assert!(repeats("Open workspace", "Open workspace…"));
+        assert!(!repeats("Open a file or folder by its path", "Open file…"));
+        assert!(!repeats(
+            "Open the files of a folder, with masks",
+            "Open folder…"
+        ));
     }
 }

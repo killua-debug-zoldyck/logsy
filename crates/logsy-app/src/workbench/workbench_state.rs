@@ -50,6 +50,8 @@ pub struct WorkbenchConfig {
     pub search: SearchLimits,
     /// Bounds of a timeline.
     pub timeline: TimelineConfig,
+    /// The most buckets of the Events chart.
+    pub events_buckets: crate::EventsBuckets,
 }
 
 /// What the window shows: the open sources and tabs, kept up to date, and for

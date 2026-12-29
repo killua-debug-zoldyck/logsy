@@ -188,25 +188,35 @@ fn every_dialog_has_its_title_its_purpose_and_its_buttons_at_the_bottom_right() 
     }
 }
 
-/// The text drawn first below `field`'s label, above the next label.
+/// The text drawn first below the field that `label` names: the field is
+/// beside its label, and what is said about it is under it, in the column
+/// of the fields.
 fn under(window: &mut Window, label: &str) -> Option<String> {
     let drawn = texts(&window.settle());
     let label = drawn
         .iter()
         .find(|(_, text)| text == label)
         .map(|(rect, _)| *rect)?;
-    // In the dialog's column, not behind it; egui draws an empty text in a
-    // field too.
-    let column = label.min.x - 0.5..=label.min.x + 20.0;
+    // Its hint or what was typed, on the label's row; egui draws an empty
+    // text in a field too.
+    let field = drawn
+        .iter()
+        .filter(|(rect, _)| {
+            rect.min.x > label.max.x && (rect.center().y - label.center().y).abs() < 12.0
+        })
+        .filter(|(_, text)| !text.is_empty())
+        .map(|(rect, _)| *rect)
+        .min_by(|a, b| a.min.x.total_cmp(&b.min.x))?;
+    // The hint is inside the field's margin; what is said starts at its edge.
+    let column = field.min.x - 2.0 * logsy_app::ui::sizes::SPACE..=field.min.x + 20.0;
     let mut below: Vec<_> = drawn
         .iter()
         .filter(|(rect, text)| {
-            rect.min.y > label.max.y && column.contains(&rect.min.x) && !text.is_empty()
+            rect.min.y > field.max.y && column.contains(&rect.min.x) && !text.is_empty()
         })
         .collect();
     below.sort_by(|a, b| a.0.min.y.total_cmp(&b.0.min.y));
-    // The field itself comes first: its hint or what was typed.
-    below.get(1).map(|(_, text)| text.clone())
+    below.first().map(|(_, text)| text.clone())
 }
 
 #[test]
@@ -221,11 +231,16 @@ fn a_check_is_said_under_the_field_it_is_about() {
     // fields below it.
     let folder = window.folder.0.display().to_string();
     window.act(vec![Event::Text(folder)]);
-    for _ in 0..3 {
-        window.act(vec![key(Key::Tab)]);
-    }
+    // Past Browse… and the check box, Change… shows the fields of which
+    // files; the most files are the third of them.
+    window.act(vec![key(Key::Tab)]);
+    window.act(vec![key(Key::Tab)]);
+    window.act(vec![key(Key::Tab)]);
+    window.act(vec![key(Key::Space)]);
+    window.act(vec![key(Key::Tab)]);
+    window.act(vec![key(Key::Tab)]);
     window.act(vec![key_with(Key::A, CTRL), Event::Text("many".to_owned())]);
-    let limit = "At most so many files";
+    let limit = "Most files";
     click_on(&mut window, "Open files", 0);
     assert_eq!(
         under(&mut window, limit).as_deref(),

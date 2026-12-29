@@ -2,7 +2,7 @@ use eframe::egui::{Event, Key, Modifiers};
 
 use crate::log_window::{Window, key, key_with};
 use crate::support::must;
-use crate::tabs::{click_on, use_menu};
+use crate::tabs::{click_on, place, use_menu};
 
 #[test]
 fn workspace_menu_keys_and_confirmation() {
@@ -22,7 +22,7 @@ fn workspace_menu_keys_and_confirmation() {
     w.act(vec![key_with(Key::ArrowDown, ctrl)]);
     w.act(vec![key_with(Key::F2, ctrl)]);
     w.act(vec![key_with(Key::S, shift)]);
-    assert!(w.text().contains("New workspace path"));
+    assert!(w.text().contains("Keeps the open files"));
     w.act(vec![
         Event::Text(path.display().to_string()),
         key(Key::Enter),
@@ -53,6 +53,21 @@ fn workspace_menu_keys_and_confirmation() {
     let old = w.main.workbench().session().active();
     click_on(&mut w, "Cancel", 0);
     assert_eq!(w.main.workbench().session().active(), old);
+}
+
+#[test]
+fn the_workspace_file_is_asked_for_in_a_dialog_that_moves_nothing() {
+    let mut w = Window::showing(b"one\ntwo\n");
+    let before = place(&mut w, "two", 0);
+    w.act(vec![key_with(
+        Key::S,
+        Modifiers::CTRL.plus(Modifiers::SHIFT),
+    )]);
+    let shown = w.text();
+    assert!(shown.contains("Save as new workspace"), "{shown}");
+    assert_eq!(place(&mut w, "two", 0), before, "the log moved");
+    w.act(vec![key(Key::Escape)]);
+    assert!(!w.text().contains("Keeps the open files"));
 }
 
 fn wait(w: &mut Window) {

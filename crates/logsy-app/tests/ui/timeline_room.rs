@@ -7,7 +7,7 @@ use logsy_parser::BuiltinProfile;
 
 use crate::log_window::{Window, key, key_with};
 use crate::timeline_support::{
-    built, choice, choose, click, says, show_timeline, text_log, timeline_rows,
+    built, choice, choose, click, says, show_filters, show_timeline, text_log, timeline_rows,
 };
 
 const SOURCES: usize = 37;
@@ -99,7 +99,7 @@ pub fn walk_to(window: &mut Window, press: Event, name: &str, seen_of: impl Fn(&
 
 fn assert_filters_are_seen(window: &Window, output: &FullOutput) {
     let shown = seen(window, output);
-    for name in ["Severities:", "Apply filters"] {
+    for name in ["Change…", "Apply filters"] {
         assert!(shown.iter().any(|text| text == name), "{name}: {shown:?}");
     }
 }
@@ -130,7 +130,9 @@ fn many_sources_in_the_filters_leave_the_list_its_room() {
     let mut window = many(SOURCES);
     // Narrow, so that the boxes of the sources take many rows.
     window.size = vec2(480.0, 700.0);
-    let output = show_timeline(&mut window);
+    show_timeline(&mut window);
+    show_filters(&mut window);
+    let output = window.settle();
     assert!(
         timeline_rows(&output).len() >= 15,
         "{:?}",
@@ -138,7 +140,7 @@ fn many_sources_in_the_filters_leave_the_list_its_room() {
     );
     // The sources do not push the rest of the filters away.
     let shown = seen(&window, &output);
-    assert!(shown.iter().any(|text| text == "Severities:"), "{shown:?}");
+    assert!(shown.iter().any(|text| text == "trace"), "{shown:?}");
 }
 
 #[test]
@@ -172,14 +174,16 @@ fn the_keyboard_brings_a_note_and_a_filter_into_view() {
 fn the_keyboard_brings_a_source_of_the_filters_into_view() {
     let mut window = many(SOURCES);
     show_timeline(&mut window);
+    show_filters(&mut window);
     window.ctx.enable_accesskit();
     window.settle();
     // Past the tabs, which have the same names.
     tab_to(&mut window, "How sources are read", |_| false);
     tab_to(&mut window, "s30.log", |name| name.ends_with(".log"));
     small(&mut window);
-    tab_to(&mut window, "Regex", |name| {
-        name == "Regex" || name == "s36.log"
+    // The levels come after the sources.
+    tab_to(&mut window, "trace", |name| {
+        name == "trace" || name == "s36.log"
     });
 }
 
@@ -206,6 +210,7 @@ fn in_a_small_window_every_control_of_the_dialog_is_reached_and_seen() {
 fn going_backwards_in_a_small_window_brings_the_filters_and_the_notes_into_view() {
     let mut window = many(20);
     show_timeline(&mut window);
+    show_filters(&mut window);
     small(&mut window);
     window.ctx.enable_accesskit();
     window.settle();

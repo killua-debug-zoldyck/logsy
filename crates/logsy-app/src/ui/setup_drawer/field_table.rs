@@ -55,7 +55,7 @@ pub(super) fn draw_field_table(ui: &mut Ui, palette: &Palette, report: &PreviewR
         return;
     }
     let records = grouped(report.preview.totals.records);
-    ui.label(RichText::new(format!("Fields, in the first {records} records")).strong());
+    ui.label(RichText::new(format!("Fields, in the first {records} records")).heading());
     Grid::new("field table")
         .num_columns(3)
         .spacing(vec2(4.0 * sizes::SPACE, sizes::SPACE))

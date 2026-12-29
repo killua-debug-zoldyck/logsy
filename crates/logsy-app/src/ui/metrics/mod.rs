@@ -71,7 +71,8 @@ impl MetricsView {
         let frame = Frame::new().fill(palette.surface).inner_margin(margin);
         let height = ui.available_height();
         // What is above the chart takes what the chart does not keep, and
-        // scrolls in that, the bar too: a small window keeps the chart.
+        // scrolls in that, the bar too: a small window keeps the chart. The
+        // form with Chart fits in what is left of a window of usual size.
         let kept = (height * sizes::CHART_SHARE).max(sizes::CHART_MIN);
         let room = (height - kept).max(sizes::CONTROL_HEIGHT);
         let mut sets_up = None;
@@ -129,20 +130,25 @@ impl MetricsView {
             ui.ctx().request_repaint();
         }
         let shape = workbench.metrics().map(|active| active.shape());
-        let (chosen, action) = match shape {
-            Some(MetricsShape::Histogram | MetricsShape::Heatmap) => {
-                self.picture = None;
-                let hovered = &mut self.hovered;
-                let chosen = workbench.metrics_mut().map(|active| match active.shape() {
-                    MetricsShape::Heatmap => draw_heatmap(ui, palette, active, hovered),
-                    MetricsShape::Histogram | MetricsShape::Lines => {
-                        draw_histogram(ui, palette, active, hovered)
-                    }
-                });
-                (chosen.unwrap_or_default(), None)
-            }
-            Some(MetricsShape::Lines) | None => self.draw_chart(ui, palette, workbench),
-        };
+        // The chart and its numbers line up with the form above them.
+        let beside = Margin::symmetric((2.0 * sizes::SPACE) as i8, 0);
+        let (chosen, action) = Frame::new()
+            .inner_margin(beside)
+            .show(ui, |ui| match shape {
+                Some(MetricsShape::Histogram | MetricsShape::Heatmap) => {
+                    self.picture = None;
+                    let hovered = &mut self.hovered;
+                    let chosen = workbench.metrics_mut().map(|active| match active.shape() {
+                        MetricsShape::Heatmap => draw_heatmap(ui, palette, active, hovered),
+                        MetricsShape::Histogram | MetricsShape::Lines => {
+                            draw_histogram(ui, palette, active, hovered)
+                        }
+                    });
+                    (chosen.unwrap_or_default(), None)
+                }
+                Some(MetricsShape::Lines) | None => self.draw_chart(ui, palette, workbench),
+            })
+            .inner;
         take(ui, workbench, chosen);
         let done = action.map(|(action, buckets)| act(workbench, action, buckets));
         Asked {
@@ -170,7 +176,8 @@ impl MetricsView {
         }
         // A line more for each series' values, and one for the actions.
         let lines = (active.series().len() + 1) as f32 * sizes::CONTROL_HEIGHT;
-        let below = (sizes::CHART_BELOW + lines).min(ui.available_height() / 3.0);
+        let below =
+            (sizes::CHART_BELOW + lines).min(ui.available_height() * sizes::CHART_BELOW_SHARE);
         let height = (ui.available_height() - below).max(sizes::CONTROL_HEIGHT);
         let span = active.span_in_view(active.line());
         let unit = active.common_unit().flatten().map(|unit| unit.symbol());

@@ -113,7 +113,10 @@ impl LogView {
         let keys = SelectKeys::read(ui, &response).apply(view);
 
         let digits = view.now.line_count.max(1).ilog10() + 1;
-        let gutter = digits.max(sizes::MIN_LINE_DIGITS) as f32 * digit + 5.0 * sizes::SPACE;
+        // A lane for the bookmark with room on both sides, the number, and
+        // room before the text.
+        let lanes = sizes::BOOKMARK[0] + 4.0 * sizes::SPACE;
+        let gutter = digits.max(sizes::MIN_LINE_DIGITS) as f32 * digit + lanes;
         let text_area =
             Rect::from_min_max(pos2(rows_area.min.x + gutter, area.min.y), rows_area.max);
         let columns = (text_area.width() / column.max(1.0)).ceil().max(1.0) as usize;

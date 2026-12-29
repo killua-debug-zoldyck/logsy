@@ -3,42 +3,42 @@
 2100 press
 2150 release
 3000 picture {work}\out\p1-drawer.bmp
-3200 move 1224 390
+3200 move 1234 207
 3250 press
 3300 release
 4300 picture {work}\out\p2-editor.bmp
 4500 key A ctrl
 4700 text Shop API
-5000 move 304 399
+5000 move 310 403
 5050 press
 5100 release
 5800 picture {work}\out\p3-field.bmp
-6000 move 770 449
+6000 move 770 453
 6050 press
 6100 release
 6300 key A ctrl
 6500 text took
-6800 move 770 478
+6800 move 770 482
 6850 press
 6900 release
 7100 text took=(?<took>\d+)ms
-7500 move 396 508
+7500 move 404 512
 7550 press
 7600 release
-8200 move 520 507
+8200 move 540 512
 8250 press
 8300 release
 8900 picture {work}\out\p5-units.bmp
-9000 move 498 626
+9000 move 514 631
 9050 press
 9100 release
 9600 picture {work}\out\p6-ready.bmp
-9800 move 408 681
+9800 move 408 682
 9850 press
 9900 release
 10100 text {work}\out\shop-api.toml
 10600 picture {work}\out\p7-path.bmp
-10800 move 715 703
+10800 move 722 703
 10850 press
 10900 release
 12000 picture {work}\out\p8-applied.bmp

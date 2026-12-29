@@ -27,6 +27,7 @@ Logsy records significant, hard-to-reverse decisions as numbered architecture de
 | 0021 | Saved investigations: sources, tabs, filters and places in the workspace database, read back identical. Paths are never opened unasked. | Accepted |
 | 0022 | Persistent bookmarks and notes: saved with a digest of their bytes, and flagged stale rather than moved when a file changed. | Accepted |
 | 0023 | High Contrast: `logsy-platform::system_contrast` reads whether it is on and six system colours, and changes nothing. | Proposed |
+| 0024 | File pickers: the Windows open, folder and save pickers through `rfd`, without default features, only in `logsy-platform::file_picker`, owned by the window. Typed paths stay. | Proposed |
 
 ## Adding a decision
 

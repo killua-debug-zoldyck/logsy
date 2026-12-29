@@ -48,7 +48,7 @@ pub fn counted(window: &mut Window) {
 /// three or two text events (INFO, WARN, ERROR, DEBUG in turn) and two or
 /// three JSON events (INFO).
 pub fn events_window() -> Window {
-    let (mut window, ..) = two_logs(crate::timeline_support::quick(), 500);
+    let (mut window, ..) = two_logs(crate::timeline_support::fine(), 500);
     window.ctx.enable_accesskit();
     show_events(&mut window);
     window
@@ -80,7 +80,7 @@ fn without_a_profile_the_dialog_asks_how_sources_are_read() {
     window.send(vec![key_with(Key::E, Modifiers::CTRL)]);
     says(
         &mut window,
-        "Sources without a profile are left out of the timeline and charts.",
+        "A file that is not read is left out of the timeline and charts.",
     );
     let stage = window
         .main
@@ -409,4 +409,51 @@ fn the_keys_of_the_plot_do_nothing_behind_a_dialog() {
     let active = window.main.workbench().frequency();
     assert_eq!(active.and_then(|one| one.selection().cursor()), Some(0));
     assert_eq!(active.map(|one| one.window().range()), Some(0..200));
+}
+
+#[test]
+fn expanded_the_plot_takes_the_width_and_the_numbers_are_under_it() {
+    let mut window = events_window();
+    expand(&mut window);
+    focus_plot(&mut window);
+    window.send(vec![key(Key::Home)]);
+    let output = window.settle();
+    let plot = Tree::of(&output).one(Role::Figure).bounds();
+    let Some(plot) = plot else {
+        panic!("the plot is nowhere");
+    };
+    let drawn = crate::support::texts(&output);
+    let bucket = drawn
+        .iter()
+        .find(|(_, text)| text.starts_with("Bucket 1 of 200"))
+        .map(|(rect, _)| *rect);
+    let Some(bucket) = bucket else {
+        panic!("no numbers: {drawn:?}");
+    };
+    assert!(
+        f64::from(bucket.min.y) > plot.y1,
+        "the numbers are beside the plot"
+    );
+    let width = f64::from(window.size.x);
+    assert!(
+        plot.x1 > width - 60.0,
+        "the plot ends at {} of {width}",
+        plot.x1
+    );
+}
+
+#[test]
+fn the_window_counts_in_fewer_wider_buckets_so_that_patterns_read() {
+    let (mut window, ..) = two_logs(crate::timeline_support::quick(), 500);
+    window.ctx.enable_accesskit();
+    show_events(&mut window);
+    expand(&mut window);
+    // 1,000 s: 200 buckets of 5 s, 100 of 10 s, 67 of 15 s.
+    says(&mut window, "1,000 events in 67 buckets of 15 s.");
+    let plot = Tree::of(&window.settle()).one(Role::Figure).bounds();
+    let Some(plot) = plot else {
+        panic!("the plot is nowhere");
+    };
+    let bar = (plot.x1 - plot.x0) / 67.0;
+    assert!(bar >= 12.0, "bars of {bar} px");
 }

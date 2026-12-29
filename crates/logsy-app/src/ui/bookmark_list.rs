@@ -68,6 +68,8 @@ impl BookmarkList {
         let listed = workbench.listed_bookmarks();
         let mut edit = None;
         let listed: Vec<Listed> = listed.iter().map(|one| row(workbench, one)).collect();
+        let names = names(workbench);
+        let name = |source| names.get(&source).map_or("", String::as_str);
         let removes = ui.horizontal(|ui| {
             // First, so that Shift + Tab from the list still reaches the
             // note and Remove as before.
@@ -86,11 +88,12 @@ impl BookmarkList {
                 .on_hover_text("Remove the marked bookmark (Delete)")
                 .clicked();
             let files = listed.iter().map(|one| one.source);
-            ui.weak(summary(listed.len(), files));
+            let mut said = summary(listed.len(), files, name);
             if !listed.is_empty() {
                 let current = listed.iter().filter(|row| row.reason.is_none()).count();
-                ui.weak(format!("{current} current"));
+                said.push_str(&format!(", {} current", grouped(current as u64)));
             }
+            ui.weak(said);
             marked.filter(|_| removes)
         });
         if listed.is_empty() {
@@ -98,8 +101,6 @@ impl BookmarkList {
                 "Ctrl + F2 sets a bookmark on the marked line, and so does a click on a number.",
             );
         }
-        let names = names(workbench);
-        let name = |source| names.get(&source).map_or("", String::as_str);
         let look = BookmarkLook::new(ui, palette, &listed, name);
         let draw = |painter: &Painter, place: Rect, index: u64| {
             if let Some(one) = at(&listed, index) {
@@ -197,13 +198,23 @@ fn names(workbench: &Workbench) -> BTreeMap<SourceId, String> {
     names
 }
 
-fn summary(count: usize, sources: impl Iterator<Item = SourceId>) -> String {
-    let files = sources.collect::<std::collections::BTreeSet<_>>().len();
+/// How many bookmarks there are, and where: in the file by its name when
+/// they are all in one.
+fn summary<'n>(
+    count: usize,
+    sources: impl Iterator<Item = SourceId>,
+    name: impl Fn(SourceId) -> &'n str,
+) -> String {
+    let files = sources.collect::<std::collections::BTreeSet<_>>();
     let bookmarks = if count == 1 { "bookmark" } else { "bookmarks" };
-    let noun = if files == 1 { "file" } else { "files" };
-    match count {
-        0 => "No bookmarks in the open files".to_owned(),
-        _ => format!("{} {bookmarks} in {files} {noun}", grouped(count as u64)),
+    let count = grouped(count as u64);
+    match (files.len(), files.first()) {
+        (0, _) => "No bookmarks in the open files".to_owned(),
+        (1, Some(&only)) if !name(only).is_empty() => {
+            format!("{count} {bookmarks} in {}", name(only))
+        }
+        (1, _) => format!("{count} {bookmarks} in 1 file"),
+        (files, _) => format!("{count} {bookmarks} in {files} files"),
     }
 }
 

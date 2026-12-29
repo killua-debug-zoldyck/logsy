@@ -5,6 +5,8 @@ use super::entered::is_entered;
 use super::focus_mark::{follow_focus, mark_focus};
 use super::number_text::whole_number;
 use super::{Palette, sizes};
+use crate::ui::buttons::add_primary;
+use crate::ui::check_marks::radio_value;
 use crate::{GoTo, Workbench};
 
 /// Asks for a line or a byte offset, and stays open until the view is there.
@@ -57,7 +59,7 @@ impl GoToDialog {
             frame,
             |ui| self.draw_field(ui, palette),
             |ui, asked| {
-                let go = ui.button("Go");
+                let go = add_primary(ui, palette, true, "Go");
                 mark_focus(ui, &go, palette);
                 let cancel = ui.button("Cancel");
                 mark_focus(ui, &cancel, palette);
@@ -80,34 +82,38 @@ impl GoToDialog {
         }
     }
 
+    /// Draws the field first, which is what the dialog is for, then what
+    /// its number counts, then what is wrong: one part, 4 apart.
     fn draw_field(&mut self, ui: &mut Ui, palette: &Palette) -> Asked {
-        ui.horizontal(|ui| {
-            ui.radio_value(&mut self.by_offset, false, "Line");
-            ui.radio_value(&mut self.by_offset, true, "Byte offset");
-        });
-        let hint = if self.by_offset {
-            "Byte offset, from 0"
-        } else {
-            "Line number, from 1"
-        };
-        let field = TextEdit::singleline(&mut self.text)
-            .id(Id::unique("place to go to"))
-            .hint_text(hint)
-            .desired_width(f32::INFINITY);
-        let response = ui.add(field).accessible_name(hint);
-        follow_focus(ui, &response, palette);
-        if std::mem::take(&mut self.takes_focus) {
-            response.request_focus();
-        }
-        if self.is_looking {
-            ui.label("Looking for it.");
-        } else if let Some(reason) = &self.reason {
-            say_check(ui, reason);
-        }
-        Asked {
-            go: is_entered(ui, &response),
-            cancel: false,
-        }
+        super::form::part(ui, |ui| {
+            let hint = if self.by_offset {
+                "Byte offset, from 0"
+            } else {
+                "Line number, from 1"
+            };
+            let field = TextEdit::singleline(&mut self.text)
+                .id(Id::unique("place to go to"))
+                .hint_text(hint)
+                .desired_width(f32::INFINITY);
+            let response = ui.add(field).accessible_name(hint);
+            follow_focus(ui, &response, palette);
+            if std::mem::take(&mut self.takes_focus) {
+                response.request_focus();
+            }
+            ui.horizontal(|ui| {
+                radio_value(ui, palette, &mut self.by_offset, false, "Line");
+                radio_value(ui, palette, &mut self.by_offset, true, "Byte offset");
+            });
+            if self.is_looking {
+                ui.label("Looking for it.");
+            } else if let Some(reason) = &self.reason {
+                say_check(ui, reason);
+            }
+            Asked {
+                go: is_entered(ui, &response),
+                cancel: false,
+            }
+        })
     }
 
     /// Where to go, or why it is not a place.

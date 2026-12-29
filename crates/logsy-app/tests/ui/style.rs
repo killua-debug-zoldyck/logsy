@@ -37,6 +37,10 @@ fn palette_colours(palette: &Palette) -> BTreeSet<String> {
     .iter()
     .chain(&palette.text_on_selection)
     .chain(&palette.control_edge)
+    .copied()
+    .chain(palette.shadow.into_iter().flat_map(|shadow| {
+        [sizes::WINDOW_SHADOW, sizes::POPUP_SHADOW].map(|strength| shadow.gamma_multiply(strength))
+    }))
     .map(|color| format!("{color:?}"))
     .collect()
 }
@@ -58,6 +62,7 @@ fn no_colour_of_egui_is_left() {
 fn another_palette_replaces_every_colour() {
     let grey = |level| Color32::from_gray(level);
     let other = Palette {
+        shadow: Some(grey(1)),
         background: grey(0),
         sidebar: grey(1),
         surface: grey(2),
@@ -145,4 +150,29 @@ fn focus_is_visible_without_its_colour() {
     assert!(widgets.active.bg_stroke.width >= 2.0);
     assert!(widgets.active.bg_stroke.width > widgets.hovered.bg_stroke.width);
     assert_eq!(widgets.inactive.bg_stroke.width, 0.0);
+}
+
+/// Floating things have a soft dark shadow in Neutral violet (owner
+/// decision D1), and none where only the theme's colours may be drawn.
+#[test]
+fn dialogs_and_menus_cast_a_shadow_except_in_a_contrast_theme() {
+    use eframe::egui::Shadow;
+    let ctx = Context::default();
+    apply_tokens(&ctx, &NEUTRAL_VIOLET);
+    let visuals = ctx.style_of(Theme::Dark).visuals.clone();
+    for shadow in [visuals.window_shadow, visuals.popup_shadow] {
+        assert_ne!(shadow, Shadow::NONE);
+        assert!(shadow.blur > 0 && shadow.offset[1] > 0, "{shadow:?}");
+        // Dark, never a glow: no light in it.
+        let [r, g, b, _] = shadow.color.to_array();
+        assert_eq!((r, g, b), (0, 0, 0), "{shadow:?}");
+    }
+    let contrast = Palette {
+        shadow: None,
+        ..NEUTRAL_VIOLET
+    };
+    apply_tokens(&ctx, &contrast);
+    let visuals = ctx.style_of(Theme::Dark).visuals.clone();
+    assert_eq!(visuals.window_shadow, Shadow::NONE);
+    assert_eq!(visuals.popup_shadow, Shadow::NONE);
 }

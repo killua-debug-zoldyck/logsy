@@ -72,7 +72,7 @@ fn recent_files_are_a_tab_while_asked_for() {
     assert!(!tabs(&mut window).contains(&"Recent files".to_owned()));
     // Its cross closes it as well.
     window.act(vec![key_with(Key::R, CTRL)]);
-    click_on(&mut window, "x", 1);
+    crate::tabs::click_named(&mut window, "Close Recent files");
     assert!(!tabs(&mut window).contains(&"Recent files".to_owned()));
 }
 
@@ -147,5 +147,15 @@ fn an_empty_tab_says_what_it_lists() {
             .contains("The records behind part of a chart are listed here")
     );
     click_on(&mut window, "Matches", 0);
-    assert!(window.text().contains("Enter in the search field searches"));
+    let text = window.text();
+    for said in [
+        "Enter",
+        "Search the file that is shown",
+        "F3",
+        "Next match",
+        "Shift + F3",
+        "Previous match",
+    ] {
+        assert!(text.contains(said), "{said:?} is not in {text}");
+    }
 }

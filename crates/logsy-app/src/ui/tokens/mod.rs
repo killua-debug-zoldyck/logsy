@@ -8,6 +8,6 @@ mod palette;
 pub mod sizes;
 mod system_palette;
 
-pub use egui_style::apply_tokens;
+pub use egui_style::{apply_tokens, fit_spacing};
 pub use fill_patterns::{FillInk, FillMark, FillPattern, LEVEL_FILLS, LevelFills};
 pub use palette::{HighlightTints, NEUTRAL_VIOLET, Palette};

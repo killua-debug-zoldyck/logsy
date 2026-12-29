@@ -163,3 +163,89 @@ fn ask_more(window: &mut Window, text: &str) -> Vec<(u64, String)> {
     window.act(vec![Event::Text(text.to_owned())]);
     window.act(vec![key(Key::Enter)])
 }
+
+/// Every framed dialog has a header with a cross that closes it, as Escape
+/// does, and a footer on Sidebar with its buttons (UI polish, the dialogs'
+/// structure).
+#[test]
+fn the_cross_in_the_header_closes_the_dialog_without_going() {
+    use eframe::egui::Shape;
+    let mut window = Window::showing(&lines(200));
+    window.act(vec![key_with(Key::G, Modifiers::CTRL)]);
+    assert!(window.text().contains("Shows a line or a byte offset"));
+    // The footer is a band of Sidebar behind the buttons.
+    let output = window.settle();
+    let go = crate::support::texts(&output)
+        .into_iter()
+        .find(|(_, text)| text == "Cancel")
+        .expect("Cancel")
+        .0;
+    let footer = output.shapes.iter().any(|clipped| match &clipped.shape {
+        Shape::Rect(shape) => {
+            shape.fill == logsy_app::ui::NEUTRAL_VIOLET.sidebar && shape.rect.contains_rect(go)
+        }
+        _ => false,
+    });
+    assert!(footer, "no footer band behind the buttons");
+    // The title is larger than the fields, so it reads first.
+    let title = output
+        .shapes
+        .iter()
+        .find_map(|clipped| match &clipped.shape {
+            Shape::Text(text) if text.galley.text() == "Go to" => {
+                Some(text.galley.job.sections[0].format.font_id.size)
+            }
+            _ => None,
+        })
+        .expect("the title");
+    assert_eq!(title, logsy_app::ui::sizes::DIALOG_TITLE);
+    assert!(title > logsy_app::ui::sizes::INTERFACE_TEXT + 4.0);
+    // The numbers of the lines in view: the dialog's own text is no row.
+    let numbers = |window: &mut Window| -> Vec<u64> {
+        rows(&window.settle())
+            .into_iter()
+            .map(|row| row.0)
+            .collect()
+    };
+    let before = numbers(&mut window);
+    crate::tabs::click_named(&mut window, "Close Go to");
+    assert!(!window.text().contains("Shows a line or a byte offset"));
+    assert_eq!(numbers(&mut window), before, "it went somewhere");
+}
+
+/// The header and the body are one surface: no line between them, and the
+/// first field follows the purpose by a part's room, not two (owner: too
+/// much room around little).
+#[test]
+fn the_body_follows_the_header_without_a_line() {
+    use eframe::egui::Shape;
+    use logsy_app::ui::sizes;
+    let mut window = Window::showing(&lines(200));
+    window.act(vec![key_with(Key::G, Modifiers::CTRL)]);
+    let output = window.settle();
+    let drawn = crate::support::texts(&output);
+    let at = |name: &str| {
+        let found = drawn.iter().find(|(_, text)| text == name);
+        found
+            .map(|(rect, _)| *rect)
+            .unwrap_or_else(|| panic!("no {name:?}"))
+    };
+    let purpose = at("Shows a line or a byte offset of the log.");
+    // The field comes first; its hint is its text while it is empty.
+    let line = at("Line number, from 1");
+    let gap = line.min.y - purpose.max.y;
+    assert!(gap <= sizes::DIALOG_PAD + sizes::SPACE, "{gap}");
+    // What the number counts is under the field, a choice made less often.
+    assert!(
+        at("Line").min.y > line.max.y,
+        "the kinds are above the field"
+    );
+    let lines_between = output.shapes.iter().filter(|clipped| match &clipped.shape {
+        Shape::LineSegment { points, .. } => {
+            let y = points[0].y;
+            points[0].y == points[1].y && purpose.max.y < y && y < line.min.y
+        }
+        _ => false,
+    });
+    assert_eq!(lines_between.count(), 0);
+}

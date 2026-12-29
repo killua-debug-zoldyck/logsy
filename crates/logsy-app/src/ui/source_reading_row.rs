@@ -95,7 +95,7 @@ impl TableRow {
         }
     }
 
-    /// Draws the row.
+    /// Draws the row, as one row of the table's grid.
     pub(super) fn draw(
         &mut self,
         ui: &mut Ui,
@@ -105,28 +105,36 @@ impl TableRow {
     ) -> RowAsked {
         let mut asked = RowAsked::default();
         let state = self.state(names);
-        ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(self.title.as_str()).strong());
-            let profile = self.draw_profile(ui, palette, names);
-            if takes_focus {
-                profile.request_focus();
-            }
-            if self.draft.needs().is_some_and(|needs| needs.time_zone) {
-                asked.entered |= self.draw_zone(ui, palette);
-            }
-            draw_reading_mark(ui, palette, &state);
-            ui.label(safe(&state.to_string()));
-            self.draw_use(ui, palette, names);
-            let open = ui.add(Button::new("Setup…"));
-            let name = format!("Open the setup of {}", self.title);
-            ui.ctx()
-                .accesskit_node_builder(open.id, |node| node.set_label(name));
-            follow_focus(ui, &open, palette);
-            asked.opens_drawer = open.clicked();
-        });
-        if let Some(problem) = &self.problem {
-            ui.label(problem.as_str());
+        // One row of the table's grid: the name, the profile, then the
+        // state with the time zone when it is needed, the buttons and what
+        // is wrong, which wrap in a narrow window.
+        ui.label(RichText::new(self.title.as_str()).strong());
+        let profile = self.draw_profile(ui, palette, names);
+        if takes_focus {
+            profile.request_focus();
         }
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing.y = sizes::SPACE;
+            ui.horizontal_wrapped(|ui| {
+                if self.draft.needs().is_some_and(|needs| needs.time_zone) {
+                    asked.entered |= self.draw_zone(ui, palette);
+                }
+                draw_reading_mark(ui, palette, &state);
+                ui.label(safe(&state.to_string()));
+                ui.add_space(sizes::GROUP_GAP - ui.spacing().item_spacing.x);
+                self.draw_use(ui, palette, names);
+                let open = ui.add(Button::new("Setup…"));
+                let name = format!("Open the setup of {}", self.title);
+                ui.ctx()
+                    .accesskit_node_builder(open.id, |node| node.set_label(name));
+                follow_focus(ui, &open, palette);
+                asked.opens_drawer = open.clicked();
+            });
+            if let Some(problem) = &self.problem {
+                ui.label(problem.as_str());
+            }
+        });
+        ui.end_row();
         asked
     }
 

@@ -2,46 +2,42 @@
 2200 move 50 112
 2250 press
 2300 release
-3100 move 1020 393
+3100 move 1000 212
 3150 press
 3200 release
-3700 move 873 622
+3700 move 873 553
 3750 press
 3800 release
 4800 move 50 190
 4850 press
 4900 release
-5700 move 1020 393
+5700 move 1000 212
 5750 press
 5800 release
-6300 move 873 622
+6300 move 873 553
 6350 press
 6400 release
 7400 move 50 268
 7450 press
 7500 release
-8300 move 1020 393
+8300 move 1000 212
 8350 press
 8400 release
-8900 move 873 622
+8900 move 873 553
 8950 press
 9000 release
 10000 key E ctrl
 12500 picture {work}\out\e1-strip.bmp
-12800 move 877 150
+12800 move 875 140
 12850 press
 12900 release
 13200 key ArrowRight shift
-13400 key ArrowRight shift
-13600 key ArrowRight shift
-13800 key ArrowRight shift
-14000 key ArrowRight shift
 14800 picture {work}\out\e2-chosen.bmp
-15100 move 251 237
+15100 move 251 218
 15150 press
 15200 release
 16100 picture {work}\out\e3-goto.bmp
-16300 move 758 85
+16300 move 772 85
 16350 press
 16400 release
 17400 picture {work}\out\e4-expanded.bmp

@@ -17,7 +17,7 @@ use logsy_search::RegexLimits;
 use super::distribution_read::{Values, read_distribution};
 use super::read_so_far::ReadSoFar;
 use super::{ChartedSeries, SeriesProblem};
-use crate::chart::{Span, choose_buckets};
+use crate::chart::{CHOSEN_BUCKETS, Span, choose_buckets};
 use crate::source_reading::{
     Passes, Readable, SourceToRead, failure, frozen_extent, read_of, read_sources, take_failures,
     timed,
@@ -182,7 +182,8 @@ pub(crate) fn run(
             }
         }
     };
-    let buckets = choose_buckets(span, &request.buckets).map_err(MetricsProblem::Other)?;
+    let buckets =
+        choose_buckets(span, &request.buckets, CHOSEN_BUCKETS).map_err(MetricsProblem::Other)?;
     let mut series = Vec::with_capacity(metrics.len());
     for (metric, spec) in metrics.iter().zip(&request.series) {
         let read = reading.series(metric, spec, buckets, &mut inputs, &mut failed, &mut passes);

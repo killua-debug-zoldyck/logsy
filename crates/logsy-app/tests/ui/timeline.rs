@@ -12,7 +12,8 @@ use crate::log_window::{Window, key, key_with, rows, wheel};
 use crate::support::{append, must, rotate, texts};
 use crate::tabs::click_on;
 use crate::timeline_support::{
-    built, choice, choose, click, open, quick, says, show_timeline, timeline_rows, two_logs,
+    built, choice, choose, click, open, quick, says, show_filters, show_timeline, timeline_rows,
+    two_logs,
 };
 
 /// The timeline of two logs of ten events each, on screen.
@@ -38,9 +39,9 @@ fn ctrl_t_shows_the_events_of_all_logs_by_time() {
     assert_eq!(
         shown[..2],
         [
-            "2026-03-01T09:00:00Z | a.log | INFO | 2026-03-01 09:00:00.000 INFO text 0",
+            "2026-03-01T09:00:00.000Z | a.log | INFO | 2026-03-01 09:00:00.000 INFO text 0",
             concat!(
-                "2026-03-01T09:00:01Z | b.log | INFO | ",
+                "2026-03-01T09:00:01.000Z | b.log | INFO | ",
                 r#"{"timestamp":"2026-03-01T09:00:01.000Z","level":"INFO","message":"json 0"}"#
             ),
         ]
@@ -69,7 +70,7 @@ fn only_the_rows_in_view_are_drawn_and_read() {
     events[0] = Event::PointerMoved(eframe::egui::pos2(500.0, 500.0));
     window.send(events);
     let next = timeline_rows(&window.settle());
-    assert!(next[0].contains("2026-03-01T09:00:03Z"), "{next:?}");
+    assert!(next[0].contains("2026-03-01T09:00:03.000Z"), "{next:?}");
 }
 
 #[test]
@@ -135,7 +136,7 @@ fn rows_of_a_replaced_file_say_so_and_lead_nowhere() {
     let shown = timeline_rows(&window.settle());
     assert_eq!(
         shown[0],
-        "2026-03-01T09:00:00Z | a.log | INFO | from the old file"
+        "2026-03-01T09:00:00.000Z | a.log | INFO | from the old file"
     );
     click(&mut window, "from the old file");
     says(&mut window, "Not gone to:");
@@ -193,6 +194,7 @@ fn a_source_without_a_profile_is_named_and_hostile_text_is_made_safe() {
 fn each_filter_says_what_it_hides() {
     let (mut window, ..) = two_logs(WorkbenchConfig::default(), 20);
     show_timeline(&mut window);
+    show_filters(&mut window);
     // b.log off, and INFO off.
     click_on(&mut window, "b.log", 1);
     click(&mut window, "info");
@@ -217,6 +219,7 @@ fn each_filter_says_what_it_hides() {
 fn what_is_no_time_is_said_and_nothing_is_built() {
     let (mut window, ..) = two_logs(WorkbenchConfig::default(), 5);
     show_timeline(&mut window);
+    show_filters(&mut window);
     field(&mut window, "From (UTC)", "yesterday");
     click(&mut window, "Apply filters");
     says(&mut window, "\"yesterday\" is not a time");
@@ -258,7 +261,10 @@ fn the_place_is_kept_in_time_and_shown_again() {
     window.main.workbench_mut().set_timeline_at(300);
     window.main.workbench_mut().build_timeline_now();
     let shown = timeline_rows(&built(&mut window));
-    assert!(shown[0].starts_with("2026-03-01T09:05:00Z"), "{shown:?}");
+    assert!(
+        shown[0].starts_with("2026-03-01T09:05:00.000Z"),
+        "{shown:?}"
+    );
 }
 
 #[test]
@@ -312,6 +318,7 @@ fn scrolling_moves_the_place_that_is_kept() {
 fn enter_in_a_filter_field_picks_no_row() {
     let mut window = window_with_timeline();
     window.act(vec![key(Key::ArrowDown)]);
+    show_filters(&mut window);
     field(&mut window, "From (UTC)", "yesterday");
     window.act(vec![key(Key::Enter)]);
     says(&mut window, "is not a time");
@@ -403,4 +410,51 @@ fn a_wrong_expression_is_said_in_one_line() {
     let text = window.text();
     assert!(text.contains("is not valid: regex parse error"), "{text}");
     assert!(!text.contains("\u{240a}") && !text.contains("LF"), "{text}");
+}
+
+#[test]
+fn the_rows_are_a_table_under_the_names_of_its_columns() {
+    let mut window = window_with_timeline();
+    let drawn = texts(&window.settle());
+    let place_of = |text: &str| {
+        let found = drawn.iter().find(|(_, one)| one == text);
+        found
+            .map(|(rect, _)| *rect)
+            .unwrap_or_else(|| panic!("no {text:?}"))
+    };
+    let headings = place_of("Time (UTC)");
+    // Whole seconds are written to the millisecond, as the others are, so
+    // that the sources start at one edge.
+    let sources: Vec<f32> = drawn
+        .iter()
+        .filter(|(_, text)| text == "a.log" || text == "b.log")
+        .filter(|(rect, _)| rect.min.y > headings.max.y)
+        .map(|(rect, _)| rect.min.x)
+        .collect();
+    assert!(sources.len() >= 4, "{sources:?}");
+    assert!(sources.iter().all(|x| *x == sources[0]), "{sources:?}");
+    assert_eq!(
+        place_of("Source").min.x,
+        sources[0],
+        "the heading is not over its column"
+    );
+}
+
+#[test]
+fn the_text_filter_comes_first_and_the_others_are_said_in_one_line() {
+    let mut window = window_with_timeline();
+    let text = window.text();
+    assert!(text.contains("Text in the event"), "{text}");
+    assert!(!text.contains("From (UTC)"), "the times are shown at first");
+    says(&mut window, "All sources · all levels · any time");
+    show_filters(&mut window);
+    click_on(&mut window, "b.log", 1);
+    click(&mut window, "trace");
+    field(&mut window, "From (UTC)", "2026-03-01 09:00");
+    says(
+        &mut window,
+        "1 of 2 sources · 6 of 7 levels · from 2026-03-01 09:00",
+    );
+    click(&mut window, "Hide");
+    assert!(!window.text().contains("From (UTC)"));
 }

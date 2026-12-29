@@ -1,13 +1,15 @@
 use eframe::egui::accesskit::Live;
 use eframe::egui::text::{CCursor, CCursorRange};
 use eframe::egui::{
-    Button, Event, Frame, Id, Key, Label, Modifiers, Panel, RichText, TextEdit, TextWrapMode, Ui,
+    Button, Color32, Event, Frame, Id, Key, Label, Modifiers, Panel, RichText, TextEdit, TextStyle,
+    TextWrapMode, Ui, vec2,
 };
 
-use super::focus_mark::{mark_focus, name_control};
+use super::focus_mark::mark_focus;
 use super::search_switches::draw_switches;
 use super::search_text::{SearchText, search_text};
 use super::{Palette, sizes};
+use crate::ui::icons::{Way, chevron_button, cross_button};
 use crate::{SearchInput, SearchStage, Step, Workbench};
 
 /// The bar in which the user says what to search for, and goes from match to
@@ -114,10 +116,19 @@ impl SearchBar {
         }
         let mut has_focus = false;
         let mut notes = Vec::new();
+        // Four groups, each set apart from the next: what is searched for and
+        // how, the slot that starts or stops it, the way to the matches, and
+        // what was found.
+        let apart = |ui: &mut Ui| ui.add_space(sizes::GROUP_GAP - sizes::GAP);
         ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing.x = sizes::GAP;
             has_focus |= self.draw_field(ui, palette, workbench);
             has_focus |= draw_switches(ui, palette, &mut self.input);
-            has_focus |= self.draw_steps(ui, workbench);
+            apart(ui);
+            has_focus |= self.draw_slot(ui, workbench);
+            apart(ui);
+            has_focus |= self.draw_steps(ui, palette, workbench);
+            apart(ui);
             notes = draw_state(ui, workbench);
         });
         draw_notes(ui, notes, workbench);
@@ -162,9 +173,7 @@ impl SearchBar {
         }
         let mut has_focus = response.has_focus();
         if !self.input.text.is_empty() {
-            let clear = ui.add(Button::new("✕").small().frame(false));
-            name_control(ui, palette, &clear, "Clear the search text".to_owned());
-            let clear = clear.on_hover_text("Clear the search text");
+            let clear = cross_button(ui, palette, "Clear the search text");
             has_focus |= clear.has_focus();
             if clear.clicked() {
                 self.input.text.clear();
@@ -175,35 +184,61 @@ impl SearchBar {
         has_focus
     }
 
-    fn draw_steps(&mut self, ui: &mut Ui, workbench: &mut Workbench) -> bool {
-        let search = workbench.active_search();
-        let is_running = search.is_some_and(|search| search.stage() == &SearchStage::Running);
-        let has_matches = search.is_some_and(|search| search.totals().found > 0);
-        let main = if is_running {
-            let stop = ui.button("Stop");
-            if stop.clicked() {
+    /// Draws Search, or Stop while a search runs, in one slot as wide as
+    /// the wider of them, so that nothing beside it moves.
+    fn draw_slot(&mut self, ui: &mut Ui, workbench: &mut Workbench) -> bool {
+        let is_running = is_running(workbench);
+        let width = slot_width(ui);
+        let name = if is_running { "Stop" } else { "Search" };
+        let button = ui.add(Button::new(name).min_size(vec2(width, 0.0)));
+        if button.clicked() {
+            if is_running {
                 workbench.stop_search();
-            }
-            stop
-        } else {
-            let search = ui.button("Search");
-            if search.clicked() {
+            } else {
                 workbench.search(self.input.clone());
                 ui.ctx().request_repaint();
             }
-            search
-        };
-        let mut has_focus = main.has_focus();
-        for (name, way) in [("Previous", Step::Previous), ("Next", Step::Next)] {
-            let button = ui.add_enabled(has_matches, Button::new(name));
+        }
+        button.has_focus()
+    }
+
+    /// Draws the ways to the previous and the next match.
+    fn draw_steps(&mut self, ui: &mut Ui, palette: &Palette, workbench: &mut Workbench) -> bool {
+        let search = workbench.active_search();
+        let has_matches = search.is_some_and(|search| search.totals().found > 0);
+        let mut has_focus = false;
+        for (names, way, step) in [
+            (
+                ("Previous match", "Previous match (Shift + F3)"),
+                Way::Up,
+                Step::Previous,
+            ),
+            (("Next match", "Next match (F3)"), Way::Down, Step::Next),
+        ] {
+            let button = chevron_button(ui, palette, names, way, has_matches);
             has_focus |= button.has_focus();
             if button.clicked() {
-                self.step(workbench, way);
+                self.step(workbench, step);
                 ui.ctx().request_repaint();
             }
         }
         has_focus
     }
+}
+
+/// The width of the wider of Search and Stop, as a button.
+fn slot_width(ui: &Ui) -> f32 {
+    let font = TextStyle::Button.resolve(ui.style());
+    let painter = ui.painter();
+    let widest = ["Search", "Stop"]
+        .into_iter()
+        .map(|name| {
+            let galley =
+                painter.layout_no_wrap(name.to_owned(), font.clone(), Color32::PLACEHOLDER);
+            galley.size().x
+        })
+        .fold(0.0, f32::max);
+    widest + 2.0 * ui.spacing().button_padding.x
 }
 
 /// Selects all of the field's `text`.

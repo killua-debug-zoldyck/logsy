@@ -31,14 +31,17 @@ fn with_37_sources_in_the_smallest_window_it_is_reached_and_seen() {
     let output = window.settle();
     assert_eq!(focused(&output), "Back");
     let shown = seen(&window, &output);
-    for expected in ["Back", "Preview of s08.log", "All 30 records."] {
+    // A short window has no line for the purpose, which names the source.
+    for expected in ["Back", "Parser preview", "All 30 records."] {
         assert!(
             shown.iter().any(|text| text == expected),
             "{expected}: {shown:?}"
         );
     }
+    // The dialog's header and footer take about 80 of the 320; two rows
+    // are left between the totals and the record, and the list scrolls.
     let rows = shown.iter().filter(|text| text.starts_with("line "));
-    assert!(rows.count() >= 4, "{shown:?}");
+    assert!(rows.count() >= 2, "{shown:?}");
     assert!(
         shown.iter().any(|text| text == "Record at line 1"),
         "{shown:?}"

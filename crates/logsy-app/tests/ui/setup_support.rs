@@ -87,15 +87,32 @@ pub fn profile_of(window: &Window, source: SourceId) -> Option<String> {
 
 /// The text of the card of the profile `name`, as drawn: its name, its
 /// example and its count, a line each.
+/// A card folded away (it reads no time in this file) is first shown, as
+/// a user would, with the button that shows the folded cards.
 pub fn card(window: &mut Window, name: &str) -> String {
+    let find = |drawn: &[(eframe::egui::Rect, String)]| {
+        drawn
+            .iter()
+            .find(|(_, text)| {
+                text.split('\n')
+                    .next()
+                    .is_some_and(|first| first == name || first == format!("{name} · Suggested"))
+            })
+            .map(|(_, text)| text.clone())
+    };
     let drawn = texts(&window.settle());
-    let found = drawn.iter().find(|(_, text)| {
-        text.split('\n')
-            .next()
-            .is_some_and(|first| first == name || first == format!("{name} · Suggested"))
+    if let Some(text) = find(&drawn) {
+        return text;
+    }
+    let fold = drawn.iter().find(|(_, text)| {
+        text.starts_with("Show ") && text.ends_with(" that read no time in this file")
     });
-    match found {
-        Some((_, text)) => text.clone(),
+    if let Some((rect, _)) = fold {
+        click_at(window, rect.center());
+    }
+    let drawn = texts(&window.settle());
+    match find(&drawn) {
+        Some(text) => text,
         None => panic!("no card {name:?} in {drawn:?}"),
     }
 }
@@ -109,6 +126,31 @@ pub fn click_card(window: &mut Window, name: &str) {
         .find(|(_, one)| *one == text)
         .map(|(rect, _)| rect.center());
     click_at(window, place.unwrap_or_default());
+}
+
+/// Checks the whole zone field against the drawer's scroll clip, not just
+/// the window: AccessKit also includes controls below the visible edge.
+pub fn assert_zone_is_visible(window: &mut Window) {
+    use eframe::egui::{Id, Shape};
+    let output = window.settle();
+    let field = window
+        .ctx
+        .read_response(Id::unique(("Time zone", "web.log")))
+        .unwrap_or_else(|| panic!("the zone field is missing"));
+    let clip = output
+        .shapes
+        .iter()
+        .find_map(|clipped| match &clipped.shape {
+            Shape::Text(text) if text.galley.text().starts_with("Time zone of this file:") => {
+                Some(clipped.clip_rect)
+            }
+            _ => None,
+        });
+    assert!(
+        clip.is_some_and(|clip| clip.contains_rect(field.rect)),
+        "zone {:?} outside drawer clip {clip:?}",
+        field.rect
+    );
 }
 
 /// Opens the drawer of `name` from the table by the keyboard alone, as in

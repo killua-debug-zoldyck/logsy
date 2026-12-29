@@ -59,24 +59,22 @@ fn ctrl_comma_opens_a_named_dialog_whose_controls_tab_reaches() {
             .any(|dialog| name(dialog) == "Reader settings"),
         "no Reader settings dialog"
     );
-    let order = tab_order(&mut window, 7);
+    let order = tab_order(&mut window, 5);
     let names: Vec<&str> = order.iter().map(|(_, name)| name.as_str()).collect();
     assert_eq!(
         names,
         [
-            "Log font Consolas",
-            "Log font Cascadia Mono",
-            "Log font Courier New",
+            "Log font",
             "Text size",
             "Line spacing",
             "Wrap long lines",
             "Close"
         ]
     );
-    assert_eq!(order[0].0, Role::RadioButton);
-    assert_eq!(order[3].0, Role::Slider);
-    assert_eq!(order[5].0, Role::CheckBox);
-    assert_eq!(order[6].0, Role::Button);
+    assert_eq!(order[0].0, Role::ComboBox);
+    assert_eq!(order[1].0, Role::Slider);
+    assert_eq!(order[3].0, Role::CheckBox);
+    assert_eq!(order[4].0, Role::Button);
 }
 
 #[test]
@@ -102,8 +100,17 @@ fn the_keyboard_changes_size_and_spacing_at_once() {
 fn choosing_a_font_asks_for_it_once() {
     let mut window = with_dialog();
     assert_eq!(window.main.take_font_choice(), None);
-    window.act(vec![key(Key::Tab)]);
-    assert_eq!(tree(&mut window).focus().1, "Log font Cascadia Mono");
+    // One control for the font: it has the keyboard, and Space opens its
+    // list, in which Tab goes from font to font.
+    assert_eq!(tree(&mut window).focus().1, "Log font");
+    window.act(vec![key(Key::Space)]);
+    for _ in 0..4 {
+        if tree(&mut window).focus().1 == "Cascadia Mono" {
+            break;
+        }
+        window.act(vec![key(Key::Tab)]);
+    }
+    assert_eq!(tree(&mut window).focus().1, "Cascadia Mono");
     window.act(vec![key(Key::Space)]);
     assert_eq!(
         window.main.take_font_choice(),
@@ -174,4 +181,59 @@ fn kept_preferences_apply_when_the_window_starts() {
         .keep_preferences(must(PreferenceStore::start(None, loaded, signal)));
     assert_eq!(window.main.log().font_size(), sizes::LOG_TEXT_MAX);
     assert_eq!(window.main.log().reader().line_gap(), 0.0);
+}
+
+/// An unchecked box can be seen: its edge is at least 3:1 against the
+/// dialog, as WCAG asks of the shape of a control (UI polish P34). egui's
+/// own box is the fill of an idle control with no edge.
+#[test]
+fn an_unchecked_box_has_an_edge_that_can_be_seen() {
+    use crate::accessible::luminance;
+    use eframe::egui::Shape;
+    use logsy_app::ui::NEUTRAL_VIOLET;
+    let mut window = with_dialog();
+    let output = window.settle();
+    let label = crate::support::texts(&output)
+        .into_iter()
+        .find(|(_, text)| text == "Wrap long lines")
+        .expect("the wrap checkbox")
+        .0;
+    let edge = output
+        .shapes
+        .iter()
+        .find_map(|clipped| match &clipped.shape {
+            Shape::Rect(shape)
+                if shape.rect.max.x <= label.min.x
+                    && shape.rect.center().y.round() == label.center().y.round()
+                    && shape.stroke.width > 0.0 =>
+            {
+                Some(shape.stroke.color)
+            }
+            _ => None,
+        })
+        .expect("the box beside the label has an edge");
+    let (a, b) = (luminance(edge), luminance(NEUTRAL_VIOLET.surface));
+    let ratio = (a.max(b) + 0.05) / (a.min(b) + 0.05);
+    assert!(ratio >= 3.0, "edge {edge:?} is {ratio}:1");
+}
+
+#[test]
+fn the_sample_shows_the_text_as_the_log_draws_it() {
+    let mut window = with_dialog();
+    let long = |window: &mut Window| {
+        let drawn = crate::support::texts(&window.settle());
+        let found = drawn
+            .iter()
+            .find(|(_, text)| text.starts_with("09:00:02.875 ERROR"))
+            .map(|(rect, _)| *rect);
+        found.unwrap_or_else(|| panic!("no sample: {drawn:?}"))
+    };
+    let cut = long(&mut window);
+    tab_to(&mut window, "Wrap long lines");
+    window.act(vec![key(Key::Space)]);
+    let wrapped = long(&mut window);
+    assert!(
+        wrapped.height() > 1.5 * cut.height(),
+        "the long line does not wrap: {cut:?} {wrapped:?}"
+    );
 }

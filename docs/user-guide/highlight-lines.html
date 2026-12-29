@@ -33,7 +33,7 @@
     <figure class="shot"><a href="images/highlight-rule.png"><img src="images/highlight-rule.png" alt="The Highlight rules dialog: SocketTimeoutException in rule 1, marked 2, the style Critical, double underline, marked 3, and Apply, marked 4."></a></figure>
   </li>
   <li>
-    <p>Choose its style. A new rule starts as <span class="ui">Notice, dotted underline</span>; choose <span class="ui">Critical, double underline</span>. <span class="ui">Sample</span> under the rule shows how the log will draw it.</p>
+    <p>Choose its style. A new rule starts as <span class="ui">Notice, dotted underline</span>; choose <span class="ui">Critical, double underline</span>. <span class="ui">Sample</span> beside it shows how the log will draw it.</p>
   </li>
   <li>
     <p>Click <span class="ui">Apply</span>. Every open log is highlighted.</p>
@@ -46,11 +46,11 @@
   <dt>The five styles</dt>
   <dd>Critical, double underline; important, underline; notice, dotted underline; positive, dashed underline; muted, italic. Each has its own underline or italics as well as its colour, so they tell apart in any colour scheme, including Windows contrast themes.</dd>
   <dt>How a rule finds text</dt>
-  <dd><span class="ui">Match case</span> is on for a new rule. <span class="ui">Whole word</span> skips text that runs on into a word, and <span class="ui">Regex</span> reads the text as a <a href="search.html#examples-that-work">regular expression</a>.</dd>
+  <dd>The three signs after the text are the switches of the search bar. <span class="ui">Aa</span>, Match case, is on for a new rule. <span class="ui">ab|</span>, Whole word, skips text that runs on into a word, and <span class="ui">.*</span>, Regex, reads the text as a <a href="search.html#examples-that-work">regular expression</a>.</dd>
   <dt>More rules</dt>
-  <dd><span class="ui">Add rule</span> adds one. Where rules overlap, the higher one wins; <span class="ui">Up</span> and <span class="ui">Down</span> change the order, and <span class="ui">Remove</span> deletes one.</dd>
+  <dd><span class="ui">Add rule</span> adds one. Where rules overlap, the higher one wins; the up and down arrows at the end of a rule's line change the order, and its ✕ deletes it.</dd>
   <dt>A name</dt>
-  <dd>The field above the rules names them, as <span class="ui">Highlights</span> at first.</dd>
+  <dd><span class="ui">Name</span>, above the rules, names them, as <span class="ui">Highlights</span> at first.</dd>
   <dt>Level words</dt>
   <dd>Logsy already colours the level word of each line, such as <code>ERROR</code> or <code>[warn]</code>, by its severity, and makes warnings and errors bold. Rules are for everything else.</dd>
   <dt>Turn them off</dt>

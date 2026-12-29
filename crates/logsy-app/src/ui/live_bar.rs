@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use eframe::egui::accesskit::Live;
-use eframe::egui::{Button, Ui};
+use eframe::egui::{Button, TextStyle, Ui, WidgetText, vec2};
 use logsy_io::{ResetReason, SourceStatus};
 use logsy_model::{FileGeneration, SourceId};
 
@@ -24,7 +24,14 @@ impl LiveBar {
     pub(super) fn draw_follow(&mut self, ui: &mut Ui, palette: &Palette, view: &mut OpenView<'_>) {
         let is_following = view.follow.is_following();
         let label = if is_following { "Following" } else { "Follow" };
-        let button = ui.add(Button::selectable(is_following, label));
+        // As wide in both states, so that the row does not move under the
+        // pointer when it is pressed (UI polish P12).
+        let widest = WidgetText::from("Following")
+            .into_galley(ui, None, f32::INFINITY, TextStyle::Button)
+            .size()
+            .x;
+        let width = widest + 2.0 * ui.spacing().button_padding.x;
+        let button = ui.add(Button::selectable(is_following, label).min_size(vec2(width, 0.0)));
         if is_following {
             mark_focus(ui, &button, palette);
         }

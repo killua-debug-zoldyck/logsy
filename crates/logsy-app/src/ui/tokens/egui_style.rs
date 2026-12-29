@@ -1,7 +1,7 @@
 use eframe::egui::style::{ScrollAnimation, ScrollStyle, Selection, WidgetVisuals, Widgets};
 use eframe::egui::{
     Color32, Context, CornerRadius, FontFamily, FontId, Margin, Shadow, Stroke, Style, TextStyle,
-    Theme, Vec2, Visuals,
+    Theme, Ui, Vec2, Visuals,
 };
 
 use super::{Palette, sizes};
@@ -11,13 +11,45 @@ use super::{Palette, sizes};
 ///
 /// Logsy is dark only: egui's style for a light Windows is the same one.
 pub fn apply_tokens(ctx: &Context, palette: &Palette) {
-    let style = style(palette);
+    let mut style = style(palette);
+    // Headings keep the face that installing Logsy's fonts gave them: a
+    // family that egui's own fonts do not have.
+    if let Some(heading) = ctx
+        .style_of(Theme::Dark)
+        .text_styles
+        .get(&TextStyle::Heading)
+        && matches!(heading.family, FontFamily::Name(_))
+    {
+        style
+            .text_styles
+            .insert(TextStyle::Heading, heading.clone());
+    }
     ctx.set_theme(Theme::Dark);
     ctx.set_style_of(Theme::Dark, style.clone());
     ctx.set_style_of(Theme::Light, style);
     // Windows scales the interface; a second zoom on top would change the
     // sizes of the design.
     ctx.options_mut(|options| options.zoom_with_keyboard = false);
+}
+
+/// Gives the things in a row 8 between them in a window at least
+/// [`sizes::ROOMY_WINDOW`] wide, where 4 ran controls into one another
+/// (owner, after phase 5), and 4 in a narrower one, which keeps its rows
+/// from wrapping. Call it at the start of each frame: it sets `ui` for this
+/// frame, and egui's style for the windows drawn on their own.
+pub fn fit_spacing(ui: &mut Ui) {
+    let ctx = ui.ctx().clone();
+    let gap = if ctx.content_rect().width() >= sizes::ROOMY_WINDOW {
+        sizes::GAP
+    } else {
+        sizes::SPACE
+    };
+    ui.spacing_mut().item_spacing.x = gap;
+    for theme in [Theme::Dark, Theme::Light] {
+        if ctx.style_of(theme).spacing.item_spacing.x != gap {
+            ctx.style_mut_of(theme, |style| style.spacing.item_spacing.x = gap);
+        }
+    }
 }
 
 fn style(palette: &Palette) -> Style {
@@ -40,7 +72,9 @@ fn style(palette: &Palette) -> Style {
         ),
     ]
     .into();
-    style.spacing.item_spacing = Vec2::splat(sizes::SPACE);
+    // Rows stay 4 apart, so that a small window keeps its room; a dialog
+    // sets its own 8. Across, `fit_spacing` follows the window.
+    style.spacing.item_spacing = Vec2::new(sizes::GAP, sizes::SPACE);
     style.spacing.button_padding = Vec2::new(2.0 * sizes::SPACE, sizes::SPACE);
     style.spacing.interact_size.y = sizes::CONTROL_HEIGHT;
     style.spacing.window_margin = Margin::same((2.0 * sizes::SPACE) as i8);
@@ -73,8 +107,18 @@ fn visuals(palette: &Palette) -> Visuals {
     visuals.window_stroke = Stroke::new(sizes::THIN_LINE, palette.border);
     visuals.window_corner_radius = CornerRadius::same(sizes::CORNER_RADIUS);
     visuals.menu_corner_radius = CornerRadius::same(sizes::CORNER_RADIUS);
-    visuals.window_shadow = Shadow::NONE;
-    visuals.popup_shadow = Shadow::NONE;
+    // A soft dark shadow, never a glow: under floating things only
+    // (owner decision D1). The docked panels draw none.
+    let shadow = |offset: i8, blur: u8, alpha: f32| {
+        palette.shadow.map_or(Shadow::NONE, |color| Shadow {
+            offset: [0, offset],
+            blur,
+            spread: 0,
+            color: color.gamma_multiply(alpha),
+        })
+    };
+    visuals.window_shadow = shadow(6, 24, sizes::WINDOW_SHADOW);
+    visuals.popup_shadow = shadow(3, 12, sizes::POPUP_SHADOW);
     let cursor = Stroke::new(sizes::FOCUS_LINE, palette.accent);
     visuals.text_cursor.stroke = cursor;
     // A blinking cursor would wake an idle window twice a second.

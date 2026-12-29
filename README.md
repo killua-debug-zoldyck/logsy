@@ -34,12 +34,15 @@ Select the spike in **Events** and choose **Show this time in the timeline**. Hi
 
 | Shortcut | Action |
 | --- | --- |
-| <kbd>Ctrl</kbd> <kbd>F</kbd> | **Search** for text or a regex. Use <kbd>F3</kbd> for the next match. |
-| <kbd>Ctrl</kbd> <kbd>E</kbd> | View counts by severity in **Events**. Press <kbd>Enter</kbd> to list the selected records. |
-| <kbd>Ctrl</kbd> <kbd>T</kbd> | Merge events from multiple files in UTC order on the **Timeline**. |
-| <kbd>Ctrl</kbd> <kbd>M</kbd> | Use **Same moment** to compare a timeline event with other sources. |
-| <kbd>Ctrl</kbd> <kbd>L</kbd> | Chart queue depth or p95 response time in **Metrics**. |
-| <kbd>Ctrl</kbd> <kbd>B</kbd> | Open **Bookmarks** to review saved lines and notes. Toggle a bookmark with <kbd>Ctrl</kbd> <kbd>F2</kbd>. |
+| <kbd>Ctrl</kbd> <kbd>O</kbd> | **Open file…**, or <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>O</kbd> for a whole folder. Type the path or use **Browse…**. |
+| <kbd>Ctrl</kbd> <kbd>F</kbd> | **Find…** text or a regex. <kbd>F3</kbd> goes to the next match, <kbd>Shift</kbd> <kbd>F3</kbd> to the one before. |
+| <kbd>Ctrl</kbd> <kbd>G</kbd> | **Go to…** a line or a byte offset. |
+| <kbd>Ctrl</kbd> <kbd>E</kbd> | Show the **Events chart**: counts by level over time. <kbd>Enter</kbd> lists the chosen buckets' records under **Chart records**. |
+| <kbd>Ctrl</kbd> <kbd>T</kbd> | Merge the open files in UTC order on the **Timeline**. |
+| <kbd>Ctrl</kbd> <kbd>M</kbd> | **Same moment in other files**: show the marked event's time in every other log. |
+| <kbd>Ctrl</kbd> <kbd>L</kbd> | Chart a number in each event, such as queue depth or p95 response time, on the **Metrics chart**. |
+| <kbd>Ctrl</kbd> <kbd>F2</kbd> | Set or remove a bookmark. <kbd>Ctrl</kbd> <kbd>B</kbd> shows the **Bookmark list** with its notes. |
+| <kbd>F1</kbd> | Open the **User guide**. **Help ▸ Keyboard shortcuts** lists every key, grouped by menu. |
 
 Save the investigation in a `.logsy` workspace with <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd>. To share a smaller excerpt, export bookmarked records and preview what your redaction rules will replace.
 

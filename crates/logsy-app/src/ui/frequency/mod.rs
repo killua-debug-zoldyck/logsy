@@ -72,6 +72,8 @@ pub(super) struct FrequencyView {
     picture: Option<Rect>,
     /// The keyboard goes to the chart in the next frame.
     focus: bool,
+    /// How tall the strip's content was in the frame before.
+    fit: Option<f32>,
 }
 
 impl FrequencyView {
@@ -93,18 +95,39 @@ impl FrequencyView {
     ) -> Asked {
         // The area and the splitter are each followed by a gap.
         let gaps = 2.0 * ui.spacing().item_spacing.y;
-        let height = self.size.height(ui.available_height(), log + gaps);
+        let room = ui.available_height();
+        let height = self.size.height(room, log + gaps, self.fit);
         let (rect, _) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
-        let mut inside = ui.new_child(UiBuilder::new().max_rect(rect));
+        // A strip that fits lays out in all the room it could have, so that
+        // what it holds sets its height, and is cut to the height it has.
+        let fits = self.size.fits();
+        let most = self.size.height(room, log + gaps, Some(f32::INFINITY));
+        let laid_out = if fits {
+            Rect::from_min_size(rect.min, vec2(rect.width(), most))
+        } else {
+            rect
+        };
+        let mut inside = ui.new_child(UiBuilder::new().max_rect(laid_out));
         inside.set_clip_rect(rect.intersect(ui.clip_rect()));
         let margin = Margin::symmetric((2.0 * sizes::SPACE) as i8, sizes::SPACE as i8);
         let frame = Frame::new().fill(palette.surface).inner_margin(margin);
-        let asked = frame
-            .show(&mut inside, |ui| {
+        let shown = frame.show(&mut inside, |ui| {
+            if fits {
+                ui.set_min_width(ui.available_width());
+            } else {
                 ui.set_min_size(ui.available_size());
-                self.draw_inside(ui, palette, workbench)
-            })
-            .inner;
+            }
+            self.draw_inside(ui, palette, workbench)
+        });
+        if fits {
+            // The strip is as tall as what it drew, from the next frame on.
+            let drawn = shown.response.rect.height();
+            if self.fit.is_none_or(|fit| (fit - drawn).abs() > 0.5) {
+                self.fit = Some(drawn);
+                ui.ctx().request_repaint();
+            }
+        }
+        let asked = shown.inner;
         let by = draw_splitter(ui, palette, height);
         if by != 0.0 {
             self.size.grow(height, by);

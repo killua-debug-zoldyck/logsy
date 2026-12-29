@@ -75,6 +75,7 @@ impl Window {
                         label,
                         shortcut: (*label == "Open").then_some("Ctrl+O"),
                         unavailable: *why_not,
+                        checked: None,
                     };
                     if item.show(ui, palette) {
                         ran.push(label);

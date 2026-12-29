@@ -59,6 +59,16 @@ pub fn quick() -> WorkbenchConfig {
     }
 }
 
+/// [`quick`], with the Events chart counted in up to 240 buckets, the finer
+/// ones that the tests of its keys, numbers and records were written for.
+/// The window's own limit, fewer and wider bars, is tested with [`quick`].
+pub fn fine() -> WorkbenchConfig {
+    WorkbenchConfig {
+        events_buckets: logsy_app::EventsBuckets(240),
+        ..quick()
+    }
+}
+
 pub fn open(window: &mut Window, name: &str, contents: &[u8]) -> SourceId {
     let path = window.log(name, contents);
     window.main.open(&[path]);
@@ -150,6 +160,12 @@ pub fn place(window: &mut Window, text: &str) -> Pos2 {
         Some((rect, _)) => rect.center(),
         None => panic!("{text:?} is not drawn: {drawn:?}"),
     }
+}
+
+/// Shows the timeline's filters of sources, levels and times, which wait
+/// behind one line that says them.
+pub fn show_filters(window: &mut Window) {
+    click(window, "Change…");
 }
 
 /// A click where `text` is drawn.

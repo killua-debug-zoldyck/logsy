@@ -4,6 +4,7 @@ use eframe::egui::{
 
 use super::focus_mark::mark_focus;
 use super::{Palette, sizes};
+use crate::ui::icons::cross_button;
 use crate::{Session, SourceStage, TabId};
 
 /// What the user does with a tab.
@@ -72,8 +73,8 @@ pub(super) fn draw_tabs(
                     response.scroll_to_me(Some(Align::Center));
                 }
                 let close_name = format!("Close {title}");
-                let close = ui.small_button("x").accessible_name(close_name.as_str());
-                if close.on_hover_text(close_name).clicked() || response.middle_clicked() {
+                let close = cross_button(ui, palette, &close_name);
+                if close.clicked() || response.middle_clicked() {
                     action = Some(TabAction::Close(tab));
                 }
             }

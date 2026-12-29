@@ -97,3 +97,19 @@ fn right_to_left_text_has_no_reliable_order_in_egui() {
     assert!(x_of(&log, 'b') < x_of(&log, '\u{5D2}'));
     assert!(x_of(&log, '\u{5D0}') < x_of(&log, 'c'));
 }
+
+/// Headings are Segoe UI Semibold (DESIGN.md "Typography"), and stay so when
+/// the tokens are applied again, as a contrast theme does.
+#[test]
+fn headings_are_semibold_and_keep_it_when_the_tokens_change() {
+    use eframe::egui::TextStyle;
+    use logsy_app::ui::{NEUTRAL_VIOLET, apply_tokens, heading_family};
+    let ctx = context(MissingGlyphPolicy::default());
+    apply_tokens(&ctx, &NEUTRAL_VIOLET);
+    let heading = ctx.style_of(eframe::egui::Theme::Dark).text_styles[&TextStyle::Heading].clone();
+    assert_eq!(heading.family, heading_family());
+    let words = "How app-server.log is read";
+    let semibold = lay_out(&ctx, words, heading_family()).size().x;
+    let regular = lay_out(&ctx, words, FontFamily::Proportional).size().x;
+    assert!(semibold > regular, "Semibold {semibold}, regular {regular}");
+}

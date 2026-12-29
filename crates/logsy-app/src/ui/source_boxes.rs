@@ -3,11 +3,12 @@
 
 use std::collections::BTreeSet;
 
-use eframe::egui::{Checkbox, ScrollArea, Ui};
+use eframe::egui::{ScrollArea, Ui};
 use logsy_model::SourceId;
 
 use super::focus_mark::{follow_focus, follow_inside};
 use super::{Palette, sizes};
+use crate::ui::check_marks::check_box;
 use crate::{DisplayText, Workbench};
 
 /// Whether `source` is chosen by `chosen`, where `None` chooses all.
@@ -16,12 +17,13 @@ fn is_chosen(chosen: Option<&BTreeSet<SourceId>>, source: SourceId) -> bool {
 }
 
 /// One box for each of `sources`, ticked if it is chosen by `chosen` unless
-/// the user changed it, which `toggled` keeps. They scroll in an area of
-/// their own height, which follows the keyboard.
+/// the user changed it, which `toggled` keeps, after `label` unless it is
+/// empty. They scroll in an area of their own height, which follows the
+/// keyboard.
 pub(super) fn draw_source_boxes(
     ui: &mut Ui,
     palette: &Palette,
-    salt: &str,
+    (salt, label): (&str, &str),
     chosen: Option<&BTreeSet<SourceId>>,
     sources: &[(SourceId, String)],
     toggled: &mut BTreeSet<SourceId>,
@@ -37,11 +39,13 @@ pub(super) fn draw_source_boxes(
         .show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.spacing_mut().item_spacing.x = 2.0 * sizes::SPACE;
-                ui.label("Sources:");
+                if !label.is_empty() {
+                    ui.label(label);
+                }
                 for (source, title) in sources {
                     let was = is_chosen(chosen, *source);
                     let mut is_on = was != toggled.contains(source);
-                    let response = ui.add(Checkbox::new(&mut is_on, title.as_str()));
+                    let response = check_box(ui, palette, &mut is_on, title.as_str());
                     at_source = follow_focus(ui, &response, palette).or(at_source);
                     if is_on == was {
                         toggled.remove(source);

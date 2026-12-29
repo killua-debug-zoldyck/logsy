@@ -8,6 +8,7 @@ use super::entered::is_entered;
 use super::focus_mark::name_control;
 use super::{Palette, sizes};
 use crate::DraftRedaction;
+use crate::ui::check_marks::{check_box, radio};
 
 /// What the user asked of one rule.
 #[derive(Default)]
@@ -41,7 +42,7 @@ pub(super) fn draw_redaction_rule(
         if takes_focus {
             pattern.request_focus();
         }
-        let regex = ui.checkbox(&mut rule.input.is_regex, "Regex");
+        let regex = check_box(ui, palette, &mut rule.input.is_regex, "Regex");
         name_control(
             ui,
             palette,
@@ -49,7 +50,7 @@ pub(super) fn draw_redaction_rule(
             format!("Regular expression, rule {number}"),
         );
         let mut matches_case = rule.input.case == CaseSensitivity::Sensitive;
-        let case = ui.checkbox(&mut matches_case, "Match case");
+        let case = check_box(ui, palette, &mut matches_case, "Match case");
         rule.input.case = if matches_case {
             CaseSensitivity::Sensitive
         } else {
@@ -58,7 +59,7 @@ pub(super) fn draw_redaction_rule(
         name_control(ui, palette, &case, format!("Match case, rule {number}"));
         // A regular expression says it itself, with `\b`.
         if !rule.input.is_regex {
-            let word = ui.checkbox(&mut rule.input.whole_word, "Whole word");
+            let word = check_box(ui, palette, &mut rule.input.whole_word, "Whole word");
             name_control(ui, palette, &word, format!("Whole word, rule {number}"));
         }
         ui.end_row();
@@ -90,7 +91,7 @@ pub(super) fn draw_redaction_rule(
                 format!("The manifest withholds the pattern of rule {number}"),
             ),
         ] {
-            let option = ui.radio(rule.disclosure == Some(disclosure), text);
+            let option = radio(ui, palette, rule.disclosure == Some(disclosure), text);
             name_control(ui, palette, &option, label);
             if option.clicked() {
                 rule.disclosure = Some(disclosure);

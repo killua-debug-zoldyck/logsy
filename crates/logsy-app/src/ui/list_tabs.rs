@@ -4,7 +4,8 @@
 use eframe::egui::{Align, Button, Layout, Role, Ui, UiBuilder};
 
 use super::Palette;
-use super::focus_mark::{mark_focus, name_control};
+use super::focus_mark::mark_focus;
+use crate::ui::icons::cross_button;
 
 /// A tab of the row.
 pub(super) struct ListTab<K> {
@@ -50,8 +51,7 @@ pub(super) fn draw_list_tabs<K: Copy + PartialEq>(
                     action = Some(ListTabAction::Show(tab.kind));
                 }
                 if tab.closes {
-                    let close = ui.small_button("x");
-                    name_control(ui, palette, &close, format!("Close {}", tab.name));
+                    let close = cross_button(ui, palette, &format!("Close {}", tab.name));
                     if close.clicked() {
                         action = Some(ListTabAction::Close(tab.kind));
                     }

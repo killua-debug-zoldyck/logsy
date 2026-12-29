@@ -125,6 +125,8 @@ impl Logs {
             profiles: ProfileLimits::default(),
             regex: self.workbench.config.search.regex,
             buckets: AggregationLimits::default(),
+            // The finer buckets these tests were written for.
+            most_buckets: 240,
             top_field: None,
         }
     }

@@ -128,10 +128,13 @@ fn ctrl_l_shows_the_one_tab_and_a_metric_typed_in_the_form_is_charted() {
     let a = open(&mut window, "a.log", &values_log(100, 600));
     choose(&mut window, a, timed_profile());
     window.send(vec![key_with(Key::L, Modifiers::CTRL)]);
-    says(&mut window, "Define a metric below, then choose Chart.");
-    click(&mut window, "Name");
+    says(
+        &mut window,
+        "A metric is a number in each event, such as took=12ms.",
+    );
+    click(&mut window, "such as Took");
     window.send(vec![Event::Text("took".to_owned())]);
-    click(&mut window, "Profile field");
+    click(&mut window, "such as took");
     window.send(vec![Event::Text("took".to_owned())]);
     window.send(vec![key(Key::Enter)]);
     read(&mut window);
@@ -165,8 +168,8 @@ fn an_error_is_shown_right_after_the_input_that_caused_it() {
     };
     // The second row's group field holds "other"; the error is on the line
     // right under it.
-    // The row of metric 2 ends with its Remove button.
-    let group = drawn.iter().rfind(|(_, text)| text == "Remove");
+    // The row of metric 2 starts with its number.
+    let group = drawn.iter().rfind(|(_, text)| text == "2.");
     let Some((group, _)) = group else {
         panic!("no second row: {drawn:?}");
     };
@@ -354,7 +357,7 @@ fn enter_in_a_field_charts_and_does_not_move_the_cursor() {
     focus_plot(&mut window);
     window.send(vec![key(Key::Home)]);
     window.settle();
-    click(&mut window, "Unit, such as ms");
+    click(&mut window, "such as ms");
     window.send(vec![Event::Text("s".to_owned())]);
     window.send(vec![key(Key::Enter)]);
     read(&mut window);
@@ -369,6 +372,28 @@ fn enter_in_a_field_charts_and_does_not_move_the_cursor() {
         .metrics()
         .and_then(|one| one.selection().cursor());
     assert_eq!(cursor, None);
+}
+
+#[test]
+fn chart_is_in_view_without_scrolling_when_the_tab_opens() {
+    let mut window = Window::with_config(quick());
+    let a = open(&mut window, "a.log", &values_log(100, 600));
+    choose(&mut window, a, timed_profile());
+    window.send(vec![key_with(Key::L, Modifiers::CTRL)]);
+    let output = window.settle();
+    let text = seen(&window, &output);
+    assert!(text.iter().any(|one| one == "Chart"), "{text:?}");
+    assert!(text.iter().any(|one| one == "Add a metric"), "{text:?}");
+    // Charted, the form keeps Chart in view above the chart.
+    window.main.workbench_mut().set_metrics_choice(MetricsTab {
+        series: vec![field("took")],
+        ..MetricsTab::default()
+    });
+    read(&mut window);
+    window.size = vec2(1280.0, 760.0);
+    let output = window.settle();
+    let text = seen(&window, &output);
+    assert!(text.iter().any(|one| one == "Chart"), "{text:?}");
 }
 
 #[test]
@@ -487,4 +512,38 @@ fn the_menus_show_either_chart_with_the_pointer_or_the_keys() {
     window.send(vec![key(Key::Enter)]);
     window.settle();
     assert_eq!(shown(&window), "Metrics");
+}
+
+#[test]
+fn the_events_strip_waits_for_the_other_tabs_and_the_columns_keep_their_names() {
+    let mut window = Window::with_config(quick());
+    let a = open(&mut window, "a.log", &values_log(100, 600));
+    choose(&mut window, a, timed_profile());
+    crate::frequency::show_events(&mut window);
+    says(&mut window, "Expand");
+    window.send(vec![key_with(Key::L, Modifiers::CTRL)]);
+    window.settle();
+    assert!(
+        !window.text().contains("Expand"),
+        "the strip is on the Metrics tab"
+    );
+    click(&mut window, "such as Took");
+    window.send(vec![Event::Text("took".to_owned())]);
+    let drawn = crate::support::texts(&window.settle());
+    let place = |text: &str| {
+        let found = drawn.iter().find(|(_, one)| one == text);
+        found
+            .map(|(rect, _)| *rect)
+            .unwrap_or_else(|| panic!("no {text:?}: {drawn:?}"))
+    };
+    // The name of the column stays over what is typed under it.
+    let heading = place("Name");
+    let typed = place("took");
+    assert!(heading.max.y <= typed.min.y, "{heading:?} {typed:?}");
+    assert!(
+        (heading.min.x - typed.min.x).abs() <= 12.0,
+        "{heading:?} {typed:?}"
+    );
+    crate::tabs::click_on(&mut window, "a.log", 0);
+    says(&mut window, "Expand");
 }

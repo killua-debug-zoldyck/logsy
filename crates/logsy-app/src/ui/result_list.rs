@@ -1,4 +1,4 @@
-use eframe::egui::{Align2, Button, FontId, Painter, Pos2, Rect, Ui, pos2};
+use eframe::egui::{Align2, Button, FontId, Grid, Painter, Pos2, Rect, Ui, pos2, vec2};
 use logsy_model::SourceId;
 
 use super::focus_mark::mark_focus;
@@ -7,6 +7,13 @@ use super::number_text::grouped;
 use super::row_list::{RowList, Rows};
 use super::{Palette, sizes};
 use crate::{ActiveSearch, DisplayText, ResultText, Workbench};
+
+/// What the empty list says: each key, plainly, and what it does.
+const KEYS: [(&str, &str); 3] = [
+    ("Enter", "Search the file that is shown"),
+    ("F3", "Next match"),
+    ("Shift + F3", "Previous match"),
+];
 
 /// Columns of a result that are laid out, and that a screen reader is given.
 const COLUMNS: usize = 1_000;
@@ -43,10 +50,7 @@ impl ResultList {
     ) -> bool {
         let shown = workbench.view().map(|view| view.source.id());
         let Some(search) = workbench.active_search() else {
-            ui.weak(
-                "Enter in the search field searches the file that is shown. F3 and Shift + F3 \
-                 go to the next and the previous match.",
-            );
+            draw_keys(ui);
             return false;
         };
         if shown != Some(search.source()) {
@@ -205,4 +209,18 @@ fn spoken(search: &ActiveSearch, index: u64) -> String {
         }
         Some(Err(_)) | None => number,
     }
+}
+
+/// Says, while there is no search, how to search and step: each key in
+/// Primary text, then what it does in Secondary, in two columns.
+fn draw_keys(ui: &mut Ui) {
+    Grid::new("keys of the matches")
+        .spacing(vec2(sizes::GROUP_GAP, sizes::SPACE))
+        .show(ui, |ui| {
+            for (keys, does) in KEYS {
+                ui.label(keys);
+                ui.weak(does);
+                ui.end_row();
+            }
+        });
 }

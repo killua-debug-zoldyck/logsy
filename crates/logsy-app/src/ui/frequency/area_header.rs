@@ -7,7 +7,6 @@ use eframe::egui::{Button, Label, RichText, Ui};
 use super::frequency_text::{breadcrumb, stage_text};
 use crate::ui::Palette;
 use crate::ui::focus_mark::follow_focus;
-use crate::ui::sizes;
 use crate::{FrequencyStage, Workbench};
 
 /// What the user asks for in the header.
@@ -36,9 +35,7 @@ pub(super) fn draw_header(
     };
     let stage = active.stage();
     ui.horizontal_wrapped(|ui| {
-        ui.add(Label::new(
-            RichText::new("Events").size(sizes::HEADING).strong(),
-        ));
+        ui.add(Label::new(RichText::new("Events").heading()));
         ui.label(stage_text(active, workbench));
         ui.label(breadcrumb(workbench.frequency_choice()));
         ui.label("Times are UTC.");

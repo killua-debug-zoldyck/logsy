@@ -16,7 +16,9 @@
 mod app_icon;
 mod bookmark_list;
 mod bookmark_messages;
+mod buttons;
 mod chart;
+mod check_marks;
 mod choice_row;
 mod closing;
 mod command_line;
@@ -35,11 +37,13 @@ mod folder_dialog;
 #[cfg(test)]
 mod folder_progress_tests;
 mod fonts;
+mod form;
 mod frame_loop;
 mod frequency;
 mod go_to_dialog;
 mod highlight_dialog;
 mod highlight_rule_row;
+mod icons;
 mod keys_dialog;
 mod lay_out_text;
 mod list_panel;
@@ -59,6 +63,7 @@ mod notices;
 mod number_text;
 mod open_path_dialog;
 mod path_field;
+mod picker;
 mod preview;
 mod reader_dialog;
 mod reader_settings;
@@ -98,16 +103,18 @@ pub use crate::command::Action;
 pub use command_line::{CommandLine, USAGE, UsageError};
 pub use commands::{COMMANDS, Command, Keys, Menu, shortcuts};
 pub use fonts::{
-    FontError, LoadedFonts, bold_log_family, installed_log_fonts, load_fonts, windows_font_folder,
+    FontError, LoadedFonts, bold_log_family, heading_family, installed_log_fonts, load_fonts,
+    windows_font_folder,
 };
 pub use frame_loop::FrameLoop;
 pub use log_view::{LOG_KEYS, LogAsked, LogKey, LogView};
 pub use logsy_window::LogsyWindow;
 pub use main_view::{MainView, NotStored};
+pub use picker::{answer_pick, take_pick};
 pub use reader_settings::ReaderSettings;
 pub use start::{WindowOptions, run, run_with};
 pub use start_error::StartError;
 pub use tokens::{
     FillInk, FillMark, FillPattern, HighlightTints, LEVEL_FILLS, LevelFills, NEUTRAL_VIOLET,
-    Palette, apply_tokens, sizes,
+    Palette, apply_tokens, fit_spacing, sizes,
 };

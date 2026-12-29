@@ -51,6 +51,219 @@ fn sampled(window: &mut Window) -> String {
 }
 
 #[test]
+fn choosing_a_card_reveals_its_zone_without_taking_the_cards_keyboard() {
+    let mut window = Window::new();
+    window.ctx.enable_accesskit();
+    open(&mut window, "web.log", &web_log(100, ""));
+    open_drawer(&mut window, "web.log");
+    crate::live::wait_for(&mut window, " · Suggested");
+    click_card(&mut window, GENERIC);
+    crate::setup_support::assert_zone_is_visible(&mut window);
+    assert!(focused(&window.settle()).starts_with(GENERIC));
+    // The keyboard is still on the cards: Down goes to the next shown card
+    // (here the folded ones are skipped).
+    window.act(vec![key(Key::ArrowDown)]);
+    let down = focused(&window.settle());
+    assert!(down.starts_with("Don't read this file"), "{down}");
+}
+
+#[test]
+fn utc_stays_visible_after_preview_and_only_an_accepted_zone_is_confirmed() {
+    use eframe::egui::accesskit::Role;
+    let mut window = Window::new();
+    window.ctx.enable_accesskit();
+    open(&mut window, "web.log", &web_log(100, ""));
+    open_drawer(&mut window, "web.log");
+    crate::live::wait_for(&mut window, " · Suggested");
+    click_card(&mut window, GENERIC);
+    assert!(!window.text().contains("Times are read as"));
+    click(&mut window, "UTC");
+    assert_eq!(sampled(&mut window), GENERIC);
+    crate::setup_support::assert_zone_is_visible(&mut window);
+    let tree = Tree::of(&window.settle());
+    let zone = tree
+        .all(Role::TextInput)
+        .into_iter()
+        .find(|node| crate::accessible::name(node) == "Time zone of web.log")
+        .expect("the zone field");
+    assert_eq!(zone.value(), Some("UTC"));
+    says(&mut window, "Times are read as UTC.");
+    let zone = window
+        .ctx
+        .read_response(eframe::egui::Id::unique(("Time zone", "web.log")))
+        .expect("the zone field")
+        .rect;
+    crate::setup_support::click_at(&mut window, zone.center());
+    window.act(vec![
+        key_with(Key::A, Modifiers::CTRL),
+        Event::Text("wrong/zone".to_owned()),
+    ]);
+    assert!(!window.text().contains("Times are read as"));
+    window.act(vec![key_with(Key::A, Modifiers::CTRL), key(Key::Backspace)]);
+    assert!(!window.text().contains("Times are read as"));
+}
+
+#[test]
+fn the_drawer_close_button_is_right_of_its_title_with_the_same_accessible_name() {
+    let (mut window, _) = drawer(20, "Z");
+    let output = window.settle();
+    let drawn = crate::support::texts(&output);
+    let title = drawn
+        .iter()
+        .find(|(_, text)| *text == drawer_heading("web.log"))
+        .expect("the drawer title")
+        .0;
+    let tree = Tree::of(&output);
+    let close = tree
+        .all(eframe::egui::accesskit::Role::Button)
+        .into_iter()
+        .find(|node| crate::accessible::name(node) == "Close how web.log is read, without applying")
+        .expect("the named Close button")
+        .bounds()
+        .expect("Close bounds");
+    assert!(
+        close.x0 > f64::from(title.max.x),
+        "Close {close:?}, title {title:?}"
+    );
+    assert!(close.y0 <= f64::from(title.center().y) && close.y1 >= f64::from(title.center().y));
+    // At the right edge of the drawer, where every card's Copy ends, not
+    // merely after the title.
+    let copy = drawn
+        .iter()
+        .filter(|(_, text)| *text == "Copy")
+        .map(|(rect, _)| rect.max.x)
+        .fold(f32::MIN, f32::max);
+    assert!(
+        close.x1 >= f64::from(copy),
+        "Close ends at {}, Copy at {copy}",
+        close.x1
+    );
+}
+
+#[test]
+fn no_marked_line_note_is_below_all_sample_buttons() {
+    let (mut window, _) = drawer(20, "Z");
+    click_card(&mut window, UTC);
+    let drawn = crate::support::texts(&window.settle());
+    let rect = |label: &str| {
+        drawn
+            .iter()
+            .find(|(_, text)| text == label)
+            .unwrap_or_else(|| panic!("missing {label}"))
+            .0
+    };
+    let note = rect("No line is marked.");
+    for button in [
+        "From the start",
+        "From the marked line",
+        "Open full preview",
+    ] {
+        assert!(
+            note.min.y > rect(button).max.y,
+            "{note:?} beside {button} at {:?}",
+            rect(button)
+        );
+    }
+}
+
+#[test]
+fn only_no_time_found_card_counts_use_muted_text() {
+    let (mut window, _) = drawer(100, "Z");
+    for (name, color) in [
+        (ISO, logsy_app::ui::NEUTRAL_VIOLET.muted_text),
+        (GENERIC, logsy_app::ui::NEUTRAL_VIOLET.secondary_text),
+        (UTC, logsy_app::ui::NEUTRAL_VIOLET.secondary_text),
+    ] {
+        let text = card(&mut window, name);
+        let output = window.settle();
+        let section = output
+            .shapes
+            .iter()
+            .find_map(|clipped| match &clipped.shape {
+                eframe::egui::Shape::Text(shape) if shape.galley.text() == text => {
+                    shape.galley.job.sections.last()
+                }
+                _ => None,
+            })
+            .expect("the card count's text section");
+        assert_eq!(section.format.color, color, "{name}");
+    }
+}
+
+/// Muted text is 3.77:1 on Selection, below AA: a chosen card's quiet
+/// count is drawn in Secondary text instead (DESIGN.md).
+#[test]
+fn a_chosen_card_keeps_its_no_time_found_count_readable() {
+    let (mut window, _) = drawer(100, "Z");
+    click_card(&mut window, ISO);
+    let text = card(&mut window, ISO);
+    let output = window.settle();
+    let section = output
+        .shapes
+        .iter()
+        .find_map(|clipped| match &clipped.shape {
+            eframe::egui::Shape::Text(shape) if shape.galley.text() == text => {
+                shape.galley.job.sections.last()
+            }
+            _ => None,
+        })
+        .expect("the chosen card's count");
+    assert_eq!(
+        section.format.color,
+        logsy_app::ui::NEUTRAL_VIOLET.secondary_text
+    );
+}
+
+#[test]
+fn cards_that_read_no_time_fold_behind_one_button_and_the_others_stay() {
+    let (mut window, _) = drawer(150, "Z");
+    let shown = |window: &mut Window| -> Vec<String> {
+        crate::support::texts(&window.settle())
+            .into_iter()
+            .map(|(_, text)| text)
+            .collect()
+    };
+    let before = shown(&mut window);
+    let first = |texts: &[String], name: &str| {
+        texts.iter().any(|text| {
+            text.split('\n')
+                .next()
+                .is_some_and(|line| line.starts_with(name))
+        })
+    };
+    // The suggested card and one that only needs a zone stay; one that
+    // reads no time is folded, and the button says how many are.
+    assert!(first(&before, UTC) && first(&before, GENERIC));
+    assert!(!first(&before, ISO), "{before:?}");
+    assert!(first(&before, "Don't read this file"));
+    let fold = before
+        .iter()
+        .find(|text| {
+            text.starts_with("Show ") && text.ends_with(" more that read no time in this file")
+        })
+        .expect("the fold button")
+        .clone();
+    click(&mut window, &fold);
+    let after = shown(&mut window);
+    assert!(first(&after, ISO), "{after:?}");
+    let hide = after
+        .iter()
+        .find(|text| text.starts_with("Hide the "))
+        .expect("the button hides them again")
+        .clone();
+    click(&mut window, &hide);
+    assert!(!first(&shown(&mut window), ISO));
+    // A folded card that is chosen stays in sight when the fold closes.
+    click_card(&mut window, ISO);
+    let hide = shown(&mut window)
+        .into_iter()
+        .find(|text| text.starts_with("Hide the "))
+        .expect("the hide button");
+    click(&mut window, &hide);
+    assert!(first(&shown(&mut window), ISO));
+}
+
+#[test]
 fn each_card_says_how_many_of_the_first_records_it_places_on_the_timeline() {
     let (mut window, _) = drawer(150, "Z");
     let utc = card(&mut window, UTC);
@@ -164,8 +377,9 @@ fn up_down_and_space_choose_a_card_and_escape_closes_without_change() {
     let first = focused(&window.settle());
     assert!(first.starts_with(UTC), "{first}");
     window.act(vec![key(Key::ArrowDown)]);
+    // The cards that read no time are folded, so Down skips them.
     let down = focused(&window.settle());
-    assert!(down.starts_with(ISO), "{down}");
+    assert!(down.starts_with("Don't read this file"), "{down}");
     window.act(vec![key(Key::ArrowUp)]);
     window.act(vec![key(Key::ArrowUp)]);
     let up = focused(&window.settle());
@@ -319,4 +533,34 @@ fn apply_with_no_card_chosen_does_not_make_the_file_text_only() {
         .collect::<Vec<_>>();
     assert_eq!(chosen.len(), 1, "{chosen:?}");
     assert!(chosen[0].starts_with(UTC), "{chosen:?}");
+}
+
+/// Apply, the one action that finishes the drawer, is the primary button:
+/// filled with the accent (UI polish P3). Cancel and Close are not.
+#[test]
+fn apply_is_the_one_primary_button_of_the_drawer() {
+    use eframe::egui::Shape;
+    let (mut window, _) = drawer(20, "Z");
+    let output = window.settle();
+    let fill_behind = |label: &str| {
+        let text = crate::support::texts(&output)
+            .into_iter()
+            .find(|(_, text)| text == label)
+            .unwrap_or_else(|| panic!("no {label}"))
+            .0;
+        output
+            .shapes
+            .iter()
+            .rev()
+            .find_map(|clipped| match &clipped.shape {
+                Shape::Rect(shape) if shape.rect.contains_rect(text) && shape.fill.a() > 0 => {
+                    Some(shape.fill)
+                }
+                _ => None,
+            })
+    };
+    let accent = logsy_app::ui::NEUTRAL_VIOLET.accent;
+    assert_eq!(fill_behind("Apply"), Some(accent));
+    assert_ne!(fill_behind("Cancel"), Some(accent));
+    assert_ne!(fill_behind("Close"), Some(accent));
 }

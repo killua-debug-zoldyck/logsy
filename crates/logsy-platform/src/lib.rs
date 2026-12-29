@@ -26,6 +26,10 @@
 //! [`PathReach`] tells from a path's text whether opening it could contact
 //! another computer.
 //!
+//! [`pick_path`] shows the Windows picker for a file to open, a folder or a
+//! new file to save, as a [`PickRequest`] describes it, over the window
+//! that owns it.
+//!
 //! [`open_with_default_app`] shows a local file, such as a page of the user
 //! guide, in the program Windows opens it with.
 //!
@@ -57,6 +61,7 @@ mod directory_watch;
 mod file_id;
 mod file_identity;
 mod file_mask;
+mod file_picker;
 mod file_snapshot;
 mod open_failure;
 mod path_identity;
@@ -83,6 +88,7 @@ pub use directory_watch::{DirectoryChange, DirectoryWatcher};
 pub use file_id::FileId;
 pub use file_identity::FileIdentity;
 pub use file_mask::FileMask;
+pub use file_picker::{PickKind, PickRequest, pick_path, start_folder};
 pub use file_snapshot::FileSnapshot;
 pub use open_failure::OpenFailure;
 pub use path_identity::{IdentityCheck, IdentityQuality, PathIdentity, check_path_identity};

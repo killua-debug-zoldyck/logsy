@@ -140,6 +140,7 @@ impl Workbench {
             profiles: ProfileLimits::default(),
             regex: self.config.search.regex,
             buckets: AggregationLimits::default(),
+            most_buckets: self.config.events_buckets.0,
             top_field: choice.top_field,
         };
         // Nothing more is taken from the old task, even if this one is

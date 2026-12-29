@@ -154,9 +154,9 @@ fn a_metric_typed_in_the_form_keeps_its_series_when_the_histogram_is_chosen() {
         crate::timeline_support::open(&mut window, "a.log", &crate::metrics::values_log(100, 600));
     crate::timeline_support::choose(&mut window, a, crate::metrics::timed_profile());
     window.send(vec![key_with(Key::L, Modifiers::CTRL)]);
-    click(&mut window, "Name");
+    click(&mut window, "such as Took");
     window.send(vec![Event::Text("took".to_owned())]);
-    click(&mut window, "Profile field");
+    click(&mut window, "such as took");
     window.send(vec![Event::Text("took".to_owned())]);
     window.send(vec![key(Key::Enter)]);
     read(&mut window);

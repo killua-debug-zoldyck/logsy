@@ -10,13 +10,13 @@
 //! Alt by itself does not go to the bar: egui reports no key for it, and on
 //! keyboards with AltGr, Ctrl and Alt come with every character typed with it.
 
-use eframe::egui::accesskit::{HasPopup, Role};
+use eframe::egui::accesskit::{HasPopup, Role, Toggled};
 use eframe::egui::containers::menu::{MenuBar, MenuButton};
 use eframe::egui::{Button, Context, FocusDirection, Id, Key, Modifiers, Popup, Ui, UiKind};
 
-use super::Palette;
 use super::dialog;
 use super::focus_mark::mark_focus;
+use super::{Palette, sizes};
 
 /// What the bar remembers between frames. There is one bar in the window.
 #[derive(Clone, Default)]
@@ -55,13 +55,15 @@ pub(super) struct MenuItem<'a> {
     pub shortcut: Option<&'a str>,
     /// Why the item cannot run now, if it cannot.
     pub unavailable: Option<&'a str>,
+    /// For an item that switches something on and off: whether it is on.
+    pub checked: Option<bool>,
 }
 
 impl MenuItem<'_> {
     /// Draws the item in a menu of [`show_menu_bar`]. Returns whether it was
     /// chosen.
     pub(super) fn show(&self, ui: &mut Ui, palette: &Palette) -> bool {
-        let mut button = Button::new(self.label);
+        let mut button = Button::selectable(self.checked == Some(true), self.label);
         if let Some(shortcut) = self.shortcut {
             button = button.shortcut_text(shortcut);
         }
@@ -70,7 +72,13 @@ impl MenuItem<'_> {
             response = response.on_disabled_hover_text(why);
         }
         ui.ctx().accesskit_node_builder(response.id, |node| {
-            node.set_role(Role::MenuItem);
+            match self.checked {
+                Some(on) => {
+                    node.set_role(Role::MenuItemCheckBox);
+                    node.set_toggled(if on { Toggled::True } else { Toggled::False });
+                }
+                None => node.set_role(Role::MenuItem),
+            }
             // The name without the keys, which a reader says as such.
             node.set_label(self.label);
             if let Some(shortcut) = self.shortcut {
@@ -127,6 +135,11 @@ pub(super) fn show_menu_bar(
     });
     MenuBar::new().ui(ui, |ui| {
         ctx.accesskit_node_builder(ui.unique_id(), |node| node.set_role(Role::MenuBar));
+        // Each title with the window's gap on either side inside its button
+        // and 4 between buttons: 20 between the words in a roomy window, as
+        // in Windows' own menu bars (owner: "way too tight").
+        ui.spacing_mut().button_padding.x = ui.spacing().item_spacing.x;
+        ui.spacing_mut().item_spacing.x = sizes::SPACE;
         for (index, title) in titles.iter().enumerate() {
             // The title of the open menu looks chosen, also when the keyboard
             // opened it.

@@ -197,6 +197,7 @@ impl MainView {
     /// Draws one frame and handles its input. It reads no file: it draws what
     /// the tasks have found, and starts the next ones.
     pub fn draw(&mut self, ui: &mut Ui) {
+        crate::ui::fit_spacing(ui);
         self.forget_said(ui);
         let editing_note = ui.memory(|m| m.has_focus(super::note_editor::field_id()));
         let mut actions = std::mem::take(&mut self.asked);
@@ -296,7 +297,9 @@ impl MainView {
                 self.draw_drawer_in_place(ui);
                 return;
             }
-            if self.workbench.is_frequency_shown() {
+            // The Metrics tab is a chart of its own: the Events strip
+            // waits for the other tabs (P39).
+            if self.workbench.is_frequency_shown() && !shows_metrics {
                 self.draw_events(ui, log);
             }
             match self.workbench.view() {

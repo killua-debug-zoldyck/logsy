@@ -21,12 +21,10 @@ impl MainView {
             ui.spacing_mut().item_spacing.y = 0.0;
             draw_bar(ui, bar, |ui| self.draw_menus(ui));
             self.workspace.act(ui, actions, &mut self.workbench);
+            self.workspace.draw_path(ui, &palette, &mut self.workbench);
             let has_tabs = !self.workbench.session().tabs().is_empty();
             if has_tabs || self.workspace.has_row(&self.workbench) {
-                draw_bar(ui, bar, |ui| {
-                    self.draw_tab_row(ui);
-                    self.workspace.draw_path(ui, &palette, &mut self.workbench);
-                });
+                draw_bar(ui, bar, |ui| self.draw_tab_row(ui));
             }
             if !self.notices.is_empty() {
                 let done = draw_bar(ui, bar, |ui| self.notices.draw(ui));
@@ -84,8 +82,12 @@ impl MainView {
                 self.tools_width = 0.0;
                 return;
             };
+            // Space between the tabs and the tools, and a line between what
+            // acts on the shown log (Follow) and what acts on all logs.
+            ui.add_space(3.0 * sizes::SPACE);
             let tools = ui.horizontal(|ui| {
                 self.live.draw_follow(ui, &palette, &mut view);
+                ui.separator();
                 let highlights = ui.button("Highlights");
                 mark_focus(ui, &highlights, &palette);
                 let highlights = highlights.on_hover_text("Highlight rules, for all logs");

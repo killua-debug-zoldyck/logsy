@@ -464,3 +464,19 @@ fn of_two_tabs_the_mark_of_the_one_shown_last_counts() {
     window.settle();
     preview_from(&mut window, "from line 4");
 }
+
+#[test]
+fn the_preview_is_a_dialog_like_the_others_with_back_in_its_footer() {
+    let mut window = previewed(MIXED);
+    let drawn = texts(&window.settle());
+    let place = |text: &str| {
+        let found = drawn.iter().rfind(|(_, one)| one == text);
+        found
+            .map(|(rect, _)| *rect)
+            .unwrap_or_else(|| panic!("no {text:?}: {drawn:?}"))
+    };
+    let (title, back) = (place("Parser preview"), place("Back"));
+    let totals = place("All 4 records.");
+    assert!(title.max.y < totals.min.y && totals.max.y < back.min.y);
+    assert!(back.min.x > totals.max.x, "Back is not at the right");
+}

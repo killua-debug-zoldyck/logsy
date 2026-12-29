@@ -4,15 +4,16 @@
 //! rows whose suggestion needs nothing more. It keeps what is entered until
 //! it is applied.
 
-use eframe::egui::{Button, ScrollArea, Ui};
+use eframe::egui::{Button, Grid, Ui, vec2};
 use logsy_model::SourceId;
 use logsy_parser::{BuiltinProfile, ParserProfile, ProfileLimits};
 
-use super::dialog::show_dialog;
-use super::focus_mark::follow_focus;
+use super::dialog::{DialogFrame, show_framed};
+use super::focus_mark::mark_focus;
 use super::source_reading_row::{TableRow, safe};
 use super::{Palette, sizes};
 use crate::source_reading::ReadingDraft;
+use crate::ui::buttons::add_primary;
 use crate::{Suggested, Workbench};
 
 /// The dialog. What is entered is dropped unless it is applied.
@@ -88,9 +89,20 @@ impl SourceReadingDialog {
             }
         }
         let name = "How sources are read";
-        let modal = show_dialog(ui, palette, name, sizes::READING_DIALOG, |ui| {
-            self.draw_content(ui, palette)
-        });
+        let frame = DialogFrame {
+            title: name,
+            purpose: "A file that is not read is left out of the timeline and charts.",
+            width: sizes::READING_DIALOG,
+        };
+        let alone = self.rows.iter().filter(|row| row.takes_suggestion_alone());
+        let alone = alone.count();
+        let modal = show_framed(
+            ui,
+            palette,
+            frame,
+            |ui| self.draw_content(ui, palette),
+            |ui, asked| draw_footer(ui, palette, alone, asked),
+        );
         let closes = modal.should_close();
         let asked = modal.inner;
         if asked.uses_suggestions {
@@ -127,21 +139,19 @@ impl SourceReadingDialog {
             .filter(|row| row.draft.before().profile.is_some());
         let read = read.count();
         let count = self.rows.len();
-        // What a small window has no room for scrolls; the buttons stay.
-        let height = ui.ctx().content_rect().height() - sizes::DIALOG_CHROME;
-        ScrollArea::vertical()
-            .max_height(height.clamp(sizes::CONTROL_HEIGHT, sizes::READING_SOURCES))
-            .min_scrolled_height(sizes::CONTROL_HEIGHT)
+        let sources = if count == 1 { "source" } else { "sources" };
+        ui.label(format!(
+            "{count} open {sources} · {read} read · {} not read.",
+            count - read
+        ));
+        ui.add_space(sizes::GROUP_GAP - ui.spacing().item_spacing.y);
+        // The rows are one table, so that the profiles, states and buttons
+        // of every source line up, 8 apart (owner: one structure).
+        Grid::new("how sources are read")
+            .num_columns(3)
+            .spacing(vec2(sizes::GROUP_GAP, sizes::GAP))
             .show(ui, |ui| {
-                ui.heading("How sources are read");
-                let sources = if count == 1 { "source" } else { "sources" };
-                ui.label(format!(
-                    "{count} open {sources} · {read} read · {} not read. Sources without a \
-                     profile are left out of the timeline and charts. Nothing is chosen for you.",
-                    count - read
-                ));
                 for (index, row) in self.rows.iter_mut().enumerate() {
-                    ui.separator();
                     let is_first = takes_focus && index == 0;
                     let done = row.draw(ui, palette, &self.names, is_first);
                     asked.applies |= done.entered;
@@ -150,21 +160,6 @@ impl SourceReadingDialog {
                     }
                 }
             });
-        ui.separator();
-        let alone = self.rows.iter().filter(|row| row.takes_suggestion_alone());
-        let alone = alone.count();
-        ui.horizontal_wrapped(|ui| {
-            let text = format!("Use all suggestions ({alone})");
-            let uses = ui.add_enabled(alone > 0, Button::new(text));
-            follow_focus(ui, &uses, palette);
-            asked.uses_suggestions = uses.clicked();
-            let apply = ui.button("Apply");
-            follow_focus(ui, &apply, palette);
-            asked.applies |= apply.clicked();
-            let cancel = ui.button("Cancel");
-            follow_focus(ui, &cancel, palette);
-            asked.cancels = cancel.clicked();
-        });
         asked
     }
 
@@ -200,4 +195,19 @@ impl SourceReadingDialog {
         self.is_open = false;
         Some(is_changed)
     }
+}
+
+/// The buttons at the foot of the dialog: the suggestions for every row
+/// that needs nothing more, `alone`, then Apply and Cancel.
+fn draw_footer(ui: &mut Ui, palette: &Palette, alone: usize, asked: &mut Asked) {
+    let text = format!("Use all suggestions ({alone})");
+    let uses = ui.add_enabled(alone > 0, Button::new(text));
+    mark_focus(ui, &uses, palette);
+    asked.uses_suggestions = uses.clicked();
+    let apply = add_primary(ui, palette, true, "Apply");
+    mark_focus(ui, &apply, palette);
+    asked.applies |= apply.clicked();
+    let cancel = ui.button("Cancel");
+    mark_focus(ui, &cancel, palette);
+    asked.cancels = cancel.clicked();
 }

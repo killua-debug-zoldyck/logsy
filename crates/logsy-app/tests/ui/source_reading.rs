@@ -167,7 +167,10 @@ fn choosing_again_builds_the_timeline_again() {
     window.act(vec![Event::Text("UTC".to_owned())]);
     click(&mut window, "Apply");
     let shown = timeline_rows(&built(&mut window));
-    assert!(shown[0].starts_with("2026-03-01T09:00:00Z"), "{shown:?}");
+    assert!(
+        shown[0].starts_with("2026-03-01T09:00:00.000Z"),
+        "{shown:?}"
+    );
     click(&mut window, "How sources are read");
     crate::live::wait_for(&mut window, "Use all suggestions");
     click(&mut window, "UTC");
@@ -181,7 +184,7 @@ fn choosing_again_builds_the_timeline_again() {
     window.act(vec![key(Key::Enter)]);
     let shown = timeline_rows(&built(&mut window));
     assert!(
-        shown[0].starts_with("2026-03-01T08:00:00Z"),
+        shown[0].starts_with("2026-03-01T08:00:00.000Z"),
         "{shown:?} {}",
         all_text(&window.settle())
     );
@@ -238,7 +241,7 @@ fn the_dialog_does_not_say_what_reads_with_the_choices() {
     let mut window = asked();
     let text = window.text();
     assert!(
-        text.contains("Sources without a profile are left out of the timeline and charts."),
+        text.contains("A file that is not read is left out of the timeline and charts."),
         "{text}"
     );
     assert!(!text.contains("Not in the timeline"), "{text}");
@@ -270,4 +273,33 @@ fn the_setup_of_a_row_opens_its_drawer_with_what_was_entered() {
     crate::live::wait_for(&mut window, "How a.log is read");
     says(&mut window, "Before Apply: its times have no offset");
     assert_eq!(chosen(&window)[0].0, None, "nothing was applied");
+}
+
+#[test]
+fn the_sources_are_one_table_and_the_buttons_are_at_its_foot() {
+    let mut window = asked();
+    window.ctx.enable_accesskit();
+    window.settle();
+    let output = window.settle();
+    let tree = crate::accessible::Tree::of(&output);
+    let bounds = |role: Role, wanted: &str| {
+        let node = tree.all(role).into_iter();
+        let node = node
+            .into_iter()
+            .find(|node| crate::accessible::name(node) == wanted);
+        node.and_then(Node::bounds)
+            .unwrap_or_else(|| panic!("no {wanted}"))
+    };
+    let first = bounds(Role::ComboBox, "Profile of a.log");
+    let second = bounds(Role::ComboBox, "Profile of b.log");
+    assert_eq!(first.x0, second.x0, "the profiles do not line up");
+    let gap = second.y0 - first.y1;
+    assert!(gap >= 8.0, "the rows are {gap} apart");
+    let apply = bounds(Role::Button, "Apply");
+    let setup = bounds(Role::Button, "Open the setup of b.log");
+    assert!(apply.y0 > setup.y1, "Apply is not under the table");
+    // In the footer, at the right, as in every dialog.
+    let cancel = bounds(Role::Button, "Cancel");
+    let close = bounds(Role::Button, "Close How sources are read");
+    assert!((cancel.x1 - close.x1).abs() <= 1.0, "{cancel:?} {close:?}");
 }

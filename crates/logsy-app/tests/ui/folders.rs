@@ -61,13 +61,20 @@ fn masks_subfolders_and_the_limit_are_entered_by_keys_alone() {
     let names = ["a.log", "b.log", "c.txt", "sub/d.log", "sub/e.log"];
     let folder = folder_with(&window, &names);
     window.act(vec![key_with(Key::O, CTRL_SHIFT)]);
-    says(&mut window, "0 of 200 possible tabs are open");
+    // Which files waits behind one line until it is changed.
+    says(&mut window, "All files, at most 200");
+    assert!(!window.text().contains("Leave out"), "it waits");
     enter(&mut window, &format!("\"{}\"", folder.display()));
+    // Past Browse…, Also files in subfolders, then Change… gives the first
+    // file field the keyboard.
+    window.act(vec![key(Key::Tab)]);
+    window.act(vec![key(Key::Space)]);
+    window.act(vec![key(Key::Tab)]);
+    window.act(vec![key(Key::Space)]);
+    says(&mut window, "0 of 200 possible tabs are open");
     enter(&mut window, "*.log; *.evtx");
     enter(&mut window, "b*");
     enter(&mut window, "2");
-    window.act(vec![key(Key::Space)]);
-    window.act(vec![key(Key::Tab)]);
     window.act(vec![key(Key::Space)]);
     assert_eq!(titles(&window), ["a.log", "d.log"]);
     assert_eq!(rows(&window.settle())[0].1, "a.log");
@@ -75,10 +82,7 @@ fn masks_subfolders_and_the_limit_are_entered_by_keys_alone() {
         &mut window,
         "1 more were not opened, because of the limit that you chose",
     );
-    assert!(
-        !window.text().contains("At most so many files"),
-        "it closed"
-    );
+    assert!(!window.text().contains("Most files"), "it closed");
 }
 
 #[test]
@@ -99,20 +103,27 @@ fn a_wrong_choice_shows_its_reason_and_keeps_what_was_entered() {
     window.act(vec![key(Key::Enter)]);
     says(&mut window, "Enter the path of a folder");
     enter(&mut window, &folder.display().to_string());
+    // Past Browse… and the check box to Change….
+    window.act(vec![key(Key::Tab)]);
+    window.act(vec![key(Key::Tab)]);
+    window.act(vec![key(Key::Space)]);
     enter(&mut window, r"sub\*.log");
     click_on(&mut window, "Open files", 0);
     says(&mut window, "a mask matches file names only");
     assert!(titles(&window).is_empty());
-    // The first field has the keyboard again.
+    // The first field has the keyboard again; past Browse… and the check
+    // box are the fields of which files, shown for the check.
+    window.act(vec![key(Key::Tab)]);
+    window.act(vec![key(Key::Tab)]);
     window.act(vec![key(Key::Tab)]);
     enter(&mut window, "*.log");
     enter(&mut window, "");
     enter(&mut window, "0");
     click_on(&mut window, "Open files", 0);
     says(&mut window, "must be between 1 and");
-    window.act(vec![key(Key::Tab); 1]);
-    window.act(vec![key(Key::Tab)]);
-    window.act(vec![key(Key::Tab)]);
+    for _ in 0..5 {
+        window.act(vec![key(Key::Tab)]);
+    }
     enter(&mut window, "7");
     click_on(&mut window, "Open files", 0);
     assert_eq!(titles(&window), ["a.log"]);

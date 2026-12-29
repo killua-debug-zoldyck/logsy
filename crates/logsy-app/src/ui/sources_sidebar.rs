@@ -33,6 +33,11 @@ struct Entry {
 }
 
 impl SourcesSidebar {
+    /// Whether the user closed it for the session.
+    pub(super) fn is_closed(&self) -> bool {
+        self.is_closed
+    }
+
     /// Opens it if it is closed, and closes it if it is open.
     pub(super) fn toggle(&mut self) {
         self.is_closed = !self.is_closed;
@@ -72,7 +77,7 @@ impl SourcesSidebar {
             .min_size(sizes::SIDEBAR_MIN)
             .max_size(width / 3.0)
             .show(ui, |ui| {
-                ui.label(RichText::new("Sources").size(sizes::HEADING).strong());
+                ui.label(RichText::new("Sources").heading());
                 ScrollArea::vertical()
                     .id_salt("sources sidebar")
                     .auto_shrink([false, true])

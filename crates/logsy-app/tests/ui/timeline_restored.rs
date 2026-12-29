@@ -10,7 +10,6 @@ use logsy_parser::{BuiltinProfile, Severity, SeverityFilter};
 
 use crate::log_window::{Window, key, key_with};
 use crate::support::{must, texts};
-use crate::tabs::click_on;
 use crate::timeline_support::{
     built, choice, choose, click, open, says, show_timeline, text_log, timeline_rows, two_logs,
 };
@@ -62,6 +61,9 @@ fn a_restored_timeline_opens_with_its_filters_on_screen() {
     built(&mut window);
     says(&mut window, "5 entries of 40 events");
     says(&mut window, "A saved text filter is on.");
+    // The line over the filters says the time; Change… shows its field.
+    says(&mut window, "from 2026-03-01 09:00:00");
+    crate::timeline_support::show_filters(&mut window);
     assert!(
         texts(&window.settle())
             .iter()
@@ -118,7 +120,7 @@ fn choosing_not_in_the_timeline_leaves_the_source_out() {
     let (mut window, a, _) = two_logs(WorkbenchConfig::default(), 5);
     show_timeline(&mut window);
     click(&mut window, "How sources are read");
-    click_on(&mut window, "Generic timestamped text", 0);
+    crate::tabs::click_named(&mut window, "Profile of a.log");
     click(&mut window, "Not read");
     window.act(vec![key(Key::Tab)]);
     click(&mut window, "Apply");

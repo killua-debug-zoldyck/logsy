@@ -191,9 +191,8 @@ fn the_list_has_the_bookmarks_of_every_open_file() {
     let expected = [
         "Export evidence…",
         "Edit note",
-        "2 current",
         "Remove",
-        "2 bookmarks in 2 files",
+        "2 bookmarks in 2 files, 2 current",
         "4",
         "app.log",
         "line 4",
@@ -358,6 +357,30 @@ fn a_window_with_bookmarks_is_idle() {
 }
 
 #[test]
+fn the_sign_is_as_tall_as_a_line_and_the_count_names_one_file() {
+    let mut window = Window::showing(&lines(1_000));
+    click_number(&mut window, 4);
+    let output = window.settle();
+    let heights = output
+        .shapes
+        .iter()
+        .filter_map(|clipped| match &clipped.shape {
+            Shape::Path(path) if path.fill == NEUTRAL_VIOLET.accent => {
+                let bounds = Rect::from_points(&path.points);
+                (bounds.max.x < 20.0).then(|| bounds.height())
+            }
+            _ => None,
+        });
+    let heights: Vec<f32> = heights.collect();
+    assert!(!heights.is_empty());
+    for height in heights {
+        assert!((height - sizes::BOOKMARK[1]).abs() < 0.5, "{height}");
+    }
+    window.act(vec![key_with(Key::B, CTRL)]);
+    says(&mut window, "1 bookmark in app.log, 1 current");
+}
+
+#[test]
 fn the_sign_fits_beside_long_numbers() {
     let mut window = Window::showing(&lines(123_456));
     window.act(vec![key(Key::End)]);
@@ -366,7 +389,8 @@ fn the_sign_fits_beside_long_numbers() {
     let numbers = texts(&output);
     let number = numbers.iter().find(|(_, text)| text == "123450");
     let left = number.map_or(0.0, |(rect, _)| rect.min.x);
-    assert!(sizes::SPACE + sizes::BOOKMARK[0] <= left, "{left}");
+    // The sign has a lane of its own, with room before the number.
+    assert!(2.0 * sizes::SPACE + sizes::BOOKMARK[0] <= left, "{left}");
     assert_eq!(signs(&output).len(), 1);
     // A click beside the text is none on a number.
     click(&mut window, pos2(300.0, 300.0));

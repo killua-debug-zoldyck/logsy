@@ -25,22 +25,22 @@
 <p>Open the three <a href="index.html#try-it-with-the-sample-logs">sample logs</a> and <a href="set-up-a-source.html">choose a profile</a> for each, so that Logsy knows their times. Then:</p>
 <ol class="steps path">
   <li>
-    <p>Press <kbd>Ctrl</kbd> + <kbd>E</kbd>, or choose <span class="ui">View ▸ Events chart</span>. The chart opens as a strip above the log, which stays under it. Each bar counts the events of one time bucket, stacked by level: 2,866 events in 181 buckets of 10 s for the samples.</p>
+    <p>Press <kbd>Ctrl</kbd> + <kbd>E</kbd>, or choose <span class="ui">View ▸ Events chart</span>. The chart opens as a strip above the log, which stays under it. Each bar counts the events of one time bucket, stacked by level: 2,866 events in 61 buckets of 30 s for the samples.</p>
   </li>
   <li>
     <p>Click the first bar where the errors pile up, at 10:18. That chooses its bucket and gives the chart the keyboard. Choosing never moves the log.</p>
     <figure class="shot"><a href="images/events-strip.png"><img src="images/events-strip.png" alt="The Events chart as a strip above the log, with the red error bars from 10:18 ringed and marked 2."></a></figure>
   </li>
   <li>
-    <p>Press <kbd>Shift</kbd> + <kbd>Right</kbd> five times to choose the whole minute. Its numbers are written under the chart: from 10:18:00 to 10:19:00, 152 events, 69 of them errors and 53 warnings.</p>
-    <figure class="shot"><a href="images/events-chosen.png"><img src="images/events-chosen.png" alt="Under the strip: Buckets 109 to 114 of 181, 10:18:00 to 10:19:00 UTC, 152 events: Error 69, Warning 53, Information 30, marked 3, and Go to, marked 4."></a></figure>
+    <p>Press <kbd>Shift</kbd> + <kbd>Right</kbd> once to choose the whole minute. Its numbers are written under the chart: from 10:18:00 to 10:19:00, 152 events, 69 of them errors and 53 warnings.</p>
+    <figure class="shot"><a href="images/events-chosen.png"><img src="images/events-chosen.png" alt="Under the strip: Buckets 37 to 38 of 61, 10:18:00 to 10:19:00 UTC, 152 events: Error 69, Warning 53, Information 30, marked 3, and Go to, marked 4."></a></figure>
   </li>
   <li>
     <p>Click <span class="ui">Go to</span>. The log goes to the first event of that minute.</p>
   </li>
   <li>
-    <p>Click <span class="ui">Expand</span> for the full chart, with its options, the legend, and the numbers of the chosen buckets beside it. <span class="ui">Shrink</span> makes it a strip again, and <span class="ui">Hide</span> hides it.</p>
-    <figure class="shot"><a href="images/events-expanded.png"><img src="images/events-expanded.png" alt="The expanded Events chart: errors, solid red, and warnings, a yellow grid, from 10:18 to 10:22, the chosen minute shaded, its numbers on the right and the legend below."></a></figure>
+    <p>Click <span class="ui">Expand</span> for the full chart, with its options, the legend, and the numbers of the chosen buckets under it. <span class="ui">Shrink</span> makes it a strip again, and <span class="ui">Hide</span> hides it.</p>
+    <figure class="shot"><a href="images/events-expanded.png"><img src="images/events-expanded.png" alt="The expanded Events chart: errors, solid red, and warnings, a yellow grid, from 10:18 to 10:22, the chosen minute shaded, the legend below and the numbers of the chosen minute under it."></a></figure>
   </li>
 </ol>
 
@@ -51,7 +51,7 @@
   <dt>Only some events</dt>
   <dd>Type a word or a <a href="search.html#examples-that-work">pattern</a> in <span class="ui">Count events that match</span> and click <span class="ui">Count</span>: its matches are drawn as a line.</dd>
   <dt>Finer buckets</dt>
-  <dd><span class="ui">Count this range</span> counts the buckets in view again in finer buckets; <span class="ui">Whole time</span> goes back. <span class="ui">Range…</span> counts an exact range of times.</dd>
+  <dd>The chart has at most 90 bars, so that each is wide enough to show its pattern. <span class="ui">Count this range</span> counts the buckets in view again in finer buckets; <span class="ui">Whole time</span> goes back. <span class="ui">Range…</span> counts an exact range of times.</dd>
 </dl>
 
 <h2 id="from-the-chart-to-the-lines">From the chart to the lines</h2>

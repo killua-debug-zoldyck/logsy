@@ -108,6 +108,7 @@ fn ctrl_m_does_nothing_behind_the_dialog() {
 #[test]
 fn ctrl_m_in_a_filter_field_is_not_an_enter_and_types_nothing() {
     let mut window = marked();
+    crate::timeline_support::show_filters(&mut window);
     click(&mut window, "From (UTC)");
     window.send(vec![Event::Text("yesterday".to_owned())]);
     window.act(vec![ctrl_m()]);

@@ -7,6 +7,11 @@ use logsy_parser::BuiltinProfile;
 use super::number_text::grouped;
 use crate::ProfileCount;
 
+/// Whether a counted profile has no time to place or complete.
+pub(super) fn card_count_is_quiet(count: &ProfileCount) -> bool {
+    count.records > 0 && count.timed() == 0
+}
+
 /// "100 of 100 on the timeline", "0 of 100 · 100 need a time zone",
 /// "0 of 100 · no time found". What is placed is what is read and placed,
 /// not what is found (review finding #9).
@@ -87,6 +92,24 @@ mod tests {
         ];
         for (count, expected) in cases {
             assert_eq!(card_count(&count), expected);
+        }
+    }
+
+    #[test]
+    fn only_no_time_found_counts_are_quiet() {
+        assert!(card_count_is_quiet(&count(100, 0, 0, 0)));
+        for count in [
+            count(100, 0, 100, 0),
+            count(100, 0, 0, 100),
+            count(100, 100, 0, 0),
+            count(100, 1, 0, 0),
+            count(0, 0, 0, 0),
+            ProfileCount {
+                unplaced_otherwise: 100,
+                ..count(100, 0, 0, 0)
+            },
+        ] {
+            assert!(!card_count_is_quiet(&count), "{count:?}");
         }
     }
 

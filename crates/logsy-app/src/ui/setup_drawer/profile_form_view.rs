@@ -54,7 +54,7 @@ pub(super) fn draw_form(
         name.request_focus();
     }
     ui.separator();
-    ui.label(RichText::new("Time").strong());
+    ui.label(RichText::new("Time").heading());
     let pattern = "Time pattern, with a group named timestamp";
     field(
         ui,
@@ -87,7 +87,7 @@ pub(super) fn draw_form(
         ui.weak("The format reads an offset (%z) or Unix seconds (%s): no time zone is needed.");
     }
     ui.separator();
-    ui.label(RichText::new("Level").strong());
+    ui.label(RichText::new("Level").heading());
     let level = "Level pattern, with a group named severity";
     field(
         ui,
@@ -128,7 +128,7 @@ fn draw_fields<'a>(
 ) -> Option<FieldAsked> {
     let mut asked = None;
     ui.horizontal(|ui| {
-        ui.label(RichText::new("Fields").strong());
+        ui.label(RichText::new("Fields").heading());
         let add = ui.button("Add a field");
         follow_focus(ui, &add, palette);
         if add.clicked() {

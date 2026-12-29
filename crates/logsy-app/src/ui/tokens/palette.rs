@@ -46,6 +46,10 @@ pub struct Palette {
     /// The edge of a control that is idle, or `None` where its fill alone
     /// sets it apart.
     pub control_edge: Option<Color32>,
+    /// The shadow under dialogs, menus and tooltips, and the dimming behind
+    /// a dialog that must be answered first (owner decision D1); `None`
+    /// where only the theme's colours may be drawn.
+    pub shadow: Option<Color32>,
     /// The series of a chart, in order. Each goes with its own marker and
     /// line pattern, so that none is told by colour alone (DESIGN.md).
     pub series: [Color32; 6],
@@ -69,11 +73,11 @@ pub struct HighlightTints {
 
 /// The Neutral violet theme, the only designed one.
 pub const NEUTRAL_VIOLET: Palette = Palette {
-    background: Color32::from_rgb(0x12, 0x12, 0x12),
-    sidebar: Color32::from_rgb(0x17, 0x17, 0x18),
-    surface: Color32::from_rgb(0x1B, 0x1B, 0x1C),
-    hover: Color32::from_rgb(0x29, 0x29, 0x2B),
-    border: Color32::from_rgb(0x2F, 0x2F, 0x31),
+    background: Color32::from_rgb(0x0E, 0x0E, 0x0F),
+    sidebar: Color32::from_rgb(0x19, 0x19, 0x1B),
+    surface: Color32::from_rgb(0x21, 0x21, 0x24),
+    hover: Color32::from_rgb(0x2A, 0x2A, 0x2E),
+    border: Color32::from_rgb(0x43, 0x43, 0x48),
     accent: Color32::from_rgb(0xB0, 0x9C, 0xFF),
     selection: Color32::from_rgb(0x3A, 0x31, 0x60),
     primary_text: Color32::from_rgb(0xE6, 0xE6, 0xE6),
@@ -91,6 +95,7 @@ pub const NEUTRAL_VIOLET: Palette = Palette {
         positive: Color32::from_rgb(0x0C, 0x52, 0x29),
     },
     control_edge: None,
+    shadow: Some(Color32::BLACK),
     series: [
         Color32::from_rgb(0x4B, 0xFF, 0xD2),
         Color32::from_rgb(0xE1, 0x1E, 0x78),

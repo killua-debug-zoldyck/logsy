@@ -5,10 +5,11 @@
 
 use std::collections::BTreeSet;
 
-use eframe::egui::{Checkbox, Id, TextEdit, Ui};
+use eframe::egui::{Id, TextEdit, Ui};
 use logsy_model::SourceId;
 use logsy_search::CaseSensitivity;
 
+use crate::ui::check_marks::check_box;
 use crate::ui::entered::is_entered;
 use crate::ui::focus_mark::follow_focus;
 use crate::ui::source_boxes::{applied_sources, chosen_sources, draw_source_boxes};
@@ -35,7 +36,7 @@ impl OptionsForm {
         draw_source_boxes(
             ui,
             palette,
-            salt,
+            (salt, "Sources:"),
             choice.sources.as_ref(),
             &sources,
             &mut self.toggled,
@@ -58,17 +59,17 @@ impl OptionsForm {
                 "Count events that match this text",
                 sizes::SEARCH_FIELD,
             );
-            let regex = ui.add(Checkbox::new(&mut self.query.is_regex, "Regex"));
+            let regex = check_box(ui, palette, &mut self.query.is_regex, "Regex");
             follow_focus(ui, &regex, palette);
             let mut is_exact = self.query.case == CaseSensitivity::Sensitive;
-            let case = ui.add(Checkbox::new(&mut is_exact, "Match case"));
+            let case = check_box(ui, palette, &mut is_exact, "Match case");
             follow_focus(ui, &case, palette);
             self.query.case = if is_exact {
                 CaseSensitivity::Sensitive
             } else {
                 CaseSensitivity::Insensitive
             };
-            let word = ui.add(Checkbox::new(&mut self.query.whole_word, "Whole word"));
+            let word = check_box(ui, palette, &mut self.query.whole_word, "Whole word");
             follow_focus(ui, &word, palette);
             field(
                 ui,

@@ -2,7 +2,9 @@
 //! rows in view are drawn, and a task reads their text.
 
 use eframe::egui::text::{LayoutJob, TextFormat};
-use eframe::egui::{Align2, Color32, FontId, Painter, Pos2, Rect, Ui, pos2};
+use std::cell::Cell;
+
+use eframe::egui::{Align2, Color32, FontId, Painter, Pos2, Rect, Sense, Ui, pos2, vec2};
 use logsy_parser::{Placement, Severity, Timeline, TimelineEntry};
 
 use crate::ui::cut_text::draw_cut;
@@ -15,8 +17,11 @@ use crate::{ActiveTimeline, DisplayText, Freshness, TabId, Workbench};
 const COLUMNS: usize = 1_000;
 /// Columns of the name of a source.
 const NAME_COLUMNS: usize = 200;
-/// A time as wide as most are.
-const TIME_SAMPLE: &str = "0000-00-00T00:00:00.000000Z";
+/// A time as wide as most are: to the millisecond, which every time is
+/// written to at least, so that the column lines up.
+const TIME_SAMPLE: &str = "0000-00-00T00:00:00.000Z";
+/// The names of the columns, over them.
+const HEADINGS: [&str; 4] = ["Time (UTC)", "Source", "Level", "Event"];
 const LEVEL_SAMPLE: &str = "CRITICAL";
 
 /// The list, and where it is in which timeline.
@@ -26,6 +31,9 @@ pub(super) struct TimelineList {
     of: Option<(TabId, u64)>,
     /// The first row in view when it was drawn last.
     top: Option<u64>,
+    /// The widest time drawn in this timeline: a column only grows, so that
+    /// times with more digits do not push their rows alone.
+    time_width: Cell<f32>,
 }
 
 impl Default for TimelineList {
@@ -34,6 +42,7 @@ impl Default for TimelineList {
             list: RowList::new("timeline"),
             of: None,
             top: None,
+            time_width: Cell::new(0.0),
         }
     }
 }
@@ -57,7 +66,8 @@ impl TimelineList {
         if ui.memory(|memory| memory.focused().is_none()) {
             self.list.take_focus();
         }
-        let look = RowLook::new(ui, palette, active, timeline);
+        let look = RowLook::new(ui, palette, active, timeline, &self.time_width);
+        look.draw_headings(ui);
         let draw = |painter: &Painter, place: Rect, index: u64| {
             look.draw_row(painter, place, index as usize);
         };
@@ -107,7 +117,7 @@ struct RowLook<'a> {
     /// Of every column, so that they share a baseline.
     mono: FontId,
     emphasis: Emphasis,
-    time_width: f32,
+    time_width: &'a Cell<f32>,
     name_width: f32,
     level_width: f32,
 }
@@ -118,6 +128,7 @@ impl<'a> RowLook<'a> {
         palette: &'a Palette,
         active: &'a ActiveTimeline,
         timeline: &'a Timeline,
+        time_width: &'a Cell<f32>,
     ) -> Self {
         let mono = FontId::monospace(sizes::LOG_TEXT);
         let width = |text: &str, font: &FontId| {
@@ -135,11 +146,43 @@ impl<'a> RowLook<'a> {
             active,
             timeline,
             emphasis: Emphasis::for_font(ui, &mono),
-            time_width: width(TIME_SAMPLE, &mono),
+            time_width: {
+                time_width.set(time_width.get().max(width(TIME_SAMPLE, &mono)));
+                time_width
+            },
             name_width: widest.min(sizes::LIST_NAME),
             level_width: width(LEVEL_SAMPLE, &mono),
             mono,
         }
+    }
+
+    /// Where the time, the source, the level and the event start in a row
+    /// whose left edge is `left`.
+    fn columns(&self, left: f32) -> [f32; 4] {
+        let gap = 3.0 * sizes::SPACE;
+        let time = left + 2.0 * sizes::SPACE;
+        let source = time + self.time_width.get() + gap;
+        let level = source + self.name_width + gap;
+        [time, source, level, level + self.level_width + gap]
+    }
+
+    /// The names of the columns, in a row over the list (owner: one table).
+    fn draw_headings(&self, ui: &mut Ui) {
+        let width = ui.available_width() - sizes::SCROLL_BAR;
+        let (place, _) = ui.allocate_exact_size(vec2(width, sizes::LIST_ROW), Sense::hover());
+        let painter = ui.painter();
+        let font = FontId::proportional(sizes::INTERFACE_TEXT);
+        for (x, heading) in self.columns(place.min.x).into_iter().zip(HEADINGS) {
+            let at = pos2(x, place.center().y);
+            let color = self.palette.secondary_text;
+            painter.text(at, Align2::LEFT_CENTER, heading, font.clone(), color);
+        }
+        let bottom = place.max.y - sizes::THIN_LINE / 2.0;
+        painter.hline(
+            place.x_range(),
+            bottom,
+            (sizes::THIN_LINE, self.palette.border),
+        );
     }
 
     fn draw_row(&self, painter: &Painter, place: Rect, index: usize) {
@@ -152,19 +195,27 @@ impl<'a> RowLook<'a> {
             let at = pos2(x, middle);
             painter.text(at, Align2::LEFT_CENTER, text, font.clone(), color)
         };
-        let mut x = place.min.x + 2.0 * sizes::SPACE;
-        let time = text(x, &time(entry), &self.mono, self.palette.secondary_text);
-        // A time with more digits than most pushes the rest of its row.
-        x = (x + self.time_width).max(time.max.x) + gap;
+        let [time_x, source_x, level_x, event_x] = self.columns(place.min.x);
+        let time = text(
+            time_x,
+            &time(entry),
+            &self.mono,
+            self.palette.secondary_text,
+        );
+        // A time with more digits than the column widens it from the next
+        // frame on.
+        let drawn = time.width();
+        if drawn > self.time_width.get() {
+            self.time_width.set(drawn);
+        }
         let name = safe(self.timeline.label(entry), NAME_COLUMNS);
         let color = self.palette.secondary_text;
         let job = self.plain(name, color);
-        draw_cut(painter, pos2(x, middle), job, self.name_width, color);
-        x += self.name_width + gap;
+        draw_cut(painter, pos2(source_x, middle), job, self.name_width, color);
         if let Some(severity) = entry.severity() {
-            self.draw_level(painter, pos2(x, middle), severity);
+            self.draw_level(painter, pos2(level_x, middle), severity);
         }
-        x += self.level_width + gap;
+        let mut x = event_x;
         if entry.placement() == Placement::OutOfOrder {
             let note = text(x, "(out of order)", &self.mono, self.palette.muted_text);
             x = note.max.x + gap;
@@ -229,12 +280,44 @@ impl<'a> RowLook<'a> {
     }
 }
 
+/// The time of `entry`, to the millisecond at least, and to every digit it
+/// has: `00:00:01Z` is written `00:00:01.000Z`, so that the column lines up.
 fn time(entry: &TimelineEntry) -> String {
     entry
         .timestamp()
-        .map_or_else(|| "no time".to_owned(), |at| at.to_string())
+        .map_or_else(|| "no time".to_owned(), |at| to_millis(&at.to_string()))
+}
+
+/// `written` with three digits after the seconds if it has none.
+fn to_millis(written: &str) -> String {
+    match written.strip_suffix('Z') {
+        Some(whole) if !whole.contains('.') => format!("{whole}.000Z"),
+        _ => written.to_owned(),
+    }
 }
 
 fn safe(text: &str, columns: usize) -> String {
     DisplayText::new(text, 0, columns).text().to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::to_millis;
+
+    #[test]
+    fn a_time_has_three_digits_at_least_and_keeps_more() {
+        assert_eq!(
+            to_millis("2026-01-01T00:00:01Z"),
+            "2026-01-01T00:00:01.000Z"
+        );
+        assert_eq!(
+            to_millis("2026-01-01T00:00:01.100Z"),
+            "2026-01-01T00:00:01.100Z"
+        );
+        assert_eq!(
+            to_millis("2026-01-01T00:00:01.000001Z"),
+            "2026-01-01T00:00:01.000001Z"
+        );
+        assert_eq!(to_millis("no time"), "no time");
+    }
 }

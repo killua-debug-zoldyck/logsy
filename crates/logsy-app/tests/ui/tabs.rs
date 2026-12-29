@@ -54,6 +54,28 @@ pub fn click_on(window: &mut Window, text: &str, nth: usize) {
     click(window, at);
 }
 
+/// Clicks the button or list that screen readers call `name`: the drawn
+/// crosses have no text to find, and a list's text can be drawn elsewhere
+/// too.
+pub fn click_named(window: &mut Window, name: &str) {
+    use eframe::egui::accesskit::Role;
+    window.ctx.enable_accesskit();
+    window.settle();
+    let output = window.settle();
+    let tree = crate::accessible::Tree::of(&output);
+    let bounds = [Role::Button, Role::ComboBox]
+        .into_iter()
+        .flat_map(|role| tree.all(role))
+        .find(|node| crate::accessible::name(node) == name)
+        .and_then(|node| node.bounds())
+        .unwrap_or_else(|| panic!("no button {name:?}"));
+    let at = Pos2::new(
+        ((bounds.x0 + bounds.x1) / 2.0) as f32,
+        ((bounds.y0 + bounds.y1) / 2.0) as f32,
+    );
+    click(window, at);
+}
+
 /// Chooses `item` in the menu `menu` of the menu bar, with the pointer.
 pub fn use_menu(window: &mut Window, menu: &str, item: &str) {
     click_on(window, menu, 0);
@@ -66,10 +88,10 @@ fn a_click_shows_a_tab_and_its_cross_closes_it() {
     assert_eq!(shown(&mut window), "a.log");
     click_on(&mut window, "c.log", 0);
     assert_eq!(shown(&mut window), "c.log");
-    click_on(&mut window, "x", 0);
+    click_named(&mut window, "Close a.log");
     assert_eq!(window.main.workbench().session().tabs().len(), 2);
     assert_eq!(shown(&mut window), "c.log", "another tab was closed");
-    click_on(&mut window, "x", 1);
+    click_named(&mut window, "Close c.log");
     assert_eq!(shown(&mut window), "b.log");
 }
 

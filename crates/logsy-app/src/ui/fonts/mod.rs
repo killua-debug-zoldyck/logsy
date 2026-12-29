@@ -9,4 +9,6 @@ mod loaded_fonts;
 
 pub use font_error::FontError;
 pub use font_folder::windows_font_folder;
-pub use loaded_fonts::{LoadedFonts, bold_log_family, installed_log_fonts, load_fonts};
+pub use loaded_fonts::{
+    LoadedFonts, bold_log_family, heading_family, installed_log_fonts, load_fonts,
+};

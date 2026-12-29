@@ -1,9 +1,10 @@
 use std::path::PathBuf;
 
-use eframe::egui::{Button, Id, Key, TextEdit, Ui};
+use eframe::egui::{Id, Key, TextEdit, Ui};
 
 use super::focus_mark::follow_focus;
 use super::{Palette, sizes};
+use crate::ui::buttons::add_primary;
 
 /// What a path field is for, in words.
 pub(super) struct PathPurpose {
@@ -46,10 +47,28 @@ impl PathField {
         take_focus: bool,
         enabled: bool,
     ) -> Option<PathBuf> {
+        let entered = self.draw_field(ui, palette, take_focus, sizes::PATH_FIELD);
+        let button = add_primary(ui, palette, enabled, self.purpose.button);
+        follow_focus(ui, &button, palette);
+        if !enabled || !(entered || button.clicked()) {
+            return None;
+        }
+        self.take_path()
+    }
+
+    /// Draws only the field, `width` wide, for a dialog whose button is in
+    /// its footer. Returns whether Enter was pressed in it.
+    pub(super) fn draw_field(
+        &mut self,
+        ui: &mut Ui,
+        palette: &Palette,
+        take_focus: bool,
+        width: f32,
+    ) -> bool {
         let field = TextEdit::singleline(&mut self.text)
             .id(Id::unique(self.purpose.id))
             .hint_text(self.purpose.hint)
-            .desired_width(sizes::PATH_FIELD);
+            .desired_width(width);
         let response = ui.add(field);
         let response = response.accessible_name(self.purpose.name);
         // A field under a chart is in a scrolled area, which follows it.
@@ -57,12 +76,23 @@ impl PathField {
         if take_focus {
             response.request_focus();
         }
-        let entered = response.lost_focus() && ui.input(|input| input.key_pressed(Key::Enter));
-        let button = ui.add_enabled(enabled, Button::new(self.purpose.button));
-        follow_focus(ui, &button, palette);
-        if !enabled || !(entered || button.clicked()) {
-            return None;
-        }
+        response.lost_focus() && ui.input(|input| input.key_pressed(Key::Enter))
+    }
+
+    /// What is typed, as a path to start a picker from; `None` if nothing.
+    pub(super) fn typed(&self) -> Option<PathBuf> {
+        let path = self.text.trim().trim_matches('"');
+        (!path.is_empty()).then(|| PathBuf::from(path))
+    }
+
+    /// The name of the button that uses the path, such as Open.
+    pub(super) fn button(&self) -> &'static str {
+        self.purpose.button
+    }
+
+    /// The path that was typed, which empties the field; `None` if there is
+    /// none.
+    pub(super) fn take_path(&mut self) -> Option<PathBuf> {
         // Explorer's "Copy as path" puts it in quotes.
         let path = self.text.trim().trim_matches('"').to_owned();
         if path.is_empty() {
@@ -72,3 +102,17 @@ impl PathField {
         Some(PathBuf::from(path))
     }
 }
+
+/// The button beside a path field that shows the Windows picker, as wide
+/// in every dialog; `name` says for screen readers what it picks.
+pub(super) fn browse_button(ui: &mut Ui, palette: &Palette, name: &str) -> eframe::egui::Response {
+    let button = ui.add_sized(
+        [sizes::BROWSE_BUTTON, sizes::CONTROL_HEIGHT],
+        eframe::egui::Button::new(BROWSE),
+    );
+    super::focus_mark::name_control(ui, palette, &button, name.to_owned());
+    button
+}
+
+/// The text of the button that shows a picker.
+pub(super) const BROWSE: &str = "Browse…";
